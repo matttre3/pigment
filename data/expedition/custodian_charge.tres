@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AttackDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://combat/attack_definition.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/swing_heavy.wav" id="2"]
+
+[resource]
+script = ExtResource("1")
+startup = 0.05
+active = 0.42
+recovery = 0.16
+damage = 2
+hitbox_size = Vector2(86,85)
+hitbox_offset = Vector2(43,-39)
+knockback = Vector2(430,-210)
+hitstop = 0.10
+swing_sound = ExtResource("2")

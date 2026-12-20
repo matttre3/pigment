@@ -56,7 +56,7 @@ func play_equip() -> void:
 	_play(EQUIP, -13.0)
 
 func _play(stream: AudioStream, volume: float, pitch: float = 1.0) -> void:
-	if stream == null:
+	if stream == null or DisplayServer.get_name() == "headless":
 		return
 	var audio := AudioStreamPlayer.new()
 	audio.stream = stream
@@ -67,7 +67,7 @@ func _play(stream: AudioStream, volume: float, pitch: float = 1.0) -> void:
 	audio.play()
 
 func _play_at(stream: AudioStream, point: Vector2, volume: float) -> void:
-	if stream == null:
+	if stream == null or DisplayServer.get_name() == "headless":
 		return
 	var audio := AudioStreamPlayer2D.new()
 	audio.stream = stream

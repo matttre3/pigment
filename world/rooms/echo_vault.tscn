@@ -1,0 +1,144 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://world/prototype_level.gd" id="1"]
+[ext_resource type="Script" path="res://assets/world_backdrop.gd" id="2"]
+[ext_resource type="Script" path="res://assets/platform_visual.gd" id="3"]
+[ext_resource type="PackedScene" path="res://world/interaction.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://enemies/melee.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://enemies/ranged.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://enemies/charger.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://enemies/custodian.tscn" id="8"]
+[sub_resource type="RectangleShape2D" id="p0"]
+size = Vector2(2000, 180)
+[sub_resource type="RectangleShape2D" id="p1"]
+size = Vector2(150, 24)
+[sub_resource type="RectangleShape2D" id="p2"]
+size = Vector2(170, 24)
+[sub_resource type="RectangleShape2D" id="p3"]
+size = Vector2(160, 24)
+[sub_resource type="RectangleShape2D" id="p4"]
+size = Vector2(40, 800)
+[sub_resource type="RectangleShape2D" id="p5"]
+size = Vector2(40, 800)
+[node name="Room" type="Node2D"]
+script = ExtResource("1")
+title = "Cunicolo degli echi"
+level_id = "expedition"
+bounds = Rect2i(0,-260,1960,1000)
+fall_limit = 850.0
+
+[node name="Backdrop" type="Node2D" parent="."]
+script = ExtResource("2")
+z_index = -10
+style = 2
+region = Rect2(0,-260,1960,1000)
+ground_y = 560.0
+
+[node name="Spawn" type="Marker2D" parent="."]
+position = Vector2(140, 560)
+
+[node name="Terrain" type="Node2D" parent="."]
+
+
+[node name="Platform0" type="StaticBody2D" parent="Terrain"]
+position = Vector2(960.0, 650.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform0"]
+shape = SubResource("p0")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform0"]
+script = ExtResource("3")
+size = Vector2(2000,180)
+
+[node name="Platform1" type="StaticBody2D" parent="Terrain"]
+position = Vector2(505.0, 392.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform1"]
+shape = SubResource("p1")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform1"]
+script = ExtResource("3")
+size = Vector2(150,24)
+
+[node name="Platform2" type="StaticBody2D" parent="Terrain"]
+position = Vector2(1065.0, 482.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform2"]
+shape = SubResource("p2")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform2"]
+script = ExtResource("3")
+size = Vector2(170,24)
+
+[node name="Platform3" type="StaticBody2D" parent="Terrain"]
+position = Vector2(1510.0, 392.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform3"]
+shape = SubResource("p3")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform3"]
+script = ExtResource("3")
+size = Vector2(160,24)
+
+[node name="Platform4" type="StaticBody2D" parent="Terrain"]
+position = Vector2(-20.0, 160.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform4"]
+shape = SubResource("p4")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform4"]
+script = ExtResource("3")
+size = Vector2(40,800)
+
+[node name="Platform5" type="StaticBody2D" parent="Terrain"]
+position = Vector2(1940.0, 160.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform5"]
+shape = SubResource("p5")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform5"]
+script = ExtResource("3")
+size = Vector2(40,800)
+
+[node name="Note0" type="Node2D" parent="."]
+position = Vector2(230, 300)
+
+[node name="Heading" type="Label" parent="Note0"]
+offset_right = 410
+theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_font_sizes/font_size = 27
+text = "Echi dispersi"
+
+[node name="Description" type="Label" parent="Note0"]
+offset_top = 34
+offset_right = 445
+theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_font_sizes/font_size = 17
+text = "Risparmia salute per il Custode."
+
+[node name="Echo0" parent="." instance=ExtResource("5")]
+position = Vector2(620, 560)
+
+[node name="Echo1" parent="." instance=ExtResource("6")]
+position = Vector2(1120, 560)
+
+[node name="Echo2" parent="." instance=ExtResource("5")]
+position = Vector2(1550, 560)
+
+[node name="Route0" parent="." instance=ExtResource("4")]
+position = Vector2(1800, 560)
+expedition_action = 2
+route_index = 0
+needs_clear = true

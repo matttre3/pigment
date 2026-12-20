@@ -380,8 +380,10 @@ func _adventure() -> void:
 	p.position = portal.position
 	await _frames(3)
 	await _interact()
-	_check(game.level.level_id == "arena", "Portal opens experimental combat area")
-	_check(game.level.remaining_enemies() == 3, "Arena spawns mixed encounter")
+	_check(game.level.level_id == "expedition" and game.expedition != null, "Village portal opens a seeded expedition")
+	game.load_level("arena")
+	await _frames(4)
+	_check(game.level.remaining_enemies() == 3, "Dedicated arena still spawns mixed encounter")
 	p = game.player
 	for node: Node in get_nodes_in_group("enemies"):
 		var echo: MemoryEnemy = node as MemoryEnemy

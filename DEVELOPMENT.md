@@ -1,5 +1,30 @@
 # Project Pigment — sviluppo
 
+## Iterazione 0.3 — Prima spedizione
+
+### Funzionalità implementate
+
+- Nove scene modulari manuali, con catalogo di risorse `ExpeditionRoomDefinition`. Un seed genera un grafo di sei o sette nodi: vestibolo, scontro opzionale, bivio, due rami alternativi, riparo e Custode finale. I moduli di combattimento e attraversata sono scelti da pool. I collegamenti sono diretti in avanti.
+- Il portale del villaggio avvia la spedizione dopo il dialogo del fiore; F4 è una scorciatoia di playtest. F6 conserva la camera sperimentale v0.2.
+- I varchi mostrano la prossima stanza e rimangono bloccati nelle camere di combattimento fino alla dissoluzione di tutti gli echi. La validazione verifica raggiungibilità del grafo, indici delle uscite, supporto dei punti di spawn e assenza di intersezione con terreno.
+- Salute condivisa durante il viaggio, scelta dell'arma preservata e riparo che ripristina fino a 2 salute. Estrazione anticipata oppure vittoria sul Custode. La morte chiude la spedizione e genera un nuovo corpo al villaggio.
+- Custode del Lutto provvisorio con ampio fendente alternato a una carica, anticipazioni leggibili, recupero, 9 salute e attacchi che restano impegnati durante i danni ordinari. Il primo nucleo e i pigmenti sono previsti in v0.5.
+- HUD con seed, stanza visitata, conteggio echi o salute del Custode; riepilogo del risultato al villaggio.
+
+### Decisioni tecniche
+
+`ExpeditionGenerator` converte i pool del catalogo in `ExpeditionGraph` usando un RNG locale. Il seed riproduce esattamente scene e collegamenti. `ExpeditionState` possiede il run_id, salute, stanza, visite, scontri completati e stato terminale; `ExpeditionResult` registra estrazione/sconfitta una sola volta. Il Game carica ogni modulo come livello reale attraverso lo stesso percorso della v0.2 e conserva `HubProgress.last_expedition` per la sessione. Le scorciatoie di debug chiudono un viaggio attivo senza assegnare un'estrazione.
+
+### Verifiche v0.3
+
+- Godot 4.4.1, suite di regressione v0.1–0.2: **81 controlli superati**.
+- Suite `tests/expedition_test.gd`: **54 controlli superati**. Verifica 32 seed e rigenerazione deterministica, varchi e teleport sicuri, entrambe le stanze di attraversamento tramite input reali, salute condivisa, recupero del riparo, alternanza attacchi del Custode, estrazione parziale/vittoria/sconfitta e idempotenza terminale.
+- Il seed 11 è stato registrato nel renderer Compatibility con input ordinari simulati: due scontri, ramo platform, riparo, vittoria sul Custode e rientro al villaggio. Gli effetti sonori vengono riprodotti nel renderer effettivo. In modalità headless si evita la riproduzione tramite driver audio fittizio, che in Godot 4.4.1 può trattenere riferimenti alle risorse WAV alla chiusura rapida delle scene.
+
+### Prossimo checkpoint — v0.4 Loot ed equipaggiamenti
+
+Il prossimo passo è l'economia minima data-driven: definizioni di equipaggiamento e istanze univoche, RNG per i drop separato dal grafo, bonus casuali controllati e una regola di stabilizzazione del bottino all'estrazione. Il giocatore deve poter raccogliere un drop, confrontare/equipaggiare dal villaggio, conservare nello stash e provare un potenziamento. La sconfitta perde il bottino volatile. Il risultato della spedizione deve integrare il trasferimento idempotente al profilo locale, senza duplicare gli oggetti in caso di riapertura di una scena.
+
 ## Iterazione 0.2 — Game feel
 
 ### Funzionalità implementate
@@ -101,18 +126,18 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 - Suite di integrazione `tests/prototype_test.gd` su controller, componenti, combattimento, percorso, dialogo, varchi e morte: **54 controlli superati, 0 fallimenti**.
 - Verifica del renderer Compatibility su Apple M1, cattura e ispezione di Archivio, sandbox, villaggio, dialogo e arena.
 
-## Limiti attuali (v0.2)
+## Limiti attuali (v0.3)
 
 - Feeling e bilanciamento richiedono ulteriori sessioni di playtest umano; l'input gamepad è configurato ma resta da provare con hardware fisico.
 - Placeholder grafici e animazioni semplificate. Gli effetti sonori sintetici restano da rifinire insieme all’identità audio.
 - La persistenza della storia in questa iterazione è limitata alla sessione locale in memoria; F1 riavvia l'esperienza.
 - La camera e le collisioni sono tarate sulle dimensioni iniziali di questa mappa e del personaggio.
-- Il ritorno sperimentale dal combattimento serve a ripetere l'incontro e precede la regola completa di incarnazione e restituzione.
+- L’estrazione distingue successo e sconfitta. La restituzione dei ricordi, la dissoluzione rituale e il profilo persistente saranno consolidati nelle milestone successive.
 
 ## Prossime milestone
 
 1. **v0.2 Game feel — implementata.** Proseguire con playtest umano e affinamento dei valori.
-2. **v0.3 Spedizione a stanze modulari.** Grafo, seed riproducibili, connessioni e spawn validati, ciclo di estrazione e morte.
+2. **v0.3 Spedizione a stanze modulari — implementata.** Grafo, seed riproducibili, connessioni e spawn validati, ciclo di estrazione e morte.
 3. **v0.4 Loot ed equipaggiamenti.** Definizioni, istanze rollate, drop, inventario, deposito e potenziamento.
 4. **v0.5 Pigmenti.** Nuclei stabili, frammenti, infusioni e fusione di prova, con bilanciamento da validare.
 5. **v0.6 Villaggio e narrazione persistente.** Memoria nominata, consenso, rito conclusivo, dissoluzione, rinascita e profilo locale versionato.

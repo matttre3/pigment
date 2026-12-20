@@ -1,0 +1,67 @@
+class_name ExpeditionState
+extends RefCounted
+
+enum Status { ACTIVE, EXTRACTED, FAILED }
+
+const REFUGE_HEAL: int = 2
+
+var graph: ExpeditionGraph
+var run_id: String
+var status: Status = Status.ACTIVE
+var current_id: int = 0
+var maximum_health: int
+var health: int
+var visited_ids: PackedInt32Array = PackedInt32Array([0])
+var cleared_ids: PackedInt32Array = []
+
+func _init(layout: ExpeditionGraph, max_health: int) -> void:
+	graph = layout
+	maximum_health = max_health
+	health = max_health
+	run_id = Crypto.new().generate_random_bytes(16).hex_encode()
+
+func current_room() -> ExpeditionGraph.Room:
+	return graph.rooms[current_id]
+
+func record_health(value: int) -> void:
+	if status == Status.ACTIVE:
+		health = clampi(value, 0, maximum_health)
+
+func mark_cleared() -> bool:
+	if status != Status.ACTIVE or not current_room().definition.is_combat() or cleared_ids.has(current_id):
+		return false
+	cleared_ids.append(current_id)
+	return true
+
+func can_leave() -> bool:
+	return status == Status.ACTIVE and health > 0 and (not current_room().definition.is_combat() or cleared_ids.has(current_id))
+
+func can_extract() -> bool:
+	var kind: ExpeditionRoomDefinition.Kind = current_room().definition.kind
+	return can_leave() and (kind == ExpeditionRoomDefinition.Kind.REFUGE or kind == ExpeditionRoomDefinition.Kind.BOSS)
+
+func advance(route_index: int) -> bool:
+	if not can_leave():
+		return false
+	var routes: PackedInt32Array = current_room().next_ids
+	if route_index < 0 or route_index >= routes.size():
+		return false
+	current_id = routes[route_index]
+	visited_ids.append(current_id)
+	if current_room().definition.kind == ExpeditionRoomDefinition.Kind.REFUGE:
+		health = mini(maximum_health, health + REFUGE_HEAL)
+	return true
+
+func finish(extracted: bool) -> ExpeditionResult:
+	if status != Status.ACTIVE or (extracted and not can_extract()):
+		return null
+	status = Status.EXTRACTED if extracted else Status.FAILED
+	var result := ExpeditionResult.new()
+	result.run_id = run_id
+	result.seed = graph.seed
+	result.extracted = extracted
+	result.boss_defeated = cleared_ids.has(graph.boss_id)
+	result.rooms_visited = visited_ids.size()
+	result.encounters_cleared = cleared_ids.size()
+	result.health_remaining = health
+	return result

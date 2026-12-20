@@ -1,7 +1,7 @@
 class_name EnemyVisual
 extends Node2D
 
-enum Form { MELEE, RANGED, CHARGER }
+enum Form { MELEE, RANGED, CHARGER, CUSTODIAN }
 @export var form: Form = Form.MELEE
 
 var _walking: bool
@@ -18,8 +18,9 @@ var _runner: AttackRunner
 var _death: float
 var _time: float
 var _reach: float
+var _charge_attack: bool
 
-func present(delta: float, walking: bool, winding_up: bool, recovering: bool, facing: int, health: int, maximum: int, flash: float, aim: Vector2, windup: float, remaining: float, runner: AttackRunner, death: float, reach: float) -> void:
+func present(delta: float, walking: bool, winding_up: bool, recovering: bool, facing: int, health: int, maximum: int, flash: float, aim: Vector2, windup: float, remaining: float, runner: AttackRunner, death: float, reach: float, charge_attack: bool) -> void:
 	_time += delta
 	_walking = walking
 	_winding_up = winding_up
@@ -34,6 +35,7 @@ func present(delta: float, walking: bool, winding_up: bool, recovering: bool, fa
 	_runner = runner
 	_death = death
 	_reach = reach
+	_charge_attack = charge_attack
 	queue_redraw()
 
 func _draw() -> void:
@@ -47,7 +49,7 @@ func _draw() -> void:
 	if _flash > 0.0:
 		ink = pale
 	var stride: float = sin(_time * 13.0) * 5 if _walking else 0.0
-	var charging: bool = form == Form.CHARGER and _runner != null and _runner.active()
+	var charging: bool = _charge_attack and _runner != null and _runner.active()
 	var windup_ratio: float = clampf(1.0 - _remaining / maxf(_windup,0.01),0.0,1.0)
 	var lean: float = -_facing * 0.11 * windup_ratio if _winding_up else 0.0
 	if charging:
@@ -63,15 +65,18 @@ func _draw() -> void:
 			_draw_ranged(ink, pale)
 		Form.CHARGER:
 			_draw_charger(ink, pale, stride)
+		Form.CUSTODIAN:
+			_draw_custodian(ink, pale, stride)
 	draw_set_transform(Vector2.ZERO)
 	if _health < _maximum:
 		for i: int in range(_maximum):
-			draw_rect(Rect2(-_maximum * 5 + i * 10,-72,7,3),ink if i < _health else Color("#aea99d"))
+			draw_rect(Rect2(-_maximum * 5 + i * 10,-104 if form == Form.CUSTODIAN else -72,7,3),ink if i < _health else Color("#aea99d"))
 	if _winding_up:
 		_draw_telegraph(windup_ratio, ink, pale)
-	if _runner != null and _runner.active() and form != Form.CHARGER:
+	if _runner != null and _runner.active() and not _charge_attack:
 		var direction: int = _runner.direction
-		draw_colored_polygon(PackedVector2Array([Vector2(10*direction,-37),Vector2(72*direction,-63),Vector2(87*direction,-23),Vector2(28*direction,-9)]),Color(0.87,0.84,0.76,0.78))
+		var reach: float = _runner.attack.hitbox_offset.x + _runner.attack.hitbox_size.x * 0.5
+		draw_colored_polygon(PackedVector2Array([Vector2(10*direction,-37),Vector2(reach*0.83*direction,-63),Vector2(reach*direction,-23),Vector2(28*direction,-9)]),Color(0.87,0.84,0.76,0.78))
 
 func _draw_melee(ink: Color, pale: Color, stride: float) -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2(-18,0), Vector2(-22,-29), Vector2(-7,-51), Vector2(15,-46), Vector2(27,-22), Vector2(17,0), Vector2(3,-9)]), ink)
@@ -98,22 +103,32 @@ func _draw_charger(ink: Color, pale: Color, stride: float) -> void:
 	draw_line(Vector2(14,-36),Vector2(24,-36),ink,2.4)
 	draw_line(Vector2(-13,-36),Vector2(0,-17),pale,2.0)
 
+func _draw_custodian(ink: Color, pale: Color, stride: float) -> void:
+	draw_colored_polygon(PackedVector2Array([Vector2(-39,-5),Vector2(-43,-45),Vector2(-27,-76),Vector2(-5,-91),Vector2(22,-79),Vector2(37,-49),Vector2(42,-3),Vector2(12,-10),Vector2(-13,-3)]),ink)
+	draw_line(Vector2(-17,-15),Vector2(-21+stride,0),ink,12)
+	draw_line(Vector2(17,-15),Vector2(21-stride,0),ink,12)
+	draw_colored_polygon(PackedVector2Array([Vector2(-16,-76),Vector2(10,-81),Vector2(23,-64),Vector2(7,-55),Vector2(-12,-63)]),pale)
+	draw_line(Vector2(-7,-69),Vector2(13,-69),ink,3)
+	# Empty vessel held within the guardian's enclosing arms.
+	draw_colored_polygon(PackedVector2Array([Vector2(-15,-46),Vector2(-19,-24),Vector2(-10,-11),Vector2(12,-11),Vector2(18,-24),Vector2(14,-46)]),Color("#8d877a"))
+	draw_line(Vector2(-18,-45),Vector2(17,-45),pale,3)
+	draw_line(Vector2(-34,-46),Vector2(-15,-23),ink,8)
+	draw_line(Vector2(31,-49),Vector2(16,-23),ink,8)
+
 func _draw_telegraph(ratio: float, ink: Color, pale: Color) -> void:
-	var center := Vector2(0,-83)
+	var center := Vector2(0,-118 if form == Form.CUSTODIAN else -83)
 	draw_circle(center,11,pale)
 	draw_arc(center,11,-PI/2,-PI/2+TAU*ratio,24,ink,3,true)
 	draw_line(center+Vector2(0,-5),center+Vector2(0,2),ink,2)
 	draw_circle(center+Vector2(0,6),1.5,ink)
-	match form:
-		Form.RANGED:
-			draw_dashed_line(Vector2(_facing*22,-32),Vector2(_facing*22,-32)+_aim*270,ink,2,10,true)
-		Form.CHARGER:
-			# Direction and approximate travel corridor are visible before commitment.
-			var start := Vector2(_facing * 32, -6)
-			var end := Vector2(_facing * minf(_reach+28, 310.0), -6)
-			draw_dashed_line(start, end, ink, 2.5, 14.0, true)
-			for i: int in range(3):
-				var x: float = lerpf(start.x,end.x,(i+1.0)/4.0)
-				draw_polyline(PackedVector2Array([Vector2(x-_facing*8,-16),Vector2(x,-6),Vector2(x-_facing*8,4)]),ink,2.0,true)
-		_:
-			draw_arc(Vector2(0,-27),69,-0.75 if _facing>0 else PI-0.75,0.75 if _facing>0 else PI+0.75,20,ink,2,true)
+	if form == Form.RANGED:
+		draw_dashed_line(Vector2(_facing*22,-32),Vector2(_facing*22,-32)+_aim*270,ink,2,10,true)
+	elif _charge_attack:
+		var start := Vector2(_facing * 32, -6)
+		var end := Vector2(_facing * minf(_reach+28, 310.0), -6)
+		draw_dashed_line(start, end, ink, 2.5, 14.0, true)
+		for i: int in range(3):
+			var x: float = lerpf(start.x,end.x,(i+1.0)/4.0)
+			draw_polyline(PackedVector2Array([Vector2(x-_facing*8,-16),Vector2(x,-6),Vector2(x-_facing*8,4)]),ink,2.0,true)
+	else:
+		draw_arc(Vector2(0,-27),_reach,-0.75 if _facing>0 else PI-0.75,0.75 if _facing>0 else PI+0.75,20,ink,2,true)

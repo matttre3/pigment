@@ -78,7 +78,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 func _process(delta: float) -> void:
-	visual.present(delta, state == State.PATROL and absf(velocity.x) > 5.0, state == State.WINDUP, state == State.RECOVERY, facing, health.current, health.maximum, health.invulnerability_remaining, _aim, windup_time, _remaining, runner, _death_time, melee_range)
+	visual.present(delta, state == State.PATROL and absf(velocity.x) > 5.0, state == State.WINDUP, state == State.RECOVERY, facing, health.current, health.maximum, health.invulnerability_remaining, _aim, windup_time, _remaining, runner, _death_time, melee_range, kind == Kind.CHARGER)
 
 func _patrol() -> void:
 	if is_instance_valid(target) and target.health.is_alive():

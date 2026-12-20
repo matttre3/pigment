@@ -120,7 +120,7 @@ theme_override_colors/font_color = Color(0.15,0.14,0.13,1)
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 vertical_alignment = 1
-text = "A/D · Muovi     SPAZIO/A · Salta     SHIFT/B · Scatto     J/X · Attacco     E/Y · Interagisci     Q/LB · Arma     R · Reset     F1 · Prologo     F2/F3 · Test"
+text = "A/D · Muovi    SPAZIO/A · Salta    SHIFT/B · Scatto    J/X · Attacco    E/Y · Interagisci    Q/LB · Arma    R · Reset    F1 · Prologo    F2/F3 · Test    F4 · Run"
 
 [node name="Prompt" type="Label" parent="Interface"]
 offset_left = 126.0

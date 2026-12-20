@@ -8,6 +8,8 @@ extends Node2D
 @export var village_scene: PackedScene
 @export var arena_scene: PackedScene
 @export var weapon_options: Array[WeaponDefinition] = []
+@export var expedition_catalog: ExpeditionCatalog
+@export var expedition_seed_override: int = -1
 
 @onready var level_holder: Node2D = $Level
 @onready var hud: PigmentHUD = $HUD
@@ -16,6 +18,7 @@ var progress: HubProgress = HubProgress.new()
 var level: PrototypeLevel
 var player: PigmentPlayer
 var feedback: CombatFeedback
+var expedition: ExpeditionState
 var _weapon_index: int = 0
 var _sandbox_arrival: String = ""
 var _transitioning: bool = false
@@ -52,11 +55,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		load_level("sandbox")
 	elif event.is_action_pressed("combat_sandbox"):
 		load_level("sandbox", "CombatSpawn")
+	elif event.is_action_pressed("expedition_test"):
+		start_expedition(expedition_seed_override)
+	elif event.is_action_pressed("arena_test"):
+		load_level("arena")
 	elif event.is_action_pressed("prologue"):
+		expedition = null
 		progress = HubProgress.new()
 		load_level("archive")
 	elif event.is_action_pressed("restart"):
-		load_level(level.level_id, _sandbox_arrival)
+		if expedition != null:
+			hud.show_notice("La spedizione termina con l'estrazione o la sconfitta.", 2.5)
+		else:
+			load_level(level.level_id, _sandbox_arrival)
 	elif event.is_action_pressed("switch_weapon"):
 		_switch_weapon()
 	elif event.is_action_pressed("interact"):
@@ -74,10 +85,18 @@ func load_level(id: String, arrival: String = "") -> void:
 		"arena": scene = arena_scene
 	if scene == null:
 		return
-	_transitioning = true
+	# Developer shortcuts abandon an unfinished run without recording a success.
+	if expedition != null:
+		expedition.record_health(player.health.current)
+		_store_expedition_result(expedition.finish(false))
+		expedition = null
 	_sandbox_arrival = arrival if id == "sandbox" else ""
 	if id == "archive":
 		_weapon_index = 0
+	_load_scene(scene, arrival)
+
+func _load_scene(scene: PackedScene, arrival: String = "") -> void:
+	_transitioning = true
 	Engine.time_scale = 1.0
 	_hitstop_deadline = 0
 	_dialogue_point = null
@@ -92,6 +111,9 @@ func load_level(id: String, arrival: String = "") -> void:
 	player.position = level.to_local(level.spawn_position(arrival))
 	player.fall_limit = level.fall_limit
 	level.add_child(player)
+	if expedition != null and level.level_id == "expedition":
+		player.health.restore_to(expedition.health)
+		player.health.changed.connect(_on_expedition_health)
 	if not weapon_options.is_empty():
 		_weapon_index = clampi(_weapon_index, 0, weapon_options.size() - 1)
 		player.equip_weapon(weapon_options[_weapon_index])
@@ -115,6 +137,10 @@ func load_level(id: String, arrival: String = "") -> void:
 			enemy.projectile_fired.connect(feedback.play_projectile)
 			enemy.runner.active_started.connect(feedback.play_enemy_swing.bind(enemy))
 			enemy.health.died.connect(feedback.play_dissolve.bind(enemy))
+			if enemy is CustodianEnemy:
+				enemy.health.changed.connect(_on_custodian_health)
+	if expedition != null and level.level_id == "expedition":
+		_configure_expedition_portals()
 	hud.update_health(player.health.current, player.health.maximum)
 	hud.update_weapon(player.blade.definition.display_name, _can_change_weapon())
 	hud.update_dash(player.dash_available(), player.dash_recharge_fraction())
@@ -157,6 +183,16 @@ func _interact(point: InteractionPoint) -> void:
 	if point.needs_clear and level.remaining_enemies() > 0:
 		hud.show_notice("Dissolvi gli echi rimasti.")
 		return
+	match point.expedition_action:
+		InteractionPoint.ExpeditionAction.START:
+			start_expedition(expedition_seed_override)
+			return
+		InteractionPoint.ExpeditionAction.NEXT:
+			_advance_expedition(point.route_index)
+			return
+		InteractionPoint.ExpeditionAction.EXTRACT:
+			_end_expedition(true)
+			return
 	if not point.destination.is_empty():
 		if level.level_id == "arena" and level.remaining_enemies() == 0:
 			progress.trial_completed = true
@@ -184,7 +220,9 @@ func _update_objective(count: int) -> void:
 		"archive":
 			hud.update_objective("Trova l'uscita dall'Archivio" if count > 0 else "Raggiungi il varco verso la superficie")
 		"village":
-			if progress.trial_completed:
+			if progress.last_expedition != null and progress.flower_met:
+				hud.update_objective("Ultima spedizione conclusa · Raggiungi il varco")
+			elif progress.trial_completed:
 				hud.update_objective("La prova è compiuta. Esplora la piazza o ripeti la spedizione.")
 			else:
 				hud.update_objective("Esplora la piazza. Raggiungi il varco." if progress.flower_met else "Parla con la bambina del fiore")
@@ -198,6 +236,8 @@ func _update_objective(count: int) -> void:
 				hud.update_objective("Echi rimasti  " + str(count))
 		"sandbox":
 			hud.update_objective("Percorso movimento · F3 per il combattimento" if _sandbox_arrival.is_empty() else "Arena di prova · Echi " + str(count))
+		"expedition":
+			_update_expedition_objective(count)
 
 func _hitstop(duration: float) -> void:
 	if duration <= 0.0:
@@ -215,4 +255,106 @@ func _on_defeated() -> void:
 	var id: String = level.level_id
 	await get_tree().create_timer(0.85, true, false, true).timeout
 	if is_inside_tree():
-		load_level("village" if id == "arena" else id, _sandbox_arrival)
+		if id == "expedition" and expedition != null:
+			_end_expedition(false)
+		else:
+			load_level("village" if id == "arena" else id, _sandbox_arrival)
+
+func start_expedition(requested_seed: int = -1) -> void:
+	if expedition != null:
+		hud.show_notice("Una spedizione è già in corso.", 2.0)
+		return
+	var seed_value: int = requested_seed if requested_seed >= 0 else int(randi() & 0x7fffffff)
+	var graph: ExpeditionGraph = ExpeditionGenerator.generate(expedition_catalog, seed_value)
+	if graph == null:
+		push_error("Expedition catalog or graph failed validation.")
+		hud.show_notice("Impossibile aprire il varco. Catalogo da verificare.")
+		return
+	expedition = ExpeditionState.new(graph, player.health.maximum)
+	_sandbox_arrival = ""
+	_enter_expedition_room()
+
+func _enter_expedition_room() -> void:
+	var definition: ExpeditionRoomDefinition = expedition.current_room().definition
+	_load_scene(definition.scene)
+	if definition.kind == ExpeditionRoomDefinition.Kind.REFUGE:
+		hud.show_notice("Riparo · Fino a 2 salute recuperata. Puoi estrarre oppure continuare.", 4.0)
+
+func _configure_expedition_portals() -> void:
+	var routes: PackedInt32Array = expedition.current_room().next_ids
+	for child: Node in level.get_children():
+		var point: InteractionPoint = child as InteractionPoint
+		if point == null:
+			continue
+		if point.expedition_action == InteractionPoint.ExpeditionAction.NEXT:
+			var destination: ExpeditionRoomDefinition = expedition.graph.rooms[routes[point.route_index]].definition
+			point.action_name = "Verso " + destination.display_name
+			point.show_route(destination.display_name)
+		elif point.expedition_action == InteractionPoint.ExpeditionAction.EXTRACT:
+			point.action_name = "Rientra alla Soglia"
+			point.show_route("Estrazione")
+
+func _on_expedition_health(current: int, _maximum: int) -> void:
+	if expedition != null:
+		expedition.record_health(current)
+
+func _on_custodian_health(_current: int, _maximum: int) -> void:
+	if expedition != null:
+		_update_expedition_objective(level.remaining_enemies())
+
+func _record_room_clear() -> void:
+	if expedition != null and level.remaining_enemies() == 0:
+		expedition.mark_cleared()
+
+func _advance_expedition(route_index: int) -> void:
+	if expedition == null:
+		return
+	_record_room_clear()
+	expedition.record_health(player.health.current)
+	if expedition.advance(route_index):
+		_enter_expedition_room()
+	else:
+		hud.show_notice("Il passaggio non è ancora accessibile.")
+
+func _store_expedition_result(result: ExpeditionResult) -> void:
+	if result == null:
+		return
+	progress.last_expedition = result
+	if result.extracted:
+		progress.completed_expeditions += 1
+		if result.boss_defeated:
+			progress.trial_completed = true
+
+func _end_expedition(extracted: bool) -> void:
+	if expedition == null:
+		return
+	_record_room_clear()
+	expedition.record_health(player.health.current)
+	var result: ExpeditionResult = expedition.finish(extracted)
+	if result == null:
+		hud.show_notice("L'estrazione non è ancora disponibile.")
+		return
+	_store_expedition_result(result)
+	expedition = null
+	load_level("village", "ReturnSpawn")
+	hud.show_notice(result.summary() + "  ·  Seed " + str(result.seed), 4.5)
+
+func _update_expedition_objective(count: int) -> void:
+	if expedition == null:
+		return
+	var definition: ExpeditionRoomDefinition = expedition.current_room().definition
+	var objective: String = ""
+	if count > 0:
+		objective = "Echi rimasti " + str(count)
+		if definition.kind == ExpeditionRoomDefinition.Kind.BOSS:
+			var boss: CustodianEnemy = level.get_node_or_null("Echo0") as CustodianEnemy
+			if boss != null:
+				objective = "Custode del Lutto  %d/%d" % [boss.health.current, boss.health.maximum]
+	else:
+		_record_room_clear()
+		match definition.kind:
+			ExpeditionRoomDefinition.Kind.REFUGE: objective = "Estrai oppure affronta il Custode"
+			ExpeditionRoomDefinition.Kind.BOSS: objective = "Custode sconfitto · Raggiungi l'estrazione"
+			ExpeditionRoomDefinition.Kind.COMBAT: objective = "Scontro concluso · Scegli un varco"
+			_: objective = "Raggiungi il prossimo varco"
+	hud.update_objective("Seed %d · Stanza %d\n%s" % [expedition.graph.seed, expedition.visited_ids.size(), objective])

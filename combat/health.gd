@@ -40,7 +40,10 @@ func force_defeat() -> void:
 	died.emit()
 
 func restore() -> void:
-	current = maximum
+	restore_to(maximum)
+
+func restore_to(value: int) -> void:
+	current = clampi(value, 1, maximum)
 	invulnerability_remaining = 0.0
 	evasive = false
 	changed.emit(current, maximum)

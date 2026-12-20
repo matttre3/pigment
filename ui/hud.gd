@@ -19,6 +19,7 @@ signal dialogue_closed
 @onready var next: Label = $Interface/Dialogue/Next
 @onready var fade: ColorRect = $Interface/Fade
 @onready var inventory: GearInventoryPanel = $Interface/Inventory
+@onready var lab: PigmentLabPanel = $Interface/PigmentLab
 
 var _dialogue: DialogueDefinition
 var _index: int
@@ -46,8 +47,14 @@ func update_health(current: int, maximum: int) -> void:
 func update_loot(value: String) -> void:
 	loot_label.text = value
 
-func update_weapon(display_name: String, can_switch: bool) -> void:
-	weapon.text = display_name + ("  ·  Q / LB" if can_switch else "")
+func update_weapon(definition: WeaponDefinition, can_switch: bool) -> void:
+	var infusion: String = ""
+	var ink := Color(0.15,0.14,0.13,1)
+	if definition.infusion != null:
+		infusion = " · " + definition.infusion.display_name.get_slice(" · ", 0)
+		ink = definition.infusion.color.darkened(0.15)
+	weapon.text = definition.display_name + infusion + ("  ·  Q / LB" if can_switch else "")
+	weapon.add_theme_color_override("font_color", ink)
 
 func update_dash(ready: bool, charge: float) -> void:
 	dash_label.text = "SCATTO PRONTO" if ready else "SCATTO IN RICARICA"
@@ -58,7 +65,7 @@ func update_objective(text: String) -> void:
 
 func show_prompt(text: String) -> void:
 	prompt.text = text
-	prompt.visible = not text.is_empty() and not is_dialogue_open() and not inventory.visible
+	prompt.visible = not text.is_empty() and not is_dialogue_open() and not inventory.visible and not lab.visible
 
 func show_notice(text: String, duration: float = 2.7) -> void:
 	notice.text = text

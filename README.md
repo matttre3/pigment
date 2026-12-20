@@ -1,6 +1,6 @@
 # Project Pigment
 
-**Prototipo giocabile 0.4 — Loot ed equipaggiamenti.** Action roguelite platformer 2D single player, offline, sviluppato in Godot 4 e GDScript tipizzato.
+**Prototipo giocabile 0.5 — Pigmenti.** Action roguelite platformer 2D single player, offline, sviluppato in Godot 4 e GDScript tipizzato.
 
 Una figura d'inchiostro si risveglia fra le urne dell'Archivio. Attraversa le rovine, incontra la bambina del fiore rosso e intraprende una spedizione negli Archivi. Le stanze costruite a mano vengono collegate da un grafo riproducibile, con un bivio, un riparo e il Custode del Lutto.
 
@@ -72,6 +72,20 @@ Cammina sui sigilli lasciati dagli echi per raccogliere polvere d'inchiostro ed 
 
 Il bottino del viaggio diventa stabile quando estrai. Alla sconfitta perdi il bottino volatile e conservi gli oggetti già depositati. Nel villaggio premi **I** per aprire il deposito, confrontare ed equipaggiare gli oggetti e potenziarli fino a +3 spendendo polvere. Il salvataggio locale versionato conserva equipaggiamento, polvere e registro di estrazioni in user://pigment_gear_v1.json.
 
+### Nuclei, frammenti e infusioni
+
+La prima vittoria sul Custode del Lutto produce un nucleo rosso in attesa di stabilizzazione. Il nucleo è acquisito all'estrazione, insieme ai frammenti raccolti. La morte perde entrambi. Nel villaggio il nucleo permette di attivare l'altare blu sperimentale una sola volta; nelle spedizioni successive compaiono anche frammenti blu.
+
+Interagisci con il **laboratorio** nella zona delle botteghe per scegliere un'istanza d'arma e una formula. L'anteprima indica costo, disponibilità dei nuclei ed effetto. L'infusione neutra resta disponibile gratuitamente.
+
+| Infusione | Costo | Arma | Scatto |
+| --- | --- | --- | --- |
+| Rosso | 2 R | Un punto salute alla dissoluzione di un eco da colpo d'arma | Un danno ai bersagli attraversati |
+| Blu | 2 B | Un danno ritardato al primo bersaglio del colpo | Un'eco nel punto di partenza |
+| Viola | 2 R + 2 B | Eco da 2 danni del secondo colpo | Marca e colpisce dopo 240 ms |
+
+La fusione rosso-blu è commutativa. Il profilo versione 2 conserva nuclei, frammenti, conoscenza della fusione e infusioni delle singole armi. I salvataggi versione 1 vengono caricati e migrati al primo salvataggio successivo. P, R e B nell'HUD indicano polvere e frammenti rossi e blu.
+
 ### Seed riproducibili
 
 L'HUD mostra il seed e il numero di stanze visitate. Il generatore sceglie i moduli da nove scene manuali e costruisce un percorso diretto con una diramazione e una convergenza al riparo. Percorsi diversi possono richiedere più combattimenti o salti.
@@ -89,6 +103,7 @@ Per riprodurre un seed, nell'Inspector di Game (scene game.tscn e sandbox_game.t
 | `world/` | Scene manuali, terreno, spawn, limiti, punti d'interazione e transizioni. |
 | `expeditions/` | Catalogo, grafo deterministico, stato del viaggio, estrazione e risultati. |
 | `gear/` | Archetipi e istanze, affissi, RNG drop, deposito e transazioni di salvataggio locale. |
+| `pigments/` | Nuclei, frammenti, ricette e combattimento infuso. |
 | `narrative/` | Resource per i dialoghi. |
 | `hub/` | Stato narrativo del villaggio durante la sessione. |
 | `ui/` | HUD, salute, obiettivi, prompt e dialoghi. |
@@ -107,6 +122,7 @@ godot --headless --path . --editor --import --quit
 godot --headless --path . --script res://tests/prototype_test.gd
 godot --headless --path . --script res://tests/expedition_test.gd
 godot --headless --path . --script res://tests/gear_test.gd
+godot --headless --path . --script res://tests/pigment_test.gd
 ```
 
 Le suite eseguono scenari sulle scene effettive e terminano con codice diverso da zero se almeno un controllo fallisce. Includono InputMap, movimento, collisioni, combattimento, dialogo, determinismo del grafo, traversabilità dei moduli, salute fra stanze, boss, estrazione, morte, drop, potenziamenti e salvataggi.

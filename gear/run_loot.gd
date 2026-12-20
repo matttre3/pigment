@@ -3,16 +3,23 @@ extends RefCounted
 
 var items: Array[GearItem] = []
 var dust: int = 0
+var fragments: PigmentStock = PigmentStock.new()
+var pending_cores := PackedStringArray()
 var _collected_ids := PackedStringArray()
 
 func collect(drop: LootDropData) -> bool:
-	if drop == null or drop.uid.is_empty() or _collected_ids.has(drop.uid) or drop.dust < 0:
+	if drop == null or drop.uid.is_empty() or _collected_ids.has(drop.uid) or drop.dust < 0 or not fragments.can_add(drop.fragments):
 		return false
 	_collected_ids.append(drop.uid)
 	if drop.item != null:
 		items.append(drop.item)
 	dust += drop.dust
+	fragments.add(drop.fragments)
 	return true
 
 func summary() -> String:
 	return "%d oggetti · %d polvere" % [items.size(), dust]
+
+func discover_core(id: String) -> void:
+	if not pending_cores.has(id):
+		pending_cores.append(id)

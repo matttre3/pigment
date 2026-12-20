@@ -3,6 +3,7 @@ extends Area2D
 
 signal hit_confirmed(hitstop: float, point: Vector2, damage: int)
 signal active_started(definition: AttackDefinition)
+signal target_hit(target: Hurtbox, hit: HitData)
 
 @onready var collider: CollisionShape2D = $CollisionShape2D
 
@@ -58,5 +59,6 @@ func step(delta: float) -> void:
 			if target.receive(hit):
 				_hit_targets.append(target)
 				hit_confirmed.emit(hit.hitstop, hit_point, hit.damage)
+				target_hit.emit(target, hit)
 	if elapsed >= attack.total_duration():
 		cancel()

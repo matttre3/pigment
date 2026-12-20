@@ -36,6 +36,10 @@ func play_impact(_hitstop: float, point: Vector2, damage: int) -> void:
 	_play(IMPACT, -6.0, clampf(1.13 - damage * 0.1, 0.8, 1.1))
 	_burst(point, 0.85 + damage * 0.17)
 
+func play_pigment_impact(point: Vector2, color: Color, damage: int) -> void:
+	_play(IMPACT if damage > 0 else EQUIP, -10.0, 1.15)
+	_burst(point, 0.95 + damage * 0.15, color)
+
 func play_hurt(hit: HitData, player: Node2D) -> void:
 	_play(HURT, -8.0)
 	_burst(player.global_position + Vector2(0, -28), 1.0 + hit.damage * 0.12)
@@ -79,8 +83,9 @@ func _play_at(stream: AudioStream, point: Vector2, volume: float) -> void:
 	audio.finished.connect(audio.queue_free)
 	audio.play()
 
-func _burst(point: Vector2, strength: float) -> void:
+func _burst(point: Vector2, strength: float, tint: Color = Color(0.98, 0.96, 0.88)) -> void:
 	var effect := ImpactBurst.new()
 	effect.position = to_local(point)
 	effect.strength = strength
+	effect.tint = tint
 	add_child(effect)

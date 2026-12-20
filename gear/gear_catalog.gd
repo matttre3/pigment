@@ -3,6 +3,7 @@ extends Resource
 
 const MAX_UPGRADE: int = 3
 
+@export var pigments: PigmentCatalog
 @export var definitions: Array[GearDefinition] = []
 @export var affix_definitions: Array[GearAffixDefinition] = []
 
@@ -20,6 +21,8 @@ func get_affix(id: String) -> GearAffixDefinition:
 
 func validates(item: GearItem) -> bool:
 	if item == null or item.uid.is_empty() or get_definition(item.definition_id) == null:
+		return false
+	if not item.infusion_id.is_empty() and (pigments == null or pigments.find(item.infusion_id) == null):
 		return false
 	if item.rarity < GearItem.Rarity.COMMON or item.rarity > GearItem.Rarity.RARE or item.item_level < 1:
 		return false
@@ -48,12 +51,14 @@ func read_item(data: Variant) -> GearItem:
 	var level: int = read_integer(data.get("item_level"), 1, 100000)
 	var upgrade: int = read_integer(data.get("upgrade_level"), 0, MAX_UPGRADE)
 	var entries: Variant = data.get("affixes")
-	if not uid is String or not definition_id is String or rarity < 0 or level < 0 or upgrade < 0 or not entries is Array:
+	var infusion: Variant = data.get("infusion_id", "")
+	if not uid is String or not definition_id is String or rarity < 0 or level < 0 or upgrade < 0 or not entries is Array or not infusion is String:
 		return null
 	var item := GearItem.new(uid, definition_id)
 	item.rarity = rarity as GearItem.Rarity
 	item.item_level = level
 	item.upgrade_level = upgrade
+	item.infusion_id = infusion
 	for entry: Variant in entries:
 		if not entry is Dictionary or not entry.get("id") is String:
 			return null
@@ -79,6 +84,7 @@ func resolve_weapon(item: GearItem) -> WeaponDefinition:
 	if base == null:
 		return null
 	var weapon: WeaponDefinition = base.duplicate(false) as WeaponDefinition
+	weapon.infusion = pigments.find(item.infusion_id) if pigments != null else null
 	var damage: int = item.upgrade_level
 	var speed: float = 1.0
 	var knockback: float = 1.0

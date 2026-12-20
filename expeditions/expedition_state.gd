@@ -67,4 +67,7 @@ func finish(extracted: bool) -> ExpeditionResult:
 	result.health_remaining = health
 	result.loot_items = loot.items.size()
 	result.dust = loot.dust
+	result.crimson_fragments = loot.fragments.crimson
+	result.azure_fragments = loot.fragments.azure
+	result.pending_cores = loot.pending_cores.duplicate()
 	return result

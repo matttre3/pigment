@@ -48,7 +48,7 @@ func _draw() -> void:
 	if _dash:
 		for i: int in range(3, 0, -1):
 			draw_set_transform(Vector2(-_facing * i * 23.0, 0), 0.0, Vector2(_facing * 1.12, 0.82))
-			_draw_silhouette(Color(0.13, 0.13, 0.12, 0.18 / i), Color.TRANSPARENT, 0.0, 0.0, true)
+			_draw_silhouette(Color(_pigment_color(INK), (0.36 if _weapon != null and _weapon.infusion != null else 0.18) / i), Color.TRANSPARENT, 0.0, 0.0, true)
 		draw_set_transform(Vector2.ZERO)
 	var running: bool = _grounded and absf(_velocity.x) > 40.0
 	var stride: float = sin(_stride_phase) * 11.0 if running else 0.0
@@ -137,11 +137,11 @@ func _draw_equipped_weapon() -> void:
 			tip - basis*8 + tangent*23, tip - basis*4 + tangent*13,
 			tip - basis*6 + tangent*5, tip - basis*8 - tangent
 		])
-		draw_colored_polygon(hook, IVORY)
+		draw_colored_polygon(hook, _pigment_color(IVORY))
 		hook.append(hook[0])
 		draw_polyline(hook, INK, 2.0, true)
 	else:
-		draw_line(center + axis * 10, tip, IVORY, 3.0, true)
+		draw_line(center + axis * 10, tip, _pigment_color(IVORY), 3.0, true)
 		draw_line(center + axis * 7 - tangent * 5, center + axis * 7 + tangent * 5, MID, 2.5, true)
 
 func _draw_slash(center: Vector2, angle: float, starting: float, ending: float, reach: float, direction: int, heavy: bool) -> void:
@@ -158,5 +158,8 @@ func _draw_slash(center: Vector2, angle: float, starting: float, ending: float, 
 	inner.reverse()
 	var ribbon: PackedVector2Array = outer.duplicate()
 	ribbon.append_array(inner)
-	draw_colored_polygon(ribbon, Color(0.98, 0.97, 0.92, 0.8))
+	draw_colored_polygon(ribbon, Color(_pigment_color(Color(0.98, 0.97, 0.92)), 0.8))
 	draw_polyline(outer, INK, 2.7, true)
+
+func _pigment_color(fallback: Color) -> Color:
+	return _weapon.infusion.color if _weapon != null and _weapon.infusion != null else fallback

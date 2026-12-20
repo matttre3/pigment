@@ -192,7 +192,7 @@ offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
 theme_override_font_sizes/font_size = 17
-text = "I · Deposito, equipaggiamento e potenziamento."
+text = "Deposito · Laboratorio · Altare"
 
 [node name="Note4" type="Node2D" parent="."]
 position = Vector2(1940, 320)
@@ -227,4 +227,18 @@ dialogue = ExtResource("9")
 position = Vector2(2070, 560)
 action_name = "Inizia una spedizione"
 expedition_action = 1
+needs_flower = true
+
+[node name="InteractionLab" parent="." instance=ExtResource("6")]
+position = Vector2(1460, 560)
+kind = 4
+radius = 90.0
+action_name = "Laboratorio dei pigmenti"
+needs_flower = true
+
+[node name="InteractionBlue" parent="." instance=ExtResource("6")]
+position = Vector2(1750, 560)
+kind = 5
+radius = 90.0
+action_name = "Altare sperimentale blu"
 needs_flower = true

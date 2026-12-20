@@ -71,7 +71,7 @@ func _on_selected(index: int) -> void:
 	var equipped: WeaponDefinition = _catalog.resolve_weapon(_profile.equipped())
 	var stats := PackedStringArray()
 	stats.append(weapon.display_name + " · " + _catalog.rarity_name(item.rarity))
-	stats.append("Livello oggetto  %d" % item.item_level)
+	stats.append("Livello %d  ·  Infusione: %s" % [item.item_level, _catalog.pigments.name_for(item.infusion_id)])
 	stats.append("Combo  %d + %d   |   Attacco aereo  %d" % [weapon.ground_combo[0].damage, weapon.ground_combo[1].damage, weapon.air_attack.damage])
 	stats.append("Primo colpo  %.0f ms   |   Portata  %.0f px" % [weapon.ground_combo[0].startup*1000.0, weapon.ground_combo[0].hitbox_offset.x + weapon.ground_combo[0].hitbox_size.x/2])
 	for affix: GearAffixRoll in item.affixes:

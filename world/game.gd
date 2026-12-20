@@ -35,6 +35,8 @@ func _ready() -> void:
 	hud.inventory.equip_requested.connect(_equip_gear)
 	hud.inventory.upgrade_requested.connect(_upgrade_gear)
 	hud.inventory.closed.connect(_close_inventory)
+	hud.lab.infusion_requested.connect(_infuse_gear)
+	hud.lab.closed.connect(_close_lab)
 	load_level(initial_level)
 
 func _exit_tree() -> void:
@@ -57,6 +59,10 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo() or _transitioning:
+		return
+	if hud.lab.visible:
+		if event.is_action_pressed("ui_cancel"):
+			_close_lab()
 		return
 	if hud.inventory.visible:
 		if event.is_action_pressed("inventory") or event.is_action_pressed("ui_cancel"):
@@ -115,6 +121,7 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 	_dialogue_point = null
 	hud.abort_dialogue()
 	hud.inventory.hide()
+	hud.lab.hide()
 	hud.show_prompt("")
 	if is_instance_valid(level):
 		level_holder.remove_child(level)
@@ -128,8 +135,8 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 	if expedition != null and level.level_id == "expedition":
 		player.health.restore_to(expedition.health)
 		player.health.changed.connect(_on_expedition_health)
-	var equipped: GearItem = gear_profile.items[0] if level.level_id == "archive" else gear_profile.equipped()
-	player.equip_weapon(gear_catalog.resolve_weapon(equipped))
+	var weapon: WeaponDefinition = gear_catalog.get_definition("archive_blade").weapon if level.level_id == "archive" else gear_catalog.resolve_weapon(gear_profile.equipped())
+	player.equip_weapon(weapon)
 	player.configure_camera(level.bounds)
 	feedback = CombatFeedback.new()
 	level.add_child(feedback)
@@ -141,6 +148,7 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 	player.health.damaged.connect(feedback.play_hurt.bind(player))
 	player.health.changed.connect(hud.update_health)
 	player.hit_confirmed.connect(_hitstop)
+	player.pigment_impact.connect(feedback.play_pigment_impact)
 	player.defeated.connect(_on_defeated)
 	var enemy_slot: int = 0
 	for node: Node in level.get_children():
@@ -158,8 +166,9 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 			enemy_slot += 1
 	if expedition != null and level.level_id == "expedition":
 		_configure_expedition_portals()
+	_refresh_altar()
 	hud.update_health(player.health.current, player.health.maximum)
-	hud.update_weapon(player.blade.definition.display_name, _can_change_weapon())
+	hud.update_weapon(player.blade.definition, _can_change_weapon())
 	hud.update_dash(player.dash_available(), player.dash_recharge_fraction())
 	_update_loot_hud()
 	hud.show_level(level.title)
@@ -188,20 +197,66 @@ func _equip_gear(uid: String) -> void:
 	var definition: WeaponDefinition = gear_catalog.resolve_weapon(gear_profile.equipped())
 	player.equip_weapon(definition)
 	feedback.play_equip()
-	hud.update_weapon(definition.display_name, true)
+	hud.update_weapon(definition, true)
 	hud.show_notice(definition.display_name + " · " + definition.description, 2.5)
 	if hud.inventory.visible:
 		hud.inventory.refresh(gear_profile, gear_catalog)
 		hud.inventory.set_status("Equipaggiata " + definition.display_name)
 
 func _open_inventory() -> void:
-	if level.level_id != "village" or hud.is_dialogue_open():
+	if level.level_id != "village" or hud.is_dialogue_open() or hud.lab.visible:
 		hud.show_notice("Il deposito è disponibile al villaggio.", 2.0)
 		return
 	player.lock_input(true)
 	hud.show_prompt("")
 	hud.inventory.set_status("Seleziona un oggetto. Invio/A equipaggia · U/RB potenzia.")
 	hud.inventory.open(gear_profile, gear_catalog)
+
+func _open_lab() -> void:
+	if level.level_id != "village" or hud.is_dialogue_open() or hud.inventory.visible:
+		return
+	player.lock_input(true)
+	hud.show_prompt("")
+	hud.lab.open(gear_profile, gear_catalog)
+	hud.lab.set_status("Seleziona un'arma e una formula. Invio/A conferma.")
+
+func _close_lab() -> void:
+	hud.lab.hide()
+	player.lock_input(false)
+
+func _infuse_gear(uid: String, pigment_id: String) -> void:
+	if level.level_id != "village" or not hud.lab.visible:
+		return
+	var candidate: GearProfile = gear_profile.copy(gear_catalog)
+	if candidate == null:
+		return
+	var recipe: PigmentRecipe = gear_catalog.pigments.recipe_for(pigment_id)
+	var applied: bool = candidate.fuse(uid, recipe.first, recipe.second, gear_catalog) if recipe != null else candidate.infuse(uid, pigment_id, gear_catalog)
+	if not applied:
+		hud.lab.set_status("Formula non disponibile o frammenti insufficienti.")
+		return
+	if not _commit_profile(candidate):
+		hud.lab.set_status("Salvataggio non riuscito. Riprova.")
+		return
+	player.equip_weapon(gear_catalog.resolve_weapon(gear_profile.equipped()))
+	hud.update_weapon(player.blade.definition, true)
+	feedback.play_equip()
+	hud.lab.refresh(gear_profile, gear_catalog)
+	hud.lab.set_status("Fusione stabilizzata." if recipe != null else "Infusione aggiornata.")
+
+func _blue_trial() -> void:
+	if level.level_id != "village":
+		return
+	if gear_profile.unlocked_cores.has(PigmentCatalog.AZURE):
+		hud.show_notice("Il nucleo blu è già tuo. Altri frammenti si trovano negli Archivi.")
+		return
+	var candidate: GearProfile = gear_profile.copy(gear_catalog)
+	if candidate == null or not candidate.learn_blue_trial():
+		hud.show_notice("L'altare reagisce al primo nucleo rosso stabilizzato.")
+		return
+	if _commit_profile(candidate):
+		feedback.play_equip()
+		hud.show_notice("Nucleo blu di prova sbloccato · 4 frammenti blu.", 4.0)
 
 func _close_inventory() -> void:
 	hud.inventory.hide()
@@ -218,7 +273,7 @@ func _upgrade_gear(uid: String) -> void:
 		hud.inventory.set_status("Salvataggio non riuscito.")
 		return
 	player.equip_weapon(gear_catalog.resolve_weapon(gear_profile.equipped()))
-	hud.update_weapon(player.blade.definition.display_name, true)
+	hud.update_weapon(player.blade.definition, true)
 	feedback.play_equip()
 	hud.inventory.refresh(gear_profile, gear_catalog)
 	hud.inventory.set_status("Potenziamento riuscito.")
@@ -228,21 +283,33 @@ func _commit_profile(candidate: GearProfile) -> bool:
 		hud.show_notice("Salvataggio non riuscito. Riprova prima di proseguire.")
 		return false
 	gear_profile = candidate
+	_refresh_altar()
 	_update_loot_hud()
 	return true
 
+func _refresh_altar() -> void:
+	if not is_instance_valid(level):
+		return
+	var altar: InteractionPoint = level.get_node_or_null("InteractionBlue") as InteractionPoint
+	if altar != null:
+		altar.visual.resonant = gear_profile.unlocked_cores.has(PigmentCatalog.CRIMSON)
+
 func _update_loot_hud() -> void:
 	if expedition != null:
-		hud.update_loot("Bottino %d · Polvere %d" % [expedition.loot.items.size(), expedition.loot.dust])
+		hud.update_loot("Ogg %d · P%d R%d B%d" % [expedition.loot.items.size(), expedition.loot.dust, expedition.loot.fragments.crimson, expedition.loot.fragments.azure])
 	elif is_instance_valid(level) and level.level_id == "village":
-		hud.update_loot("Polvere %d" % gear_profile.dust)
+		hud.update_loot("P%d · R%d B%d" % [gear_profile.dust, gear_profile.fragments.crimson, gear_profile.fragments.azure])
 	else:
 		hud.update_loot("")
 
 func _queue_loot_drop(enemy: MemoryEnemy, enemy_slot: int) -> void:
 	if expedition == null:
 		return
-	var data: LootDropData = LootRoller.roll(gear_catalog, expedition.graph.seed, expedition.run_id, expedition.current_id, enemy_slot, expedition.visited_ids.size(), enemy is CustodianEnemy)
+	var is_boss: bool = enemy is CustodianEnemy
+	if is_boss and not gear_profile.unlocked_cores.has(PigmentCatalog.CRIMSON):
+		expedition.loot.discover_core(PigmentCatalog.CRIMSON)
+		hud.show_notice("Nucleo rosso recuperato. Estrai per stabilizzarlo.", 4.0)
+	var data: LootDropData = LootRoller.roll(gear_catalog, expedition.graph.seed, expedition.run_id, expedition.current_id, enemy_slot, expedition.visited_ids.size(), is_boss, gear_profile.unlocked_cores.has(PigmentCatalog.AZURE))
 	_spawn_loot.call_deferred(level, data, enemy.position + Vector2(0,-20))
 
 func _spawn_loot(room: PrototypeLevel, data: LootDropData, point: Vector2) -> void:
@@ -281,6 +348,12 @@ func _interact(point: InteractionPoint) -> void:
 		return
 	if point.needs_clear and level.remaining_enemies() > 0:
 		hud.show_notice("Dissolvi gli echi rimasti.")
+		return
+	if point.kind == InteractionPoint.Kind.LAB:
+		_open_lab()
+		return
+	if point.kind == InteractionPoint.Kind.BLUE_ALTAR:
+		_blue_trial()
 		return
 	match point.expedition_action:
 		InteractionPoint.ExpeditionAction.START:
@@ -443,7 +516,10 @@ func _end_expedition(extracted: bool) -> void:
 	_store_expedition_result(result)
 	expedition = null
 	load_level("village", "ReturnSpawn")
-	hud.show_notice(result.summary() + "  ·  Seed " + str(result.seed), 4.5)
+	var notice: String = result.summary() + "  ·  Seed " + str(result.seed)
+	if result.extracted and result.pending_cores.has(PigmentCatalog.CRIMSON):
+		notice = "Nucleo rosso stabilizzato. " + notice
+	hud.show_notice(notice, 5.0)
 
 func _update_expedition_objective(count: int) -> void:
 	if expedition == null:

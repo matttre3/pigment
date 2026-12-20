@@ -8,6 +8,7 @@ var definition_id: String
 var rarity: Rarity = Rarity.COMMON
 var item_level: int = 1
 var upgrade_level: int = 0
+var infusion_id: String = ""
 var affixes: Array[GearAffixRoll] = []
 
 func _init(instance_id: String, archetype_id: String) -> void:
@@ -24,5 +25,6 @@ func to_data() -> Dictionary:
 		"rarity": int(rarity),
 		"item_level": item_level,
 		"upgrade_level": upgrade_level,
+		"infusion_id": infusion_id,
 		"affixes": rolls
 	}

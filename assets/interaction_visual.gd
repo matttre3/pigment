@@ -2,6 +2,7 @@ class_name InteractionVisual
 extends Node2D
 
 var kind: int = 0
+var resonant: bool = false
 var _time: float
 
 func _process(delta: float) -> void:
@@ -48,3 +49,14 @@ func _draw() -> void:
 			draw_rect(Rect2(-25,-57,50,26),grey)
 			draw_line(Vector2(-17,-50),Vector2(18,-50),ink,2)
 			draw_line(Vector2(-17,-41),Vector2(10,-41),ink,2)
+
+		4:
+			draw_rect(Rect2(-35,-29,70,7),ink)
+			draw_rect(Rect2(-30,-22,8,22),grey)
+			draw_rect(Rect2(22,-22,8,22),grey)
+			draw_colored_polygon(PackedVector2Array([Vector2(-16,-29),Vector2(-12,-54),Vector2(12,-54),Vector2(16,-29)]),ivory)
+			draw_arc(Vector2(0,-54),12,PI,TAU,16,ink,3)
+		5:
+			draw_rect(Rect2(-28,-20,56,20),ink)
+			draw_colored_polygon(PackedVector2Array([Vector2(0,-72),Vector2(15,-49),Vector2(0,-26),Vector2(-15,-49)]),PigmentCatalog.AZURE_COLOR if resonant else grey)
+			draw_circle(Vector2(0,-49),4,ivory)

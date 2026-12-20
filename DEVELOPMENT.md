@@ -1,5 +1,24 @@
 # Project Pigment — sviluppo
 
+## Iterazione 0.5 — Sistema dei pigmenti
+
+- Nucleo rosso acquisibile dal Custode al termine riuscito della spedizione. Frammenti fisici raccolti come bottino volatile e stabilizzati nella stessa transazione idempotente dell'estrazione.
+- Altare blu di prova: si attiva dopo lo sblocco rosso, assegna quattro frammenti blu una sola volta e abilita i futuri drop blu.
+- Catalogo dei tre effetti, formula commutativa rosso + blu, costi e anteprima nel laboratorio della Soglia. Infusione su istanza d'arma, rimovibile senza rimborso; i nuclei e la conoscenza della fusione sono persistenti.
+- Rosso: cura al colpo letale d'arma e scatto offensivo. Blu: eco del primo bersaglio per attacco e eco nel luogo di partenza dello scatto. Viola: eco del secondo fendente e marchio ritardato sui bersagli attraversati. Gli effetti ritardati appartengono al corpo attivo e sono cancellati alla transizione di stanza, alla sconfitta o al cambio arma. Gli effetti rispettano l'ostruzione del terreno.
+- Colore presente solo su pigmenti, frammenti e manifestazioni delle infusioni; il fiore resta l'unica nota di colore nel prologo. HUD con arma, natura dell'infusione e frammenti.
+- Migrazione esplicita da profilo JSON v1 a v2, mantenendo inventario, equipaggiamento, potenziamenti, polvere e ledger. I dati v1 entrano con progresso pigmenti vuoto.
+
+### Verifiche v0.5
+
+- Regressione v0.1–0.4: 81 controlli di controller/prologo, 54 di spedizione e 33 di loot.
+- Suite `tests/pigment_test.gd`: **41 controlli superati**, migrazione, trasferimenti atomici, perdita alla morte, sblocco dei nuclei, laboratorio, costi, commutatività, cura, scatto e colpi ritardati delle tre infusioni.
+- Laboratorio, anteprima fusione e scatto viola verificati nel renderer Compatibility. Valori di cura, danni, costi e famiglia blu sperimentale sono provvisori.
+
+### Ripresa esatta · v0.6
+
+Integrare una memoria nominata unica (carillon dell'artigiano) recuperata dal Custode, preservata solo a estrazione confermata, con consenso esplicito, consegna oppure affidamento all'Archivio. Il villaggio deve cambiare visivamente e narrativamente dopo una restituzione. Completare il ciclo di ritorno riuscito, rito e nuova incarnazione; sconfitta come dissoluzione prematura distinta. Persistenza locale versionata di stati narrativi, fiore, ricordi unici, incarnazioni e risultato di ritorno, integrata al profilo v2. Verificare che il rito e le ricompense siano idempotenti anche dopo caricamento. F1 deve continuare a servire come reset di prova del prologo.
+
 ## Iterazione 0.4 — Loot ed equipaggiamenti
 
 ### Funzionalità implementate
@@ -22,7 +41,7 @@
 
 Implementare il primo nucleo rosso in relazione alla vittoria sul Custode e all'estrazione, distinguendo sblocco di nucleo, frammenti volatili e infusione sull'istanza. Usare il profilo locale già introdotto e migrarne esplicitamente la versione, accettando i salvataggi v1. Aggiungere una tecnica di prova che cambia con il rosso e un secondo nucleo blu ottenibile in un contesto sperimentale, con fusione viola commutativa, costo e anteprima. Le quattro famiglie e l'economia definitiva rimangono proposte. Validare il trasferimento idempotente di frammenti, la sconfitta e il mantenimento dei percorsi con abilità base. Aggiornare le suite e il profilo transazionale; poi v0.6 restituzione e incarnazioni.
 
-Il promemoria di ripresa orario è attivo nella chat. Il checkpoint corrente è la v0.4 completata sulla branch main; continuare dal commit più recente.
+Il promemoria di ripresa orario è attivo nella chat. Il checkpoint corrente è la v0.5 completata sulla branch main; continuare dal commit più recente.
 
 ## Iterazione 0.3 — Prima spedizione
 
@@ -150,7 +169,7 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 - Suite di integrazione `tests/prototype_test.gd` su controller, componenti, combattimento, percorso, dialogo, varchi e morte: **54 controlli superati, 0 fallimenti**.
 - Verifica del renderer Compatibility su Apple M1, cattura e ispezione di Archivio, sandbox, villaggio, dialogo e arena.
 
-## Limiti attuali (v0.4)
+## Limiti attuali (v0.5)
 
 - Feeling e bilanciamento richiedono ulteriori sessioni di playtest umano; l'input gamepad è configurato ma resta da provare con hardware fisico.
 - Placeholder grafici e animazioni semplificate. Gli effetti sonori sintetici restano da rifinire insieme all’identità audio.
@@ -163,6 +182,6 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 1. **v0.2 Game feel — implementata.** Proseguire con playtest umano e affinamento dei valori.
 2. **v0.3 Spedizione a stanze modulari — implementata.** Grafo, seed riproducibili, connessioni e spawn validati, ciclo di estrazione e morte.
 3. **v0.4 Loot ed equipaggiamenti — implementata.** Definizioni, istanze rollate, drop, inventario, deposito e potenziamento.
-4. **v0.5 Pigmenti.** Nuclei stabili, frammenti, infusioni e fusione di prova, con bilanciamento da validare.
+4. **v0.5 Pigmenti — implementata.** Nuclei stabili, frammenti, infusioni e fusione di prova, con bilanciamento da validare.
 5. **v0.6 Villaggio e narrazione persistente.** Memoria nominata, consenso, rito conclusivo, dissoluzione, rinascita e profilo locale versionato.
 6. **v0.7 Vertical slice e polish.** Animazioni, sprite originali, effetti, suono e UX accessibile a partire da meccaniche validate.

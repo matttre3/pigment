@@ -2,7 +2,7 @@ class_name LootRoller
 extends RefCounted
 ## Local RNG keyed by room and enemy slot, independent of graph RNG or kill order.
 
-static func roll(catalog: GearCatalog, seed_value: int, run_id: String, room_id: int, enemy_slot: int, depth: int, boss: bool) -> LootDropData:
+static func roll(catalog: GearCatalog, seed_value: int, run_id: String, room_id: int, enemy_slot: int, depth: int, boss: bool, blue_available: bool = false) -> LootDropData:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value ^ ((room_id + 1) * 73856093) ^ ((enemy_slot + 1) * 19349663)
 	var uid: String = "%s:%d:%d" % [run_id, room_id, enemy_slot]
@@ -25,7 +25,10 @@ static func roll(catalog: GearCatalog, seed_value: int, run_id: String, room_id:
 			var affix: GearAffixDefinition = _weighted_affix(available, rng)
 			item.affixes.append(GearAffixRoll.new(affix.id, rng.randi_range(affix.minimum, affix.maximum)))
 			available.erase(affix)
-	return LootDropData.new(uid, item, 4 if boss else 1)
+	var drop := LootDropData.new(uid, item, 4 if boss else 1)
+	drop.fragments.crimson = 4 if boss else (1 if enemy_slot == 0 else 0)
+	drop.fragments.azure = (2 if boss else (1 if enemy_slot == 0 else 0)) if blue_available else 0
+	return drop
 
 static func _weighted_item(options: Array[GearDefinition], rng: RandomNumberGenerator) -> GearDefinition:
 	var weights := PackedFloat32Array()

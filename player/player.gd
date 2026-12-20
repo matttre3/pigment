@@ -3,12 +3,14 @@ extends PlayerMovement
 
 signal defeated
 signal hit_confirmed(duration: float)
+signal pigment_impact(point: Vector2, color: Color, damage: int)
 
 @onready var health: HealthComponent = $Health
 @onready var blade: Blade = $Blade
 @onready var attack_runner: AttackRunner = $AttackRunner
 @onready var visual: PlayerVisual = $Visual
 @onready var camera: PlayerCamera = $Camera2D
+@onready var pigment: PigmentCombat = $PigmentCombat
 
 @export var attack_buffer_time: float = 0.12
 var _attack_buffer: float = 0.0
@@ -21,6 +23,9 @@ func _ready() -> void:
 	fell.connect(health.force_defeat)
 	landed.connect(visual.play_landing)
 	dash_started.connect(blade.cancel)
+	dash_started.connect(pigment.begin_dash)
+	pigment.impact.connect(_on_pigment_impact)
+	pigment.configure(blade.definition)
 	attack_runner.hit_confirmed.connect(_on_attack_hit)
 
 func _physics_process(delta: float) -> void:
@@ -36,6 +41,7 @@ func _physics_process(delta: float) -> void:
 		blade.request(is_on_floor(), facing)
 		_attack_buffer = 0.0
 	blade.step(delta, is_on_floor(), facing)
+	pigment.step(delta, dashing)
 
 func _process(delta: float) -> void:
 	var visual_facing: int = attack_runner.direction if attack_runner.busy() else facing
@@ -48,21 +54,30 @@ func configure_camera(bounds: Rect2i) -> void:
 func equip_weapon(definition: WeaponDefinition) -> void:
 	_attack_buffer = 0.0
 	blade.equip(definition)
+	pigment.configure(definition)
 
 func _on_attack_hit(duration: float, _point: Vector2, damage: int) -> void:
 	camera.kick(0.4 + damage * 0.22)
 	hit_confirmed.emit(duration)
 
+func _on_pigment_impact(point: Vector2, color: Color, damage: int) -> void:
+	pigment_impact.emit(point, color, damage)
+	if damage > 0:
+		camera.kick(0.35)
+		hit_confirmed.emit(0.035)
+
 func lock_input(locked: bool) -> void:
 	input_enabled = not locked
 	if locked:
 		blade.cancel()
+		pigment.clear_transient()
 		_attack_buffer = 0.0
 		stop()
 		health.evasive = false
 
 func _on_damaged(hit: HitData) -> void:
 	blade.cancel()
+	pigment.stop_dash()
 	_attack_buffer = 0.0
 	camera.kick(1.0)
 	apply_knockback(hit.impulse)

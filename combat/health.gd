@@ -39,6 +39,13 @@ func force_defeat() -> void:
 	changed.emit(current, maximum)
 	died.emit()
 
+func heal(amount: int) -> bool:
+	if not is_alive() or amount <= 0 or current >= maximum:
+		return false
+	current = mini(maximum, current + amount)
+	changed.emit(current, maximum)
+	return true
+
 func restore() -> void:
 	restore_to(maximum)
 

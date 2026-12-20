@@ -55,3 +55,9 @@ func _draw() -> void:
 			draw_circle(Vector2(-6+i*6,-17),2.0,ink)
 	else:
 		draw_circle(Vector2.ZERO,3.0,ink)
+
+	if drop != null:
+		if drop.fragments.crimson > 0:
+			draw_circle(Vector2(-9, 10), 4, PigmentCatalog.CRIMSON_COLOR)
+		if drop.fragments.azure > 0:
+			draw_circle(Vector2(9, 10), 4, PigmentCatalog.AZURE_COLOR)

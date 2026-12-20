@@ -6,8 +6,12 @@ signal dialogue_closed
 @onready var region: Label = $Interface/Region
 @onready var health: Label = $Interface/Health
 @onready var objective: Label = $Interface/Objective
+@onready var weapon: Label = $Interface/Weapon
+@onready var dash_label: Label = $Interface/DashLabel
+@onready var dash_meter: ProgressBar = $Interface/DashMeter
 @onready var prompt: Label = $Interface/Prompt
-@onready var notice: Label = $Interface/Notice
+@onready var notice_panel: Panel = $Interface/NoticePanel
+@onready var notice: Label = $Interface/NoticePanel/Notice
 @onready var dialogue_panel: Panel = $Interface/Dialogue
 @onready var speaker: Label = $Interface/Dialogue/Speaker
 @onready var line: Label = $Interface/Dialogue/Line
@@ -22,13 +26,13 @@ var _fade_tween: Tween
 func _ready() -> void:
 	dialogue_panel.hide()
 	prompt.hide()
-	notice.hide()
+	notice_panel.hide()
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _process(delta: float) -> void:
 	_notice_remaining = maxf(0.0, _notice_remaining - delta)
 	if _notice_remaining <= 0.0:
-		notice.hide()
+		notice_panel.hide()
 
 func show_level(title: String) -> void:
 	region.text = title.to_upper()
@@ -36,6 +40,13 @@ func show_level(title: String) -> void:
 
 func update_health(current: int, maximum: int) -> void:
 	health.text = "◆ ".repeat(current) + "◇ ".repeat(maximum-current) + "  " + str(current) + "/" + str(maximum)
+
+func update_weapon(display_name: String, can_switch: bool) -> void:
+	weapon.text = display_name + ("  ·  Q / LB" if can_switch else "")
+
+func update_dash(ready: bool, charge: float) -> void:
+	dash_label.text = "SCATTO PRONTO" if ready else "SCATTO IN RICARICA"
+	dash_meter.value = charge
 
 func update_objective(text: String) -> void:
 	objective.text = text
@@ -47,7 +58,7 @@ func show_prompt(text: String) -> void:
 func show_notice(text: String, duration: float = 2.7) -> void:
 	notice.text = text
 	_notice_remaining = duration
-	notice.show()
+	notice_panel.show()
 
 func is_dialogue_open() -> bool:
 	return _dialogue != null

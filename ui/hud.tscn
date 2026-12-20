@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1"]
 [sub_resource type="StyleBoxFlat" id="Dialogue"]
@@ -10,6 +10,12 @@ border_color = Color(0.82,0.79,0.70,1)
 bg_color = Color(0.88,0.86,0.81,0.93)
 border_width_bottom = 1
 border_color = Color(0.38,0.36,0.32,1)
+
+[sub_resource type="StyleBoxFlat" id="DashBackground"]
+bg_color = Color(0.65,0.63,0.58,1)
+
+[sub_resource type="StyleBoxFlat" id="DashFill"]
+bg_color = Color(0.22,0.21,0.19,1)
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1")
@@ -52,8 +58,40 @@ horizontal_alignment = 0
 vertical_alignment = 1
 text = ""
 
+[node name="Weapon" type="Label" parent="Interface"]
+offset_left = 365.0
+offset_top = 9.0
+offset_right = 685.0
+offset_bottom = 38.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.15,0.14,0.13,1)
+theme_override_font_sizes/font_size = 18
+vertical_alignment = 1
+
+[node name="DashLabel" type="Label" parent="Interface"]
+offset_left = 365.0
+offset_top = 43.0
+offset_right = 542.0
+offset_bottom = 66.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.27,0.25,0.22,1)
+theme_override_font_sizes/font_size = 13
+vertical_alignment = 1
+
+[node name="DashMeter" type="ProgressBar" parent="Interface"]
+offset_left = 536.0
+offset_top = 49.0
+offset_right = 664.0
+offset_bottom = 62.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("DashBackground")
+theme_override_styles/fill = SubResource("DashFill")
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
 [node name="Objective" type="Label" parent="Interface"]
-offset_left = 425.0
+offset_left = 700.0
 offset_top = 14.0
 offset_right = 1125.0
 offset_bottom = 68.0
@@ -79,10 +117,10 @@ offset_right = 1134.0
 offset_bottom = 647.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.15,0.14,0.13,1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 vertical_alignment = 1
-text = "A D / stick  Muovi       SPAZIO / A  Salta       SHIFT / B  Dash       J / X  Lama       E / Y  Interagisci       R  Reset       F1  Prologo       F2  Sandbox"
+text = "A/D · Muovi     SPAZIO/A · Salta     SHIFT/B · Scatto     J/X · Attacco     E/Y · Interagisci     Q/LB · Arma     R · Reset     F1 · Prologo     F2/F3 · Test"
 
 [node name="Prompt" type="Label" parent="Interface"]
 offset_left = 126.0
@@ -98,18 +136,25 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text = ""
 
-[node name="Notice" type="Label" parent="Interface"]
-offset_left = 146.0
-offset_top = 92.0
-offset_right = 1006.0
-offset_bottom = 140.0
+[node name="NoticePanel" type="Panel" parent="Interface"]
+offset_left = 140.0
+offset_top = 90.0
+offset_right = 1012.0
+offset_bottom = 143.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.15,0.14,0.13,1)
-theme_override_colors/font_outline_color = Color(0.92,0.9,0.84,1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 22
+theme_override_styles/panel = SubResource("Dialogue")
+
+[node name="Notice" type="Label" parent="Interface/NoticePanel"]
+offset_left = 15.0
+offset_top = 3.0
+offset_right = 857.0
+offset_bottom = 50.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96,0.94,0.88,1)
+theme_override_font_sizes/font_size = 19
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 2
 text = ""
 
 [node name="Dialogue" type="Panel" parent="Interface"]

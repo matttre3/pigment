@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://world/prototype_level.gd" id="1"]
 [ext_resource type="Script" path="res://assets/world_backdrop.gd" id="2"]
@@ -9,10 +9,12 @@
 [ext_resource type="Resource" path="res://data/flower_first.tres" id="7"]
 [ext_resource type="Resource" path="res://data/flower_again.tres" id="8"]
 [ext_resource type="Resource" path="res://data/archivist.tres" id="9"]
+[ext_resource type="PackedScene" path="res://enemies/charger.tscn" id="10"]
+
 [sub_resource type="RectangleShape2D" id="p0"]
 size = Vector2(550, 180)
 [sub_resource type="RectangleShape2D" id="p1"]
-size = Vector2(2280, 180)
+size = Vector2(3210, 180)
 [sub_resource type="RectangleShape2D" id="p2"]
 size = Vector2(40, 860)
 [sub_resource type="RectangleShape2D" id="p3"]
@@ -37,18 +39,21 @@ size = Vector2(135, 24)
 script = ExtResource("1")
 title = "Sandbox"
 level_id = "sandbox"
-bounds = Rect2i(0, -430, 2930, 1160)
+bounds = Rect2i(0, -430, 3860, 1160)
 fall_limit = 850.0
 
 [node name="Backdrop" type="Node2D" parent="."]
 script = ExtResource("2")
 z_index = -10
 style = 3
-region = Rect2(0,-430,2930,1160)
+region = Rect2(0,-430,3860,1160)
 ground_y = 560.0
 
 [node name="Spawn" type="Marker2D" parent="."]
 position = Vector2(95, 560)
+
+[node name="CombatSpawn" type="Marker2D" parent="."]
+position = Vector2(1750, 560)
 
 [node name="Terrain" type="Node2D" parent="."]
 
@@ -66,7 +71,7 @@ script = ExtResource("3")
 size = Vector2(550,180)
 
 [node name="Platform1" type="StaticBody2D" parent="Terrain"]
-position = Vector2(1790.0, 650.0)
+position = Vector2(2255.0, 650.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -75,7 +80,7 @@ shape = SubResource("p1")
 
 [node name="Surface" type="Node2D" parent="Terrain/Platform1"]
 script = ExtResource("3")
-size = Vector2(2280,180)
+size = Vector2(3210,180)
 
 [node name="Platform2" type="StaticBody2D" parent="Terrain"]
 position = Vector2(-20.0, 130.0)
@@ -90,7 +95,7 @@ script = ExtResource("3")
 size = Vector2(40,860)
 
 [node name="Platform3" type="StaticBody2D" parent="Terrain"]
-position = Vector2(2910.0, 130.0)
+position = Vector2(3840.0, 130.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -275,7 +280,7 @@ offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
 theme_override_font_sizes/font_size = 17
-text = "J / X · Combo, colpo in aria e schivata"
+text = "J / X · Combo, Q / LB · Cambia arma"
 
 [node name="Note5" type="Node2D" parent="."]
 position = Vector2(2450, 300)
@@ -284,25 +289,41 @@ position = Vector2(2450, 300)
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
 theme_override_font_sizes/font_size = 27
-text = "Ripeti"
+text = "Eco a distanza"
 
 [node name="Description" type="Label" parent="Note5"]
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
 theme_override_font_sizes/font_size = 17
-text = "R · Ripristina la stanza"
+text = "Salta o scatta attraverso il colpo."
+
+[node name="Note6" type="Node2D" parent="."]
+position = Vector2(3065, 245)
+
+[node name="Heading" type="Label" parent="Note6"]
+offset_right = 410.0
+theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_font_sizes/font_size = 27
+text = "Eco d'assalto"
+
+[node name="Description" type="Label" parent="Note6"]
+offset_top = 34.0
+offset_right = 445.0
+theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_font_sizes/font_size = 17
+text = "Leggi la carica, schiva e contrattacca."
 
 [node name="Echo0" parent="." instance=ExtResource("4")]
-position = Vector2(1890, 560)
+position = Vector2(2080, 560)
 
 [node name="Echo1" parent="." instance=ExtResource("5")]
-position = Vector2(2350, 560)
+position = Vector2(2700, 560)
 
-[node name="Echo2" parent="." instance=ExtResource("4")]
-position = Vector2(2680, 560)
+[node name="Echo2" parent="." instance=ExtResource("10")]
+position = Vector2(3340, 560)
 
 [node name="Interaction0" parent="." instance=ExtResource("6")]
-position = Vector2(2820, 560)
+position = Vector2(3730, 560)
 action_name = "Torna al prologo"
 destination = "archive"

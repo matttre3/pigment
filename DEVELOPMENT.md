@@ -1,5 +1,41 @@
 # Project Pigment — sviluppo
 
+## Iterazione 0.2 — Game feel
+
+### Funzionalità implementate
+
+- Inversione più reattiva, frenata aerea, gravità ridotta all'apice del salto, buffer per lo scatto e l'attacco. Lo scatto a terra può concatenarsi a un salto dopo una breve fase di impegno.
+- Camera modulare con anticipazione legata alla velocità, visibilità durante la caduta e micro-scossa regolabile sugli impatti.
+- Falce delle urne con due fendenti pesanti, attacco aereo, portata maggiore e riduzione della mobilità durante il colpo. La lama conserva il suo ritmo rapido. La scelta dell'arma resta nella sessione e si cambia nella sandbox o nel villaggio.
+- Eco d'assalto, con lunga anticipazione visiva e sonora, carica direzionale impegnata, danno doppio e finestra di recupero. Le cariche si arrestano presso pareti e bordi. La camera degli echi contiene ora tre archetipi e il tiratore è raggiungibile a livello del terreno.
+- Posa di corsa, squash all'atterraggio, scie del dash, gesti delle due armi durante windup/attacco/recupero, particelle d'impatto, indicatori della carica, feedback sonoro originale per movimento e combattimento.
+- Sandbox estesa con tre postazioni di prova, accesso diretto con F3, cambio arma con Q / LB, reset alla postazione di partenza e HUD per arma attiva e ricarica del dash.
+- Le hitbox degli attacchi verificano l'ostruzione del terreno prima di applicare il danno.
+
+### Valori di bilanciamento della v0.2
+
+| Parametro | Lama d'archivio | Falce delle urne |
+| --- | ---: | ---: |
+| Windup primo / secondo attacco | 65 / 90 ms | 190 / 240 ms |
+| Recupero primo / secondo | 140 / 220 ms | 290 / 340 ms |
+| Danno combo | 1 + 2 | 2 + 3 |
+| Portata del primo attacco | 84 px | 127 px |
+| Mobilità durante il primo attacco | 85% | 48% |
+
+L'eco d'assalto ha 5 punti salute, windup di 660 ms, velocità di carica 520 px/s, 2 danni e recupero di 960 ms dopo la conclusione dell'attacco. Le statistiche di base del protagonista restano da bilanciare con il playtest.
+
+### Architettura e prove
+
+`PigmentGame` espone le definizioni delle armi selezionabili; `Blade` applica la Resource scelta e cancella la combo al cambio. `CombatFeedback` è creato per ogni livello e ascolta segnali di movimento, fase attiva, hit confermati, anticipazioni e dissoluzione. Gli effetti audiovisivi sono indipendenti dalle regole del combattimento. `PlayerCamera` riceve velocità, direzione e intensità d'impatto. I parametri sono editabili nell'Inspector.
+
+**Playtest consigliato.** F2 per provare inversioni, salti concatenati allo scatto e wall jump. F3 per confrontare due tentativi con ciascun'arma, misurando la capacità di leggere il windup, schivare un proiettile e contrattaccare la carica. R resetta la postazione. Registrare preferenza di arma, colpi subiti, chiarezza della telegraph e eventuali difficoltà con la camera. Il mapping gamepad va validato con hardware fisico.
+
+### Verifiche v0.2
+
+- Import delle nuove risorse audio e scene con Godot 4.4.1.
+- Suite di integrazione estesa: **81 controlli superati, 0 fallimenti**, tra cui le regressioni v0.1, timing del dash, buffer di attacco, cambio arma, portata della falce, ostacoli, carica, evasione e selezione delle postazioni.
+- Sessione registrata nel renderer Compatibility su Apple M1 con normali input simulati: scatto concatenato al salto, combattimento con lama, cambio alla falce, eliminazione dei tre nemici. Esito: 0 echi rimasti, 4/5 salute. Verificati anche la leggibilità dell'HUD e un segnale audio stereo effettivo con picco a -9,2 dBFS.
+
 ## Iterazione 0.1
 
 Riferimento di design: *Project Pigment – Game Design Bible v0.3*, 20 dicembre 2026. Questa iterazione realizza il controller, il combattimento di base e l'atto iniziale del risveglio richiesti per il prototipo tecnico. Il vertical slice più esteso descritto alle pp. 30–34 rimane la pianificazione futura.
@@ -65,19 +101,19 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 - Suite di integrazione `tests/prototype_test.gd` su controller, componenti, combattimento, percorso, dialogo, varchi e morte: **54 controlli superati, 0 fallimenti**.
 - Verifica del renderer Compatibility su Apple M1, cattura e ispezione di Archivio, sandbox, villaggio, dialogo e arena.
 
-## Limiti attuali
+## Limiti attuali (v0.2)
 
 - Feeling e bilanciamento richiedono ulteriori sessioni di playtest umano; l'input gamepad è configurato ma resta da provare con hardware fisico.
-- Placeholder grafici, animazioni semplificate e suono rimandato al polish.
+- Placeholder grafici e animazioni semplificate. Gli effetti sonori sintetici restano da rifinire insieme all’identità audio.
 - La persistenza della storia in questa iterazione è limitata alla sessione locale in memoria; F1 riavvia l'esperienza.
 - La camera e le collisioni sono tarate sulle dimensioni iniziali di questa mappa e del personaggio.
 - Il ritorno sperimentale dal combattimento serve a ripetere l'incontro e precede la regola completa di incarnazione e restituzione.
 
 ## Prossime milestone
 
-1. **Playtest movimento e combat.** Misurare tempi, portate, accessibilità, ritmo e camera; aggiungere feedback audio e secondo moveset quando la lama è soddisfacente.
-2. **Spedizione a stanze modulari.** Grafo, seed riproducibili, connessioni e spawn validati, ciclo di estrazione e morte.
-3. **Loot ed equipaggiamenti.** Definizioni, istanze rollate, drop, inventario, deposito e potenziamento.
-4. **Pigmenti.** Nuclei stabili, frammenti, infusioni e fusione di prova, con bilanciamento da validare.
-5. **Villaggio e narrazione persistente.** Memoria nominata, consenso, rito conclusivo, dissoluzione, rinascita e profilo locale versionato.
-6. **Art direction e polish.** Animazioni, sprite originali, effetti, suono e UX accessibile a partire da meccaniche validate.
+1. **v0.2 Game feel — implementata.** Proseguire con playtest umano e affinamento dei valori.
+2. **v0.3 Spedizione a stanze modulari.** Grafo, seed riproducibili, connessioni e spawn validati, ciclo di estrazione e morte.
+3. **v0.4 Loot ed equipaggiamenti.** Definizioni, istanze rollate, drop, inventario, deposito e potenziamento.
+4. **v0.5 Pigmenti.** Nuclei stabili, frammenti, infusioni e fusione di prova, con bilanciamento da validare.
+5. **v0.6 Villaggio e narrazione persistente.** Memoria nominata, consenso, rito conclusivo, dissoluzione, rinascita e profilo locale versionato.
+6. **v0.7 Vertical slice e polish.** Animazioni, sprite originali, effetti, suono e UX accessibile a partire da meccaniche validate.

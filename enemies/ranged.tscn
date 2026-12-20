@@ -56,4 +56,5 @@ shape = SubResource("attack")
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("7")
+form = 1
 z_index = 4

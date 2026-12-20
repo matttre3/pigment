@@ -1,7 +1,8 @@
 class_name AttackRunner
 extends Area2D
 
-signal hit_confirmed(hitstop: float)
+signal hit_confirmed(hitstop: float, point: Vector2, damage: int)
+signal active_started(definition: AttackDefinition)
 
 @onready var collider: CollisionShape2D = $CollisionShape2D
 
@@ -39,15 +40,23 @@ func cancel() -> void:
 func step(delta: float) -> void:
 	if not busy():
 		return
+	var was_active: bool = active()
 	elapsed += delta
 	if active():
+		if not was_active:
+			active_started.emit(attack)
 		for area: Area2D in get_overlapping_areas():
 			var target: Hurtbox = area as Hurtbox
 			if target == null or _hit_targets.has(target):
 				continue
+			var hit_point: Vector2 = target.hit_center()
+			var origin: Vector2 = (get_parent() as Node2D).global_position + Vector2(0, attack.hitbox_offset.y)
+			var obstruction := PhysicsRayQueryParameters2D.create(origin, hit_point, 1)
+			if not get_world_2d().direct_space_state.intersect_ray(obstruction).is_empty():
+				continue
 			var hit := HitData.new(attack.damage, Vector2(attack.knockback.x * direction, attack.knockback.y), attack.hitstop, get_parent() as Node2D)
 			if target.receive(hit):
 				_hit_targets.append(target)
-				hit_confirmed.emit(hit.hitstop)
+				hit_confirmed.emit(hit.hitstop, hit_point, hit.damage)
 	if elapsed >= attack.total_duration():
 		cancel()

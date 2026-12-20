@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://weapons/weapon_definition.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attack_definition.gd" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/swing_heavy.wav" id="3"]
+
+[sub_resource type="Resource" id="Sweep"]
+script = ExtResource("2")
+startup = 0.19
+active = 0.16
+recovery = 0.29
+damage = 2
+hitbox_size = Vector2(126, 78)
+hitbox_offset = Vector2(64, -33)
+knockback = Vector2(265, -95)
+hitstop = 0.085
+movement_multiplier = 0.48
+swing_from_degrees = -135.0
+swing_to_degrees = 48.0
+swing_sound = ExtResource("3")
+
+[sub_resource type="Resource" id="Hook"]
+script = ExtResource("2")
+startup = 0.24
+active = 0.18
+recovery = 0.34
+damage = 3
+hitbox_size = Vector2(144, 87)
+hitbox_offset = Vector2(72, -35)
+knockback = Vector2(370, -135)
+hitstop = 0.1
+movement_multiplier = 0.38
+swing_from_degrees = 75.0
+swing_to_degrees = -82.0
+swing_sound = ExtResource("3")
+
+[sub_resource type="Resource" id="AirSweep"]
+script = ExtResource("2")
+startup = 0.13
+active = 0.19
+recovery = 0.26
+damage = 2
+hitbox_size = Vector2(122, 98)
+hitbox_offset = Vector2(61, -22)
+knockback = Vector2(285, 60)
+hitstop = 0.08
+movement_multiplier = 0.7
+swing_from_degrees = -110.0
+swing_to_degrees = 80.0
+swing_sound = ExtResource("3")
+
+[resource]
+script = ExtResource("1")
+form = 1
+display_name = "Falce delle urne"
+description = "Ampia portata · Danno elevato, ritmo più lento"
+ground_combo = Array[ExtResource("2")]([SubResource("Sweep"), SubResource("Hook")])
+air_attack = SubResource("AirSweep")
+combo_buffer = 0.32

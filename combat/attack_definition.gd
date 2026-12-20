@@ -9,6 +9,11 @@ extends Resource
 @export var hitbox_offset: Vector2 = Vector2(42, -27)
 @export var knockback: Vector2 = Vector2(210, -100)
 @export_range(0.0, 0.15) var hitstop: float = 0.05
+@export_range(0.0, 1.0) var movement_multiplier: float = 1.0
+@export_category("Presentation")
+@export var swing_from_degrees: float = -110.0
+@export var swing_to_degrees: float = 54.0
+@export var swing_sound: AudioStream
 
 func total_duration() -> float:
 	return startup + active + recovery

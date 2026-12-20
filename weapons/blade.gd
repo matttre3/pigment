@@ -8,6 +8,10 @@ var _combo_index: int = 0
 var _buffer_remaining: float = 0.0
 var _previous_ground: bool = false
 
+func equip(weapon: WeaponDefinition) -> void:
+	cancel()
+	definition = weapon
+
 func request(grounded: bool, facing: int) -> void:
 	if definition == null:
 		return

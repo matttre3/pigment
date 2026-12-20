@@ -192,7 +192,7 @@ offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
 theme_override_font_sizes/font_size = 17
-text = "Le finestre sono spente."
+text = "Q / LB · Prova la lama o la falce."
 
 [node name="Note4" type="Node2D" parent="."]
 position = Vector2(1940, 320)

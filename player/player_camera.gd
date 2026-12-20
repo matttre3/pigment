@@ -1,0 +1,32 @@
+class_name PlayerCamera
+extends Camera2D
+
+@export var horizontal_look_ahead: float = 108.0
+@export var idle_look_ahead: float = 35.0
+@export var vertical_offset: float = -85.0
+@export var fall_look_ahead: float = 52.0
+@export var look_response: float = 6.0
+@export_range(0.0, 12.0) var impact_shake: float = 5.0
+@export var shake_decay: float = 28.0
+
+var _shake: float = 0.0
+var _phase: float = 0.0
+
+func track(delta: float, facing: int, velocity: Vector2, run_speed: float) -> void:
+	var ahead: float = lerpf(idle_look_ahead, horizontal_look_ahead, clampf(absf(velocity.x) / maxf(run_speed, 1.0), 0.0, 1.0))
+	var vertical_look: float = clampf(velocity.y / 690.0, -0.5, 1.0) * fall_look_ahead
+	var target := Vector2(facing * ahead, vertical_offset + vertical_look)
+	position = position.lerp(target, 1.0 - exp(-look_response * delta))
+	_phase += delta * 86.0
+	_shake = move_toward(_shake, 0.0, shake_decay * delta)
+	offset = Vector2(sin(_phase), cos(_phase * 1.39)) * _shake
+
+func kick(strength: float) -> void:
+	_shake = maxf(_shake, impact_shake * clampf(strength, 0.0, 1.0))
+
+func configure_bounds(bounds: Rect2i) -> void:
+	limit_left = bounds.position.x
+	limit_top = bounds.position.y
+	limit_right = bounds.end.x
+	limit_bottom = bounds.end.y
+	reset_smoothing()

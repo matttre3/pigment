@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://world/prototype_level.gd" id="1"]
 [ext_resource type="Script" path="res://assets/world_backdrop.gd" id="2"]
@@ -9,6 +9,8 @@
 [ext_resource type="Resource" path="res://data/flower_first.tres" id="7"]
 [ext_resource type="Resource" path="res://data/flower_again.tres" id="8"]
 [ext_resource type="Resource" path="res://data/archivist.tres" id="9"]
+[ext_resource type="PackedScene" path="res://enemies/charger.tscn" id="10"]
+
 [sub_resource type="RectangleShape2D" id="p0"]
 size = Vector2(2240, 180)
 [sub_resource type="RectangleShape2D" id="p1"]
@@ -193,9 +195,9 @@ text = "Il passaggio si apre quando gli echi svaniscono."
 position = Vector2(620, 560)
 
 [node name="Echo1" parent="." instance=ExtResource("5")]
-position = Vector2(1090, 460)
+position = Vector2(1090, 560)
 
-[node name="Echo2" parent="." instance=ExtResource("4")]
+[node name="Echo2" parent="." instance=ExtResource("10")]
 position = Vector2(1730, 560)
 
 [node name="Interaction0" parent="." instance=ExtResource("6")]

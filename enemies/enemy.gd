@@ -1,7 +1,10 @@
 class_name MemoryEnemy
 extends CharacterBody2D
 
-enum Kind { MELEE, RANGED }
+signal attack_telegraphed(point: Vector2)
+signal projectile_fired(point: Vector2)
+
+enum Kind { MELEE, RANGED, CHARGER }
 enum State { PATROL, WINDUP, ATTACK, RECOVERY, STAGGER, DEAD }
 
 @export var kind: Kind = Kind.MELEE
@@ -10,6 +13,7 @@ enum State { PATROL, WINDUP, ATTACK, RECOVERY, STAGGER, DEAD }
 @export var patrol_distance: float = 115.0
 @export var melee_range: float = 75.0
 @export var ranged_range: float = 335.0
+@export var charge_speed: float = 520.0
 @export var windup_time: float = 0.38
 @export var recovery_time: float = 0.68
 @export var melee_definition: AttackDefinition
@@ -46,15 +50,21 @@ func _physics_process(delta: float) -> void:
 		State.WINDUP:
 			velocity.x = 0.0
 			if _remaining <= 0.0:
-				if kind == Kind.MELEE:
-					runner.begin(melee_definition, facing)
-					state = State.ATTACK
-				else:
+				if kind == Kind.RANGED:
 					_fire()
 					_recover()
+				else:
+					runner.begin(melee_definition, facing)
+					state = State.ATTACK
 		State.ATTACK:
-			velocity.x = 0.0
 			runner.step(delta)
+			velocity.x = 0.0
+			if kind == Kind.CHARGER and runner.active():
+				# The charge commits to the telegraphed direction and stops at ledges/walls.
+				if _safe_step(facing) and not is_on_wall():
+					velocity.x = charge_speed * facing
+				else:
+					runner.cancel()
 			if not runner.busy():
 				_recover()
 		State.RECOVERY:
@@ -68,14 +78,14 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 func _process(delta: float) -> void:
-	visual.present(delta, kind == Kind.RANGED, state == State.PATROL, state == State.WINDUP, facing, health.current, health.maximum, health.invulnerability_remaining, _aim, windup_time, _remaining, runner, _death_time)
+	visual.present(delta, state == State.PATROL and absf(velocity.x) > 5.0, state == State.WINDUP, state == State.RECOVERY, facing, health.current, health.maximum, health.invulnerability_remaining, _aim, windup_time, _remaining, runner, _death_time, melee_range)
 
 func _patrol() -> void:
 	if is_instance_valid(target) and target.health.is_alive():
 		var offset: Vector2 = target.global_position - global_position
 		if absf(offset.x) < notice_range and absf(offset.y) < (135.0 if kind == Kind.RANGED else 65.0):
 			facing = 1 if offset.x >= 0.0 else -1
-			var reach: float = melee_range if kind == Kind.MELEE else ranged_range
+			var reach: float = ranged_range if kind == Kind.RANGED else melee_range
 			if absf(offset.x) <= reach and _can_see_target():
 				_begin_windup()
 				return
@@ -108,6 +118,7 @@ func _begin_windup() -> void:
 	_aim = (target.global_position + Vector2(0, -28) - (global_position + Vector2(facing * 22, -32))).normalized()
 	if _aim.is_zero_approx():
 		_aim = Vector2(facing, 0)
+	attack_telegraphed.emit(global_position)
 
 func _fire() -> void:
 	if projectile_scene == null:
@@ -117,6 +128,7 @@ func _fire() -> void:
 	projectile.source = self
 	projectile.position = position + Vector2(facing * 22, -32)
 	get_parent().add_child(projectile)
+	projectile_fired.emit(projectile.global_position)
 
 func _recover() -> void:
 	state = State.RECOVERY

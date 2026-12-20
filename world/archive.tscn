@@ -1,0 +1,289 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://world/prototype_level.gd" id="1"]
+[ext_resource type="Script" path="res://assets/world_backdrop.gd" id="2"]
+[ext_resource type="Script" path="res://assets/platform_visual.gd" id="3"]
+[ext_resource type="PackedScene" path="res://enemies/melee.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://enemies/ranged.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://world/interaction.tscn" id="6"]
+[ext_resource type="Resource" path="res://data/flower_first.tres" id="7"]
+[ext_resource type="Resource" path="res://data/flower_again.tres" id="8"]
+[ext_resource type="Resource" path="res://data/archivist.tres" id="9"]
+[sub_resource type="RectangleShape2D" id="p0"]
+size = Vector2(620, 165)
+[sub_resource type="RectangleShape2D" id="p1"]
+size = Vector2(600, 165)
+[sub_resource type="RectangleShape2D" id="p2"]
+size = Vector2(170, 95)
+[sub_resource type="RectangleShape2D" id="p3"]
+size = Vector2(505, 165)
+[sub_resource type="RectangleShape2D" id="p4"]
+size = Vector2(1020, 165)
+[sub_resource type="RectangleShape2D" id="p5"]
+size = Vector2(40, 640)
+[sub_resource type="RectangleShape2D" id="p6"]
+size = Vector2(40, 640)
+[sub_resource type="RectangleShape2D" id="p7"]
+size = Vector2(135, 22)
+[sub_resource type="RectangleShape2D" id="p8"]
+size = Vector2(116, 22)
+[sub_resource type="RectangleShape2D" id="p9"]
+size = Vector2(165, 24)
+[sub_resource type="RectangleShape2D" id="p10"]
+size = Vector2(160, 24)
+[node name="Archivio" type="Node2D"]
+script = ExtResource("1")
+title = "Archivio"
+level_id = "archive"
+bounds = Rect2i(0, -260, 3000, 980)
+fall_limit = 850.0
+
+[node name="Backdrop" type="Node2D" parent="."]
+script = ExtResource("2")
+z_index = -10
+style = 0
+region = Rect2(0,-260,3000,980)
+ground_y = 560.0
+
+[node name="Spawn" type="Marker2D" parent="."]
+position = Vector2(115, 560)
+
+[node name="Terrain" type="Node2D" parent="."]
+
+
+[node name="Platform0" type="StaticBody2D" parent="Terrain"]
+position = Vector2(270.0, 642.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform0"]
+shape = SubResource("p0")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform0"]
+script = ExtResource("3")
+size = Vector2(620,165)
+
+[node name="Platform1" type="StaticBody2D" parent="Terrain"]
+position = Vector2(1015.0, 642.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform1"]
+shape = SubResource("p1")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform1"]
+script = ExtResource("3")
+size = Vector2(600,165)
+
+[node name="Platform2" type="StaticBody2D" parent="Terrain"]
+position = Vector2(1245.0, 512.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform2"]
+shape = SubResource("p2")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform2"]
+script = ExtResource("3")
+size = Vector2(170,95)
+
+[node name="Platform3" type="StaticBody2D" parent="Terrain"]
+position = Vector2(1582.5, 642.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform3"]
+shape = SubResource("p3")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform3"]
+script = ExtResource("3")
+size = Vector2(505,165)
+
+[node name="Platform4" type="StaticBody2D" parent="Terrain"]
+position = Vector2(2490.0, 642.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform4"]
+shape = SubResource("p4")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform4"]
+script = ExtResource("3")
+size = Vector2(1020,165)
+
+[node name="Platform5" type="StaticBody2D" parent="Terrain"]
+position = Vector2(-20.0, 240.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform5"]
+shape = SubResource("p5")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform5"]
+script = ExtResource("3")
+size = Vector2(40,640)
+
+[node name="Platform6" type="StaticBody2D" parent="Terrain"]
+position = Vector2(2980.0, 240.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform6"]
+shape = SubResource("p6")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform6"]
+script = ExtResource("3")
+size = Vector2(40,640)
+
+[node name="Platform7" type="StaticBody2D" parent="Terrain"]
+position = Vector2(877.5, 461.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform7"]
+shape = SubResource("p7")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform7"]
+script = ExtResource("3")
+size = Vector2(135,22)
+
+[node name="Platform8" type="StaticBody2D" parent="Terrain"]
+position = Vector2(1043.0, 381.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform8"]
+shape = SubResource("p8")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform8"]
+script = ExtResource("3")
+size = Vector2(116,22)
+
+[node name="Platform9" type="StaticBody2D" parent="Terrain"]
+position = Vector2(2272.5, 477.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform9"]
+shape = SubResource("p9")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform9"]
+script = ExtResource("3")
+size = Vector2(165,24)
+
+[node name="Platform10" type="StaticBody2D" parent="Terrain"]
+position = Vector2(2500.0, 390.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Platform10"]
+shape = SubResource("p10")
+
+[node name="Surface" type="Node2D" parent="Terrain/Platform10"]
+script = ExtResource("3")
+size = Vector2(160,24)
+
+[node name="Note0" type="Node2D" parent="."]
+position = Vector2(88, 360)
+
+[node name="Heading" type="Label" parent="Note0"]
+offset_right = 410
+theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_font_sizes/font_size = 27
+text = "Senza nome"
+
+[node name="Description" type="Label" parent="Note0"]
+offset_top = 34
+offset_right = 445
+theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_font_sizes/font_size = 17
+text = "A / D oppure stick sinistro · Muoviti"
+
+[node name="Note1" type="Node2D" parent="."]
+position = Vector2(335, 420)
+
+[node name="Heading" type="Label" parent="Note1"]
+offset_right = 410
+theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_font_sizes/font_size = 27
+text = "Il primo passo"
+
+[node name="Description" type="Label" parent="Note1"]
+offset_top = 34
+offset_right = 445
+theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_font_sizes/font_size = 17
+text = "SPAZIO / A · Tieni premuto per saltare più in alto"
+
+[node name="Note2" type="Node2D" parent="."]
+position = Vector2(840, 270)
+
+[node name="Heading" type="Label" parent="Note2"]
+offset_right = 410
+theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_font_sizes/font_size = 27
+text = "Tracce"
+
+[node name="Description" type="Label" parent="Note2"]
+offset_top = 34
+offset_right = 445
+theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_font_sizes/font_size = 17
+text = "Salta sulle sporgenze per esplorare."
+
+[node name="Note3" type="Node2D" parent="."]
+position = Vector2(1365, 335)
+
+[node name="Heading" type="Label" parent="Note3"]
+offset_right = 410
+theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_font_sizes/font_size = 27
+text = "Un ricordo ostile"
+
+[node name="Description" type="Label" parent="Note3"]
+offset_top = 34
+offset_right = 445
+theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_font_sizes/font_size = 17
+text = "J / X · Attacca. Premi ancora per la combo."
+
+[node name="Note4" type="Node2D" parent="."]
+position = Vector2(1565, 215)
+
+[node name="Heading" type="Label" parent="Note4"]
+offset_right = 410
+theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_font_sizes/font_size = 27
+text = "Schivare"
+
+[node name="Description" type="Label" parent="Note4"]
+offset_top = 34
+offset_right = 445
+theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_font_sizes/font_size = 17
+text = "SHIFT / B · Scatto anche in aria."
+
+[node name="Note5" type="Node2D" parent="."]
+position = Vector2(2130, 260)
+
+[node name="Heading" type="Label" parent="Note5"]
+offset_right = 410
+theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_font_sizes/font_size = 27
+text = "Verso la luce"
+
+[node name="Description" type="Label" parent="Note5"]
+offset_top = 34
+offset_right = 445
+theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_font_sizes/font_size = 17
+text = "E / Y · Attraversa il varco"
+
+[node name="Echo0" parent="." instance=ExtResource("4")]
+position = Vector2(1610, 560)
+
+[node name="Interaction0" parent="." instance=ExtResource("6")]
+position = Vector2(2730, 560)
+action_name = "Esci dalle rovine"
+destination = "village"
+needs_clear = true

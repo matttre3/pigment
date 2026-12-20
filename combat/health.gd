@@ -1,0 +1,46 @@
+class_name HealthComponent
+extends Node
+
+signal changed(current: int, maximum: int)
+signal damaged(hit: HitData)
+signal died
+
+@export_range(1, 1000) var maximum: int = 5
+@export_range(0.0, 3.0) var invulnerability_duration: float = 0.65
+
+var current: int
+var invulnerability_remaining: float = 0.0
+var evasive: bool = false
+
+func _ready() -> void:
+	current = maximum
+
+func _physics_process(delta: float) -> void:
+	invulnerability_remaining = maxf(0.0, invulnerability_remaining - delta)
+
+func is_alive() -> bool:
+	return current > 0
+
+func receive(hit: HitData) -> bool:
+	if not is_alive() or evasive or invulnerability_remaining > 0.0 or hit.damage <= 0:
+		return false
+	current = maxi(0, current - hit.damage)
+	invulnerability_remaining = invulnerability_duration
+	changed.emit(current, maximum)
+	damaged.emit(hit)
+	if current == 0:
+		died.emit()
+	return true
+
+func force_defeat() -> void:
+	if not is_alive():
+		return
+	current = 0
+	changed.emit(current, maximum)
+	died.emit()
+
+func restore() -> void:
+	current = maximum
+	invulnerability_remaining = 0.0
+	evasive = false
+	changed.emit(current, maximum)

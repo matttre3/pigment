@@ -1,0 +1,93 @@
+class_name PigmentHUD
+extends CanvasLayer
+
+signal dialogue_closed
+
+@onready var region: Label = $Interface/Region
+@onready var health: Label = $Interface/Health
+@onready var objective: Label = $Interface/Objective
+@onready var prompt: Label = $Interface/Prompt
+@onready var notice: Label = $Interface/Notice
+@onready var dialogue_panel: Panel = $Interface/Dialogue
+@onready var speaker: Label = $Interface/Dialogue/Speaker
+@onready var line: Label = $Interface/Dialogue/Line
+@onready var next: Label = $Interface/Dialogue/Next
+@onready var fade: ColorRect = $Interface/Fade
+
+var _dialogue: DialogueDefinition
+var _index: int
+var _notice_remaining: float
+var _fade_tween: Tween
+
+func _ready() -> void:
+	dialogue_panel.hide()
+	prompt.hide()
+	notice.hide()
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func _process(delta: float) -> void:
+	_notice_remaining = maxf(0.0, _notice_remaining - delta)
+	if _notice_remaining <= 0.0:
+		notice.hide()
+
+func show_level(title: String) -> void:
+	region.text = title.to_upper()
+	_fade_in(Color("#25241f"), 0.42)
+
+func update_health(current: int, maximum: int) -> void:
+	health.text = "◆ ".repeat(current) + "◇ ".repeat(maximum-current) + "  " + str(current) + "/" + str(maximum)
+
+func update_objective(text: String) -> void:
+	objective.text = text
+
+func show_prompt(text: String) -> void:
+	prompt.text = text
+	prompt.visible = not text.is_empty() and not is_dialogue_open()
+
+func show_notice(text: String, duration: float = 2.7) -> void:
+	notice.text = text
+	_notice_remaining = duration
+	notice.show()
+
+func is_dialogue_open() -> bool:
+	return _dialogue != null
+
+func start_dialogue(definition: DialogueDefinition) -> void:
+	if definition == null or definition.lines.is_empty():
+		return
+	_dialogue = definition
+	_index = 0
+	dialogue_panel.show()
+	prompt.hide()
+	_render_line()
+
+func advance_dialogue() -> void:
+	if not is_dialogue_open():
+		return
+	_index += 1
+	if _index >= _dialogue.lines.size():
+		abort_dialogue()
+		dialogue_closed.emit()
+	else:
+		_render_line()
+
+func abort_dialogue() -> void:
+	_dialogue = null
+	dialogue_panel.hide()
+
+func _render_line() -> void:
+	if _index == _dialogue.resonance_line:
+		speaker.text = "RISONANZA"
+		_fade_in(Color(0.95, 0.92, 0.84, 0.50), 0.7)
+	else:
+		speaker.text = _dialogue.title.to_upper()
+	line.text = _dialogue.lines[_index]
+	next.text = "E / Y  ·  " + ("Concludi" if _index == _dialogue.lines.size()-1 else "Continua") + "    " + str(_index + 1) + "/" + str(_dialogue.lines.size())
+
+
+func _fade_in(from_color: Color, duration: float) -> void:
+	if is_instance_valid(_fade_tween):
+		_fade_tween.kill()
+	fade.color = from_color
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(fade, "color:a", 0.0, duration)

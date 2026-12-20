@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://weapons/weapon_definition.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attack_definition.gd" id="2"]
+
+[sub_resource type="Resource" id="AttackA"]
+script = ExtResource("2")
+startup = 0.065
+active = 0.13
+recovery = 0.14
+damage = 1
+hitbox_size = Vector2(82, 62)
+hitbox_offset = Vector2(43, -30)
+knockback = Vector2(165, -70)
+hitstop = 0.045
+
+[sub_resource type="Resource" id="AttackB"]
+script = ExtResource("2")
+startup = 0.09
+active = 0.14
+recovery = 0.22
+damage = 2
+hitbox_size = Vector2(100, 65)
+hitbox_offset = Vector2(51, -29)
+knockback = Vector2(285, -115)
+hitstop = 0.075
+
+[sub_resource type="Resource" id="AttackAir"]
+script = ExtResource("2")
+startup = 0.06
+active = 0.15
+recovery = 0.17
+damage = 1
+hitbox_size = Vector2(92, 82)
+hitbox_offset = Vector2(43, -22)
+knockback = Vector2(180, 85)
+hitstop = 0.05
+
+[resource]
+script = ExtResource("1")
+display_name = "Lama d'archivio"
+ground_combo = Array[ExtResource("2")]([SubResource("AttackA"), SubResource("AttackB")])
+air_attack = SubResource("AttackAir")
+combo_buffer = 0.24

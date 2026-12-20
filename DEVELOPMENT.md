@@ -1,5 +1,29 @@
 # Project Pigment — sviluppo
 
+## Iterazione 0.4 — Loot ed equipaggiamenti
+
+### Funzionalità implementate
+
+- Catalogo dei due archetipi d'arma, rarità comune, non comune e rara, istanze con UID, livello oggetto, attributi rollati e potenziamento fino a +3. Tre affissi di test (danno, velocità d'attacco e knockback).
+- Drop deterministici indipendenti dal grafo, con RNG locale per seed, stanza e slot dell'eco. UID univoci per viaggio; il primo eco di ogni camera e il Custode garantiscono un oggetto, oltre alla polvere d'inchiostro. La caduta del bottino usa collider e pickup indipendenti.
+- Bottino volatile durante il viaggio. All'estrazione viene stabilizzato nel profilo una sola volta tramite run_id; la morte perde i drop del viaggio. L'estrazione resta in corso se il salvataggio non è riuscito.
+- Deposito interattivo del villaggio (I), lista delle istanze, rarità, attributi, confronto del primo attacco, equipaggiamento e upgrade. Q / LB seleziona rapidamente nel villaggio e nella sandbox. Nessun cambio durante il combattimento di una spedizione.
+- Profilo locale JSON versione 1 con inventario, arma equipaggiata, polvere, ledger delle estrazioni già consolidate. Scrittura su temporaneo e rename, recupero conservativo di file non validi. F1 riavvia il prologo con la lama di base senza cancellare il deposito.
+- I parametri effettivi delle armi vengono calcolati da copie delle Resource originali; ogni istanza mantiene i propri affissi senza mutare definizioni condivise.
+
+### Verifiche v0.4
+
+- Le suite v0.1–0.3 restano verdi: 81 controlli di regressione e 54 di spedizione.
+- Suite `tests/gear_test.gd`: **33 controlli superati**. Roll riproducibili e rarità, claim idempotente, copia transazionale, costi e potenziamento, salvataggio/reload, pickup nelle scene reali, deposito, equipaggiamento e perdita del bottino alla morte.
+- Deposito verificato anche nel renderer Compatibility su Apple M1, con istanza rara, due affissi e confronto dei moveset.
+- Bilanciamento, rarità e valori degli affissi sono impostazioni di prova, da regolare dopo il playtest.
+
+### Ripresa esatta · v0.5 Pigmenti
+
+Implementare il primo nucleo rosso in relazione alla vittoria sul Custode e all'estrazione, distinguendo sblocco di nucleo, frammenti volatili e infusione sull'istanza. Usare il profilo locale già introdotto e migrarne esplicitamente la versione, accettando i salvataggi v1. Aggiungere una tecnica di prova che cambia con il rosso e un secondo nucleo blu ottenibile in un contesto sperimentale, con fusione viola commutativa, costo e anteprima. Le quattro famiglie e l'economia definitiva rimangono proposte. Validare il trasferimento idempotente di frammenti, la sconfitta e il mantenimento dei percorsi con abilità base. Aggiornare le suite e il profilo transazionale; poi v0.6 restituzione e incarnazioni.
+
+Il promemoria di ripresa orario è attivo nella chat. Il checkpoint corrente è la v0.4 completata sulla branch main; continuare dal commit più recente.
+
 ## Iterazione 0.3 — Prima spedizione
 
 ### Funzionalità implementate
@@ -21,7 +45,7 @@
 - Suite `tests/expedition_test.gd`: **54 controlli superati**. Verifica 32 seed e rigenerazione deterministica, varchi e teleport sicuri, entrambe le stanze di attraversamento tramite input reali, salute condivisa, recupero del riparo, alternanza attacchi del Custode, estrazione parziale/vittoria/sconfitta e idempotenza terminale.
 - Il seed 11 è stato registrato nel renderer Compatibility con input ordinari simulati: due scontri, ramo platform, riparo, vittoria sul Custode e rientro al villaggio. Gli effetti sonori vengono riprodotti nel renderer effettivo. In modalità headless si evita la riproduzione tramite driver audio fittizio, che in Godot 4.4.1 può trattenere riferimenti alle risorse WAV alla chiusura rapida delle scene.
 
-### Prossimo checkpoint — v0.4 Loot ed equipaggiamenti
+### Piano v0.4 (completato nella milestone successiva)
 
 Il prossimo passo è l'economia minima data-driven: definizioni di equipaggiamento e istanze univoche, RNG per i drop separato dal grafo, bonus casuali controllati e una regola di stabilizzazione del bottino all'estrazione. Il giocatore deve poter raccogliere un drop, confrontare/equipaggiare dal villaggio, conservare nello stash e provare un potenziamento. La sconfitta perde il bottino volatile. Il risultato della spedizione deve integrare il trasferimento idempotente al profilo locale, senza duplicare gli oggetti in caso di riapertura di una scena.
 
@@ -126,11 +150,11 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 - Suite di integrazione `tests/prototype_test.gd` su controller, componenti, combattimento, percorso, dialogo, varchi e morte: **54 controlli superati, 0 fallimenti**.
 - Verifica del renderer Compatibility su Apple M1, cattura e ispezione di Archivio, sandbox, villaggio, dialogo e arena.
 
-## Limiti attuali (v0.3)
+## Limiti attuali (v0.4)
 
 - Feeling e bilanciamento richiedono ulteriori sessioni di playtest umano; l'input gamepad è configurato ma resta da provare con hardware fisico.
 - Placeholder grafici e animazioni semplificate. Gli effetti sonori sintetici restano da rifinire insieme all’identità audio.
-- La persistenza della storia in questa iterazione è limitata alla sessione locale in memoria; F1 riavvia l'esperienza.
+- La storia resta in memoria durante la sessione. Equipaggiamento e polvere sono persistenti nel profilo locale.
 - La camera e le collisioni sono tarate sulle dimensioni iniziali di questa mappa e del personaggio.
 - L’estrazione distingue successo e sconfitta. La restituzione dei ricordi, la dissoluzione rituale e il profilo persistente saranno consolidati nelle milestone successive.
 
@@ -138,7 +162,7 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 
 1. **v0.2 Game feel — implementata.** Proseguire con playtest umano e affinamento dei valori.
 2. **v0.3 Spedizione a stanze modulari — implementata.** Grafo, seed riproducibili, connessioni e spawn validati, ciclo di estrazione e morte.
-3. **v0.4 Loot ed equipaggiamenti.** Definizioni, istanze rollate, drop, inventario, deposito e potenziamento.
+3. **v0.4 Loot ed equipaggiamenti — implementata.** Definizioni, istanze rollate, drop, inventario, deposito e potenziamento.
 4. **v0.5 Pigmenti.** Nuclei stabili, frammenti, infusioni e fusione di prova, con bilanciamento da validare.
 5. **v0.6 Villaggio e narrazione persistente.** Memoria nominata, consenso, rito conclusivo, dissoluzione, rinascita e profilo locale versionato.
 6. **v0.7 Vertical slice e polish.** Animazioni, sprite originali, effetti, suono e UX accessibile a partire da meccaniche validate.

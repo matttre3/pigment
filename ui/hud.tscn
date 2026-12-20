@@ -1,6 +1,8 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/gear_inventory.tscn" id="2"]
+
 [sub_resource type="StyleBoxFlat" id="Dialogue"]
 bg_color = Color(0.15,0.145,0.13,0.96)
 border_width_top = 2
@@ -57,6 +59,16 @@ theme_override_font_sizes/font_size = 19
 horizontal_alignment = 0
 vertical_alignment = 1
 text = ""
+
+[node name="Loot" type="Label" parent="Interface"]
+offset_left = 176.0
+offset_top = 43.0
+offset_right = 357.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_font_sizes/font_size = 13
+vertical_alignment = 1
 
 [node name="Weapon" type="Label" parent="Interface"]
 offset_left = 365.0
@@ -117,10 +129,10 @@ offset_right = 1134.0
 offset_bottom = 647.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.15,0.14,0.13,1)
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
-text = "A/D · Muovi    SPAZIO/A · Salta    SHIFT/B · Scatto    J/X · Attacco    E/Y · Interagisci    Q/LB · Arma    R · Reset    F1 · Prologo    F2/F3 · Test    F4 · Run"
+text = "A/D · Muovi    SPAZIO/A · Salta    SHIFT/B · Scatto    J/X · Attacco    E/Y · Interagisci    Q/LB · Arma    R · Reset    F1 · Prologo    F2/F3 · Test    F4 · Run    I · Deposito"
 
 [node name="Prompt" type="Label" parent="Interface"]
 offset_left = 126.0
@@ -201,6 +213,8 @@ theme_override_font_sizes/font_size = 16
 horizontal_alignment = 2
 vertical_alignment = 1
 text = ""
+
+[node name="Inventory" parent="Interface" instance=ExtResource("2")]
 
 [node name="Fade" type="ColorRect" parent="Interface"]
 layout_mode = 1

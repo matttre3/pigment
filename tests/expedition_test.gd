@@ -18,6 +18,7 @@ func _run() -> void:
 		quit(1)
 		return
 	game = GAME.instantiate() as PigmentGame
+	game.profile_path = ""
 	root.add_child(game)
 	await _frames(5)
 	await _play_expedition(terrace_seed, true)

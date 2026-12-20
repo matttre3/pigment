@@ -7,7 +7,8 @@ extends Node2D
 @export var sandbox_scene: PackedScene
 @export var village_scene: PackedScene
 @export var arena_scene: PackedScene
-@export var weapon_options: Array[WeaponDefinition] = []
+@export var gear_catalog: GearCatalog
+@export var profile_path: String = "user://pigment_gear_v1.json"
 @export var expedition_catalog: ExpeditionCatalog
 @export var expedition_seed_override: int = -1
 
@@ -19,7 +20,8 @@ var level: PrototypeLevel
 var player: PigmentPlayer
 var feedback: CombatFeedback
 var expedition: ExpeditionState
-var _weapon_index: int = 0
+var gear_profile: GearProfile
+var profile_store: GearProfileStore
 var _sandbox_arrival: String = ""
 var _transitioning: bool = false
 var _dialogue_point: InteractionPoint
@@ -27,7 +29,12 @@ var _hitstop_deadline: int = 0
 var _last_enemies: int = -1
 
 func _ready() -> void:
+	profile_store = GearProfileStore.new(profile_path)
+	gear_profile = profile_store.load_or_new(gear_catalog)
 	hud.dialogue_closed.connect(_on_dialogue_closed)
+	hud.inventory.equip_requested.connect(_equip_gear)
+	hud.inventory.upgrade_requested.connect(_upgrade_gear)
+	hud.inventory.closed.connect(_close_inventory)
 	load_level(initial_level)
 
 func _exit_tree() -> void:
@@ -51,7 +58,15 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo() or _transitioning:
 		return
-	if event.is_action_pressed("sandbox"):
+	if hud.inventory.visible:
+		if event.is_action_pressed("inventory") or event.is_action_pressed("ui_cancel"):
+			_close_inventory()
+		elif event.is_action_pressed("upgrade_item"):
+			hud.inventory.upgrade_selected()
+		return
+	if event.is_action_pressed("inventory"):
+		_open_inventory()
+	elif event.is_action_pressed("sandbox"):
 		load_level("sandbox")
 	elif event.is_action_pressed("combat_sandbox"):
 		load_level("sandbox", "CombatSpawn")
@@ -91,8 +106,6 @@ func load_level(id: String, arrival: String = "") -> void:
 		_store_expedition_result(expedition.finish(false))
 		expedition = null
 	_sandbox_arrival = arrival if id == "sandbox" else ""
-	if id == "archive":
-		_weapon_index = 0
 	_load_scene(scene, arrival)
 
 func _load_scene(scene: PackedScene, arrival: String = "") -> void:
@@ -101,6 +114,7 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 	_hitstop_deadline = 0
 	_dialogue_point = null
 	hud.abort_dialogue()
+	hud.inventory.hide()
 	hud.show_prompt("")
 	if is_instance_valid(level):
 		level_holder.remove_child(level)
@@ -114,9 +128,8 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 	if expedition != null and level.level_id == "expedition":
 		player.health.restore_to(expedition.health)
 		player.health.changed.connect(_on_expedition_health)
-	if not weapon_options.is_empty():
-		_weapon_index = clampi(_weapon_index, 0, weapon_options.size() - 1)
-		player.equip_weapon(weapon_options[_weapon_index])
+	var equipped: GearItem = gear_profile.items[0] if level.level_id == "archive" else gear_profile.equipped()
+	player.equip_weapon(gear_catalog.resolve_weapon(equipped))
 	player.configure_camera(level.bounds)
 	feedback = CombatFeedback.new()
 	level.add_child(feedback)
@@ -129,7 +142,8 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 	player.health.changed.connect(hud.update_health)
 	player.hit_confirmed.connect(_hitstop)
 	player.defeated.connect(_on_defeated)
-	for node: Node in get_tree().get_nodes_in_group("enemies"):
+	var enemy_slot: int = 0
+	for node: Node in level.get_children():
 		var enemy: MemoryEnemy = node as MemoryEnemy
 		if enemy != null and level.is_ancestor_of(enemy):
 			enemy.target = player
@@ -139,11 +153,15 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 			enemy.health.died.connect(feedback.play_dissolve.bind(enemy))
 			if enemy is CustodianEnemy:
 				enemy.health.changed.connect(_on_custodian_health)
+			if expedition != null:
+				enemy.health.died.connect(_queue_loot_drop.bind(enemy, enemy_slot))
+			enemy_slot += 1
 	if expedition != null and level.level_id == "expedition":
 		_configure_expedition_portals()
 	hud.update_health(player.health.current, player.health.maximum)
 	hud.update_weapon(player.blade.definition.display_name, _can_change_weapon())
 	hud.update_dash(player.dash_available(), player.dash_recharge_fraction())
+	_update_loot_hud()
 	hud.show_level(level.title)
 	_last_enemies = level.remaining_enemies()
 	_update_objective(_last_enemies)
@@ -153,17 +171,98 @@ func _can_change_weapon() -> bool:
 	return level.level_id == "sandbox" or level.level_id == "village"
 
 func _switch_weapon() -> void:
-	if hud.is_dialogue_open() or not player.input_enabled or weapon_options.size() < 2:
+	if hud.is_dialogue_open() or not player.input_enabled or gear_profile.items.size() < 2:
 		return
 	if not _can_change_weapon():
 		hud.show_notice("Cambia arma nel villaggio o nella sandbox.", 2.0)
 		return
-	_weapon_index = (_weapon_index + 1) % weapon_options.size()
-	var definition: WeaponDefinition = weapon_options[_weapon_index]
+	var index: int = gear_profile.items.find(gear_profile.equipped())
+	_equip_gear(gear_profile.items[(index + 1) % gear_profile.items.size()].uid)
+
+func _equip_gear(uid: String) -> void:
+	if not _can_change_weapon():
+		return
+	var candidate: GearProfile = gear_profile.copy(gear_catalog)
+	if candidate == null or not candidate.equip(uid) or not _commit_profile(candidate):
+		return
+	var definition: WeaponDefinition = gear_catalog.resolve_weapon(gear_profile.equipped())
 	player.equip_weapon(definition)
 	feedback.play_equip()
 	hud.update_weapon(definition.display_name, true)
 	hud.show_notice(definition.display_name + " · " + definition.description, 2.5)
+	if hud.inventory.visible:
+		hud.inventory.refresh(gear_profile, gear_catalog)
+		hud.inventory.set_status("Equipaggiata " + definition.display_name)
+
+func _open_inventory() -> void:
+	if level.level_id != "village" or hud.is_dialogue_open():
+		hud.show_notice("Il deposito è disponibile al villaggio.", 2.0)
+		return
+	player.lock_input(true)
+	hud.show_prompt("")
+	hud.inventory.set_status("Seleziona un oggetto. Invio/A equipaggia · U/RB potenzia.")
+	hud.inventory.open(gear_profile, gear_catalog)
+
+func _close_inventory() -> void:
+	hud.inventory.hide()
+	player.lock_input(false)
+
+func _upgrade_gear(uid: String) -> void:
+	if not hud.inventory.visible or level.level_id != "village":
+		return
+	var candidate: GearProfile = gear_profile.copy(gear_catalog)
+	if candidate == null or not candidate.upgrade(uid):
+		hud.inventory.set_status("Polvere insufficiente o livello massimo raggiunto.")
+		return
+	if not _commit_profile(candidate):
+		hud.inventory.set_status("Salvataggio non riuscito.")
+		return
+	player.equip_weapon(gear_catalog.resolve_weapon(gear_profile.equipped()))
+	hud.update_weapon(player.blade.definition.display_name, true)
+	feedback.play_equip()
+	hud.inventory.refresh(gear_profile, gear_catalog)
+	hud.inventory.set_status("Potenziamento riuscito.")
+
+func _commit_profile(candidate: GearProfile) -> bool:
+	if not profile_store.save(candidate):
+		hud.show_notice("Salvataggio non riuscito. Riprova prima di proseguire.")
+		return false
+	gear_profile = candidate
+	_update_loot_hud()
+	return true
+
+func _update_loot_hud() -> void:
+	if expedition != null:
+		hud.update_loot("Bottino %d · Polvere %d" % [expedition.loot.items.size(), expedition.loot.dust])
+	elif is_instance_valid(level) and level.level_id == "village":
+		hud.update_loot("Polvere %d" % gear_profile.dust)
+	else:
+		hud.update_loot("")
+
+func _queue_loot_drop(enemy: MemoryEnemy, enemy_slot: int) -> void:
+	if expedition == null:
+		return
+	var data: LootDropData = LootRoller.roll(gear_catalog, expedition.graph.seed, expedition.run_id, expedition.current_id, enemy_slot, expedition.visited_ids.size(), enemy is CustodianEnemy)
+	_spawn_loot.call_deferred(level, data, enemy.position + Vector2(0,-20))
+
+func _spawn_loot(room: PrototypeLevel, data: LootDropData, point: Vector2) -> void:
+	if not is_instance_valid(room) or room != level or expedition == null:
+		return
+	var pickup := LootPickup.new()
+	pickup.drop = data
+	pickup.position = point
+	pickup.collected.connect(_collect_loot)
+	room.add_child(pickup)
+
+func _collect_loot(data: LootDropData) -> void:
+	if expedition == null or not expedition.loot.collect(data):
+		return
+	feedback.play_equip()
+	_update_loot_hud()
+	if data.item != null:
+		var name: String = gear_catalog.get_definition(data.item.definition_id).weapon.display_name
+		hud.show_notice("Raccolto: " + name + " · " + gear_catalog.rarity_name(data.item.rarity), 2.2)
+
 
 func _prompt_for(point: InteractionPoint) -> String:
 	if point == null:
@@ -330,6 +429,13 @@ func _end_expedition(extracted: bool) -> void:
 		return
 	_record_room_clear()
 	expedition.record_health(player.health.current)
+	if extracted and expedition.can_extract() and not gear_profile.claimed_run_ids.has(expedition.run_id):
+		var candidate: GearProfile = gear_profile.copy(gear_catalog)
+		if candidate == null or not candidate.claim(expedition.run_id, expedition.loot, gear_catalog):
+			hud.show_notice("Il bottino non è valido. Estrazione sospesa.")
+			return
+		if not _commit_profile(candidate):
+			return
 	var result: ExpeditionResult = expedition.finish(extracted)
 	if result == null:
 		hud.show_notice("L'estrazione non è ancora disponibile.")

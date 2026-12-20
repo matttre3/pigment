@@ -5,6 +5,7 @@ signal dialogue_closed
 
 @onready var region: Label = $Interface/Region
 @onready var health: Label = $Interface/Health
+@onready var loot_label: Label = $Interface/Loot
 @onready var objective: Label = $Interface/Objective
 @onready var weapon: Label = $Interface/Weapon
 @onready var dash_label: Label = $Interface/DashLabel
@@ -17,6 +18,7 @@ signal dialogue_closed
 @onready var line: Label = $Interface/Dialogue/Line
 @onready var next: Label = $Interface/Dialogue/Next
 @onready var fade: ColorRect = $Interface/Fade
+@onready var inventory: GearInventoryPanel = $Interface/Inventory
 
 var _dialogue: DialogueDefinition
 var _index: int
@@ -41,6 +43,9 @@ func show_level(title: String) -> void:
 func update_health(current: int, maximum: int) -> void:
 	health.text = "◆ ".repeat(current) + "◇ ".repeat(maximum-current) + "  " + str(current) + "/" + str(maximum)
 
+func update_loot(value: String) -> void:
+	loot_label.text = value
+
 func update_weapon(display_name: String, can_switch: bool) -> void:
 	weapon.text = display_name + ("  ·  Q / LB" if can_switch else "")
 
@@ -53,7 +58,7 @@ func update_objective(text: String) -> void:
 
 func show_prompt(text: String) -> void:
 	prompt.text = text
-	prompt.visible = not text.is_empty() and not is_dialogue_open()
+	prompt.visible = not text.is_empty() and not is_dialogue_open() and not inventory.visible
 
 func show_notice(text: String, duration: float = 2.7) -> void:
 	notice.text = text

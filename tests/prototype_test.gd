@@ -12,6 +12,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	game = GAME.instantiate() as PigmentGame
+	game.profile_path = ""
 	root.add_child(game)
 	await _frames(8)
 	_check(game.level.level_id == "archive", "F5 starts the playable prologue")

@@ -1,6 +1,6 @@
 # Project Pigment
 
-**Prototipo giocabile 0.3 — Prima spedizione.** Action roguelite platformer 2D single player, offline, sviluppato in Godot 4 e GDScript tipizzato.
+**Prototipo giocabile 0.4 — Loot ed equipaggiamenti.** Action roguelite platformer 2D single player, offline, sviluppato in Godot 4 e GDScript tipizzato.
 
 Una figura d'inchiostro si risveglia fra le urne dell'Archivio. Attraversa le rovine, incontra la bambina del fiore rosso e intraprende una spedizione negli Archivi. Le stanze costruite a mano vengono collegate da un grafo riproducibile, con un bivio, un riparo e il Custode del Lutto.
 
@@ -35,6 +35,8 @@ Su macOS, se Godot è installato nella cartella Applicazioni, puoi sostituire `g
 | Dash | Shift o K | B / RB |
 | Attacco | J o X | X |
 | Cambia arma (villaggio e sandbox) | Q | LB |
+| Deposito del villaggio | I | Back / View |
+| Potenzia selezione nel deposito | U | RB |
 | Dialogo, portale | E o Invio | Y |
 | Ripristina la stanza di prova | R | — |
 | Ricomincia il prologo | F1 | — |
@@ -64,6 +66,12 @@ Le due armi hanno anche attacchi aerei dedicati. Cambiale con Q / LB nel villagg
 
 Le stanze della spedizione condividono la salute. Il riparo recupera fino a due punti salute e offre un'estrazione anticipata. La vittoria sul Custode apre l'estrazione finale. La morte negli Archivi interrompe la spedizione e ti riporta al villaggio con un nuovo corpo. Il contatore delle estrazioni e il risultato dell'ultimo viaggio sono conservati durante la sessione. Nei livelli di prova R ripristina la stanza.
 
+### Bottino e deposito
+
+Cammina sui sigilli lasciati dagli echi per raccogliere polvere d'inchiostro ed equipaggiamento. Le armi possono essere comuni, non comuni o rare, con zero, uno o due attributi casuali. I bonus influenzano danno, ritmo dei colpi e knockback. Il Custode offre un drop garantito con maggiore probabilità di rarità elevata.
+
+Il bottino del viaggio diventa stabile quando estrai. Alla sconfitta perdi il bottino volatile e conservi gli oggetti già depositati. Nel villaggio premi **I** per aprire il deposito, confrontare ed equipaggiare gli oggetti e potenziarli fino a +3 spendendo polvere. Il salvataggio locale versionato conserva equipaggiamento, polvere e registro di estrazioni in user://pigment_gear_v1.json.
+
 ### Seed riproducibili
 
 L'HUD mostra il seed e il numero di stanze visitate. Il generatore sceglie i moduli da nove scene manuali e costruisce un percorso diretto con una diramazione e una convergenza al riparo. Percorsi diversi possono richiedere più combattimenti o salti.
@@ -80,6 +88,7 @@ Per riprodurre un seed, nell'Inspector di Game (scene game.tscn e sandbox_game.t
 | `enemies/` | Echi da mischia, a distanza e d’assalto, attacchi, proiettili, IA a stati. |
 | `world/` | Scene manuali, terreno, spawn, limiti, punti d'interazione e transizioni. |
 | `expeditions/` | Catalogo, grafo deterministico, stato del viaggio, estrazione e risultati. |
+| `gear/` | Archetipi e istanze, affissi, RNG drop, deposito e transazioni di salvataggio locale. |
 | `narrative/` | Resource per i dialoghi. |
 | `hub/` | Stato narrativo del villaggio durante la sessione. |
 | `ui/` | HUD, salute, obiettivi, prompt e dialoghi. |
@@ -97,8 +106,9 @@ Per regolare il movimento, apri `player/player.tscn` e seleziona il nodo **Playe
 godot --headless --path . --editor --import --quit
 godot --headless --path . --script res://tests/prototype_test.gd
 godot --headless --path . --script res://tests/expedition_test.gd
+godot --headless --path . --script res://tests/gear_test.gd
 ```
 
-Le suite eseguono scenari sulle scene effettive e terminano con codice diverso da zero se almeno un controllo fallisce. Includono InputMap, movimento, collisioni, combattimento, dialogo, determinismo del grafo, traversabilità dei moduli, salute fra stanze, boss, estrazione e morte.
+Le suite eseguono scenari sulle scene effettive e terminano con codice diverso da zero se almeno un controllo fallisce. Includono InputMap, movimento, collisioni, combattimento, dialogo, determinismo del grafo, traversabilità dei moduli, salute fra stanze, boss, estrazione, morte, drop, potenziamenti e salvataggi.
 
 Per le verifiche di feeling usa la sandbox con i comandi indicati sopra. Vedi [DEVELOPMENT.md](DEVELOPMENT.md) per decisioni, esito delle verifiche e milestone successive.

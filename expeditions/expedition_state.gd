@@ -13,6 +13,7 @@ var maximum_health: int
 var health: int
 var visited_ids: PackedInt32Array = PackedInt32Array([0])
 var cleared_ids: PackedInt32Array = []
+var loot: RunLoot = RunLoot.new()
 
 func _init(layout: ExpeditionGraph, max_health: int) -> void:
 	graph = layout
@@ -64,4 +65,6 @@ func finish(extracted: bool) -> ExpeditionResult:
 	result.rooms_visited = visited_ids.size()
 	result.encounters_cleared = cleared_ids.size()
 	result.health_remaining = health
+	result.loot_items = loot.items.size()
+	result.dust = loot.dust
 	return result

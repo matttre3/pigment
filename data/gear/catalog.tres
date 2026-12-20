@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="GearCatalog" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://gear/gear_catalog.gd" id="1"]
+[ext_resource type="Script" path="res://gear/item_definition.gd" id="2"]
+[ext_resource type="Script" path="res://gear/affix_definition.gd" id="3"]
+[ext_resource type="Resource" path="res://data/archive_blade.tres" id="4"]
+[ext_resource type="Resource" path="res://data/scythe.tres" id="5"]
+
+[sub_resource type="Resource" id="Blade"]
+script = ExtResource("2")
+id = "archive_blade"
+weapon = ExtResource("4")
+weight = 60
+
+[sub_resource type="Resource" id="Scythe"]
+script = ExtResource("2")
+id = "urn_scythe"
+weapon = ExtResource("5")
+weight = 40
+
+[sub_resource type="Resource" id="Force"]
+script = ExtResource("3")
+id = "force"
+display_name = "Forza"
+stat = 0
+minimum = 1
+maximum = 1
+weight = 32
+
+[sub_resource type="Resource" id="Swiftness"]
+script = ExtResource("3")
+id = "swiftness"
+display_name = "Rapidità"
+stat = 1
+minimum = 8
+maximum = 18
+weight = 44
+
+[sub_resource type="Resource" id="Impact"]
+script = ExtResource("3")
+id = "impact"
+display_name = "Impatto"
+stat = 2
+minimum = 12
+maximum = 28
+weight = 24
+
+[resource]
+script = ExtResource("1")
+definitions = Array[ExtResource("2")]([SubResource("Blade"), SubResource("Scythe")])
+affix_definitions = Array[ExtResource("3")]([SubResource("Force"), SubResource("Swiftness"), SubResource("Impact")])

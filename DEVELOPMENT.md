@@ -1,5 +1,9 @@
 # Project Pigment — sviluppo
 
+## Decisione di camera · 21 dicembre 2026
+
+L’autore ha scelto la visuale isometrica 2.5D come direzione di sviluppo, dopo la consegna della sandbox v0.9.3. Il prossimo incremento pianificato è M1b/v0.9.4, integrazione isometrica del primo percorso dell’avventura attraverso il prologo e una camera di spedizione. Riferimento tecnico iniziale: proiezione 2D separata dal piano fisico; playtest umano e affinamento dei parametri restano aperti. La [roadmap](docs/ROADMAP.md) e l’[architettura](docs/ARCHITECTURE.md) recepiscono questa decisione.
+
 ## Iterazione 0.9.3 — Sandbox isometrica sperimentale
 
 - Implementato M1 della [roadmap v0.4](docs/ROADMAP.md): `world/experiments/isometric_sandbox.tscn` è una scena autonoma con camera fissa, proiezione a 45° e rapporto verticale iniziale 0,58, pavimento, muri e ostacoli graybox, due echi, lama, falce e due varchi bloccati fino al clear. Tab alterna la vista isometrica e quella planare sul medesimo stato fisico. I parametri sono esposti su `ProjectedView`.

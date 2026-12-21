@@ -49,7 +49,7 @@ godot --path . res://world/experiments/isometric_sandbox.tscn
 
 La stanza sperimentale contiene un pilastro alto, ostacoli, due echi, due armi e due varchi di ripetizione dell'incontro. **Tab** consente di alternare in tempo reale proiezione isometrica e planare sullo stesso stato di gioco. WASD/frecce o stick muovono sullo schermo, Spazio/B scatta, J/X o clic attacca, Q/LB cambia arma, R ripete la prova. Dopo aver liberato l'arena, E/Y al varco Ripeti o Cambia arma avvia un nuovo incontro. In `ProjectedView` puoi regolare angolo, rapporto verticale, zoom e trasparenza degli ostacoli.
 
-La sandbox usa un profilo temporaneo in memoria. F5 continua ad avviare l'avventura. La [registrazione comparativa](docs/gameplay-v0.9.3-isometric.mp4) mostra due combattimenti completati con input simulati. La decisione di migrare la visuale resta subordinata al playtest umano.
+La sandbox usa un profilo temporaneo in memoria. F5 continua ad avviare l'avventura. La [registrazione comparativa](docs/gameplay-v0.9.3-isometric.mp4) mostra due combattimenti completati con input simulati. Il 21 dicembre 2026 l’autore ha scelto l’isometria 2.5D come direzione del progetto. L’integrazione nelle scene dell’avventura procede per incrementi, con playtest di leggibilità e controllo.
 
 ## Comandi della build
 

@@ -66,7 +66,7 @@ A+B e B+A producono lo stesso ibrido. L'infusione ibrida sostituisce l'effetto n
 
 Linguaggio visivo ink pixel art/woodcut, geometrie leggibili, silhouette distinte e volto del protagonista indistinto, dominanti avorio, grigio e nero. Saturazione associata a pigmenti, memoria e conseguenze narrative. Il villaggio resta riconoscibile e la restituzione riporta selettivamente colore e suoni. Segnali, telegraph sul piano, contrasto, icone e animazioni devono comunicare senza dipendere dalla sola tinta. Placeholder originali durante i test del controllo e del loop.
 
-**Sperimentale, in attesa di approvazione:** sandbox ortografica a tre quarti con movimento multidirezionale, confronto con l'attuale visuale planare e quella laterale di regressione. La scelta fra proiezione 2D e scena 3D ortografica avviene dopo il test giocabile. Dislivelli, salto isometrico, asset definitivi, proporzioni e UI dei concept restano aperti. Vedi [valutazione tecnica della camera](ARCHITECTURE.md#valutazione-tecnica-della-camera).
+**Direzione approvata dall’autore il 21 dicembre 2026.** Il gameplay futuro adotta la visuale isometrica 2.5D a tre quarti con movimento multidirezionale, sulla base della sandbox v0.9.3. La proiezione visiva separata dalla fisica 2D è il riferimento tecnico iniziale. Angoli, zoom, occlusione, dislivelli, eventuale salto, proporzioni, asset definitivi e UI restano da affinare con playtest. Le scene planari e laterali servono da riferimento storico e regressione. Vedi [valutazione tecnica della camera](ARCHITECTURE.md#valutazione-tecnica-della-camera).
 
 ## Limiti di produzione
 

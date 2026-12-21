@@ -275,6 +275,10 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 8. **v0.9 Game feel e combattimento — implementata.** Navigazione, gruppo, ventaglio di proiettili, imboscate e sigilli instabili, fase radiale del Custode e feedback della schivata.
 9. **v0.9.1 Refactor a camere — implementata.** Progressione predefinita di sette camere compatte con scelta di ricompensa e raccolta automatica.
 
+## Ripresa v0.9.2 — Più varchi di ricompensa
+
+La richiesta successiva alla v0.9.1 è offrire più scelte di uscita mantenendo ciascuna arena compatta, interamente visibile e con avanzamento a senso unico. Proposta da implementare nel prossimo passaggio: due scelte lungo le sette camere, inizialmente con due e poi con tre varchi affiancati, anticipando equipaggiamento, frammenti o polvere. Le alternative convergono alla tappa successiva. Le ricompense restano automatiche e volatili fino all'estrazione. Verificare uscite, entrambe le categorie di reliquiari, generazione deterministica su 500 seed e regressioni nel motore. Il checkpoint giocabile è il tag `v0.9.1`.
+
 ## Roadmap · dopo v0.9.1
 
 ### v0.10 — Loot, equipaggiamento e build

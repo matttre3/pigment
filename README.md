@@ -4,13 +4,14 @@
 
 Una figura d'inchiostro nata da memorie estratte attraversa gli Archivi, ritrova una bambina e il suo fiore rosso, combatte i Custodi e riporta ricordi ai proprietari. Il villaggio, le conoscenze e l'equipaggiamento sopravvivono alle incarnazioni.
 
-La build **v0.9.4** apre l’avventura isometrica 2.5D a tre quarti, riutilizzando il percorso verificato della v0.9.2, prologo, villaggio, spedizione di sette camere compatte a seed, due scelte di ricompensa, Custode del Lutto, deposito, infusioni di prova e rito di reincarnazione. Grafica e audio sono placeholder originali. Dal 21 dicembre 2026 la nuova fonte principale per lo sviluppo è la **[Game Design Bible v0.4 Consolidated](docs/Project-Pigment-Game-Design-Bible-v0.4-Consolidated.pdf)**. La baseline dell’avventura è dettagliata nell’[audit](docs/AUDIT.md).
+La build **v0.10.0** apre l’avventura isometrica 2.5D a tre quarti, riutilizzando il percorso verificato della v0.9.2, prologo, villaggio, spedizione di sette camere compatte a seed, due scelte di ricompensa, un segreto narrativo facoltativo in ogni spedizione, Custode del Lutto, deposito, infusioni di prova e rito di reincarnazione. Grafica e audio sono placeholder originali. Dal 21 dicembre 2026 la nuova fonte principale per lo sviluppo è la **[Game Design Bible v0.4 Consolidated](docs/Project-Pigment-Game-Design-Bible-v0.4-Consolidated.pdf)**. La baseline dell’avventura è dettagliata nell’[audit](docs/AUDIT.md).
 
 ## Documentazione
 
 | Documento | Contenuto |
 | --- | --- |
 | [GAME_DESIGN](docs/GAME_DESIGN.md) | Regole consolidate, sistemi e direzione artistica. |
+| [MEMORY_AUTHORING](docs/MEMORY_AUTHORING.md) | Come aggiungere ricordi, indizi, proprietari e storie. |
 | [LORE](docs/LORE.md) | Mondo, personaggi, prima restituzione e campagna. |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | Componenti, transazioni, valutazione tecnica della camera e proposta incrementale. |
 | [AUDIT](docs/AUDIT.md) | Stato verificato della build e incompatibilità con la v0.4. |
@@ -39,11 +40,17 @@ godot --path . res://world/planar_sandbox_game.tscn
 
 Su macOS, con Godot installato in Applicazioni, usa `/Applications/Godot.app/Contents/MacOS/Godot` in luogo di `godot` se l'eseguibile non è nel PATH. `world/planar_sandbox_game.tscn` è anche una scena autonoma, avviabile dall'editor con F6 sulla scena aperta.
 
-## Avventura isometrica v0.9.4
+## Avventura isometrica
 
 F5 avvia `world/isometric_game.tscn` in Godot. Il prologo e il villaggio utilizzano una camera isometrica che segue il personaggio. Le camere compatte della spedizione sono inquadrate interamente, con varchi e ricompense della progressione già disponibile. Il movimento e la mira restano orientati allo schermo. La proiezione, gli oggetti e gli NPC sono ancora graybox, mentre la fisica, l'equipaggiamento e le transizioni utilizzano il sistema esistente. La [registrazione v0.9.4](docs/gameplay-v0.9.4.mp4) dimostra il percorso con input simulati.
 
 La precedente scena planare `world/planar_game.tscn` è disponibile direttamente con F6 dall'editor e da terminale. Le prove F2/F3/F6 interne all'avventura usano ancora la sandbox/arena planare storica.
+
+## Ricordi e diario v0.10
+
+Ogni spedizione compatta riserva un segreto facoltativo in una camera antecedente al Custode. Il primo contenuto autentico è il carillon. Segui una risonanza laterale, ascolta le note, libera la camera ed esamina il punto con E/Y. Il ricordo rimane nello slot narrativo fino all’estrazione. **N / L3** apre il diario dei ricordi nelle aree sicure e mostra lo stato della memoria. Dopo il ritorno puoi offrirla al proprietario o custodirla nell'Archivio. Se perdi o manchi la memoria, resta disponibile in una successiva spedizione. Dopo stabilizzazione/restauro vengono proposte eco residue finché non si aggiungono altre storie compatibili.
+
+[Video gameplay v0.10.0](docs/gameplay-v0.10.0.mp4). Per creare altri contenuti consulta la [guida alle memorie](docs/MEMORY_AUTHORING.md).
 
 ## Prova isometrica v0.9.3
 
@@ -69,6 +76,7 @@ La sandbox usa un profilo temporaneo in memoria. F5 avvia l’avventura isometri
 | Deposito del villaggio | I | Back / View |
 | Potenzia selezione nel deposito | U | RB |
 | Dialogo, portale | E o Invio | Y |
+| Diario dei ricordi (aree sicure) | N | L3 |
 | Pausa e impostazioni | Esc | Start / Menu |
 | Ripristina la stanza di prova | R | — |
 | Ricomincia il prologo | F1 | — |
@@ -84,12 +92,12 @@ Le scorciatoie F1–F6 sono strumenti di sviluppo durante il gioco. F4 permette 
 1. Risvegliati nell'Archivio, affronta un eco e attraversa il varco.
 2. Visita bambina, Archivista, artigiano, laboratorio nel villaggio. Il dialogo del fiore permette di partire.
 3. Attraversa sette camere con due scelte di premio dopo le camere 2 e 4. I varchi si aprono al clear, il bottino è raccolto automaticamente. Puoi scegliere Equipaggiamento, Frammenti o Polvere dove disponibili. Il riparo cura e consente estrazione anticipata oppure accesso al Custode.
-4. Sconfiggi il Custode del Lutto, estrai e gestisci il deposito. Nella v0.9.2 il Custode assegna ancora carillon e nucleo rosso come ricompense in attesa di stabilizzazione all'estrazione. Il carillon può essere restituito consensualmente, affidato all'Archivio o rimandato.
+4. Esplora la deviazione del ricordo facoltativo, affronta il Custode del Lutto oppure estrai dal riparo. Il carillon viene scoperto attraverso un’interazione esplicita, custodito nella run e stabilizzato con l’estrazione. Il nucleo rosso della build corrente proviene dal Custode; la restituzione consensuale, la custodia nell’Archivio e il rinvio rimangono disponibili.
 5. Dopo l'estrazione concludi il rito al santuario per iniziare una nuova incarnazione. Il profilo conserva deposito e conseguenze narrative. La sconfitta perde le risorse volatili della run. L'altare blu sperimentale e il laboratorio permettono di provare rosso, blu e viola.
 
-Questi sono i comportamenti della build attuale. Il futuro percorso del carillon nascosto e del prelievo da parte del Custode della Soglia è specificato nel [design v0.4](docs/GAME_DESIGN.md) e nella [roadmap](docs/ROADMAP.md).
+Questi sono i comportamenti della build attuale. Il prelievo da parte del Custode della Soglia e la rivelazione sono le prossime milestone, specificate nel [design v0.4](docs/GAME_DESIGN.md) e nella [roadmap](docs/ROADMAP.md).
 
-Per riprodurre un seed, nell'Inspector di `Game` delle scene planari imposta `expedition_seed_override` a un intero non negativo. `-1` genera un nuovo seed. La riproducibilità vale a parità di catalogo e versione del generatore. La build mostra il seed nell'HUD.
+Per riprodurre un seed, nell'Inspector di `Game` delle scene planari imposta `expedition_seed_override` a un intero non negativo. `-1` genera un nuovo seed. La riproducibilità del percorso vale a parità di catalogo e versione del generatore. La selezione del segreto dipende anche dalle memorie già stabilizzate nel profilo. La build mostra il seed nell'HUD.
 
 ## Architettura e scene
 
@@ -113,6 +121,7 @@ godot --headless --path . --script res://tests/combat_feel_test.gd
 godot --headless --path . --script res://tests/chamber_route_test.gd
 godot --headless --path . --script res://tests/isometric_sandbox_test.gd
 godot --headless --path . --script res://tests/isometric_adventure_test.gd
+godot --headless --path . --script res://tests/memory_secret_test.gd
 ```
 
-Verifica della v0.9.4 con Godot 4.4.1 su macOS arm64. **639 controlli superati, 0 fallimenti** in dodici suite (584 regressioni e 55 controlli di integrazione dell’avventura), inclusi 500 seed per il grafo compatto e 500 per quello spaziale storico. I test usano profili isolati. I nuovi stati di restituzione e gli sblocchi regionali della v0.4 restano in roadmap. Vedi [DEVELOPMENT](DEVELOPMENT.md#iterazione-094--avventura-isometrica).
+Verifica della v0.10.0 con Godot 4.4.1 su macOS arm64. **693 controlli superati, 0 fallimenti** in tredici suite (639 regressioni e 54 controlli delle nuove memorie). Le verifiche includono 500 seed per la scelta dei segreti, 500 per il grafo compatto e 500 per quello spaziale storico. I test usano profili isolati. I nuovi stati di restituzione e gli sblocchi regionali della v0.4 restano in roadmap. Vedi [DEVELOPMENT](DEVELOPMENT.md#iterazione-010--ricordi-nascosti-e-custodia).

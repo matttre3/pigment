@@ -40,6 +40,16 @@ func _draw_gate(gate: InteractionPoint) -> void:
 	_shadow(gate.global_position, 23.0)
 	draw_set_transform(screen_point(gate.global_position), 0.0, Vector2.ONE * zoom_factor())
 	match gate.kind:
+		InteractionPoint.Kind.SECRET:
+			var pulse: float = sin(_clock * 3.0) * 2.0
+			# Broken archive fragments mark the optional alcove, without blocking navigation.
+			for x: float in [-23.0, 10.0, 24.0]:
+				draw_colored_polygon(PackedVector2Array([Vector2(x-8,3),Vector2(x-4,-6),Vector2(x+8,-2),Vector2(x+5,6)]), STONE.darkened(0.18))
+			draw_arc(Vector2.ZERO, 16, 0, TAU, 26, STONE, 2.0, true)
+			draw_colored_polygon(PackedVector2Array([Vector2(0,-29-pulse),Vector2(7,-20-pulse),Vector2(0,-11-pulse),Vector2(-7,-20-pulse)]), PAPER)
+			draw_circle(Vector2(0,-20-pulse),3,INK)
+			draw_set_transform_matrix(Transform2D.IDENTITY)
+			return
 		InteractionPoint.Kind.CHILD:
 			draw_circle(Vector2(0, -37), 11, STONE)
 			draw_colored_polygon(PackedVector2Array([Vector2(-7,-28), Vector2(-16,-3), Vector2(15,-3), Vector2(7,-28)]), INK)
@@ -57,7 +67,7 @@ func _draw_gate(gate: InteractionPoint) -> void:
 		InteractionPoint.Kind.ARCHIVIST, InteractionPoint.Kind.ARTISAN:
 			draw_circle(Vector2(0,-54), 11, STONE)
 			draw_colored_polygon(PackedVector2Array([Vector2(-10,-44),Vector2(-20,-24),Vector2(-22,0),Vector2(22,0),Vector2(17,-24),Vector2(10,-44)]), INK)
-			draw_rect(Rect2(-13,-31,26,10), Color("#b94438") if gate.visual.resonant else STONE)
+			draw_rect(Rect2(-13,-31,26,10), gate.visual.memory_restoration_color if gate.visual.resonant else STONE)
 		InteractionPoint.Kind.CACHE:
 			draw_rect(Rect2(-22,-25,44,25), INK)
 			draw_rect(Rect2(-20,-31 if not gate.visual.resonant else -21,40,9), STONE)

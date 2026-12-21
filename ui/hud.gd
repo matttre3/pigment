@@ -6,6 +6,7 @@ signal dialogue_closed
 @onready var region: Label = $Interface/Region
 @onready var health: Label = $Interface/Health
 @onready var loot_label: Label = $Interface/Loot
+@onready var memory_slot: Label = $Interface/MemorySlot
 @onready var objective: Label = $Interface/Objective
 @onready var weapon: Label = $Interface/Weapon
 @onready var dash_label: Label = $Interface/DashLabel
@@ -68,6 +69,10 @@ func update_health(current: int, maximum: int) -> void:
 
 func update_loot(value: String) -> void:
 	loot_label.text = value
+
+func update_memory_slot(value: String) -> void:
+	memory_slot.text = value
+	memory_slot.visible = not value.is_empty()
 
 func update_weapon(definition: WeaponDefinition, can_switch: bool) -> void:
 	var infusion: String = ""

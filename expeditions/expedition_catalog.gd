@@ -39,7 +39,7 @@ func is_valid() -> bool:
 			if rewards.has(definition.chamber_reward_label):
 				return false
 			rewards.append(definition.chamber_reward_label)
-		return entry.chamber_exits == 1 and has_two and has_three and rewards.size() >= 2 and encounter_rooms.size() >= 2
+		return entry.chamber_exits == 1 and entry.has_secret_anchor() and has_two and has_three and rewards.size() >= 2 and encounter_rooms.size() >= 2
 
 	if spatial:
 		if entry == null or entry.kind != ExpeditionRoomDefinition.Kind.ENTRY or refuge == null or refuge.kind != ExpeditionRoomDefinition.Kind.REFUGE or boss == null or boss.kind != ExpeditionRoomDefinition.Kind.BOSS:

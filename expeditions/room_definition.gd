@@ -18,11 +18,15 @@ const ARROWS: PackedStringArray = ["←", "→", "↑", "↓"]
 @export var connectors: Array[Vector3i] = []
 ## Forward exits in a compact chamber; -1 selects the earlier room contract.
 @export_range(-1, 3) var chamber_exits: int = -1
+@export var secret_anchor: Vector2 = Vector2(-1, -1)
 @export_category("Chamber reward")
 @export var chamber_reward_label: String = ""
 @export_range(0, 1000) var chamber_dust: int = 0
 @export_range(0, 1000) var chamber_crimson: int = 0
 @export_range(0, 1000) var chamber_azure: int = 0
+
+func has_secret_anchor() -> bool:
+	return secret_anchor.x >= 0.0 and secret_anchor.y >= 0.0
 
 func is_combat() -> bool:
 	return kind == Kind.COMBAT or kind == Kind.BOSS

@@ -3,6 +3,7 @@ extends Node2D
 
 var kind: int = 0
 var resonant: bool = false
+var memory_restoration_color: Color = Color("#b94438")
 var locked: bool = false
 var flower_traces: int = 0
 var flower_blue: bool = false
@@ -55,7 +56,7 @@ func _draw() -> void:
 		2:
 			draw_circle(Vector2(0,-55),12,grey)
 			draw_colored_polygon(PackedVector2Array([Vector2(-10,-49),Vector2(-24,0),Vector2(19,0),Vector2(11,-49)]),ink)
-			draw_rect(Rect2(-17,-31,29,17),ivory)
+			draw_rect(Rect2(-17,-31,29,17),memory_restoration_color if resonant else ivory)
 			draw_line(Vector2(-2,-30),Vector2(-2,-17),grey,2)
 		3:
 			draw_rect(Rect2(-3,-48,6,48),ink)
@@ -78,7 +79,7 @@ func _draw() -> void:
 			draw_circle(Vector2(0,-54),11,grey)
 			draw_arc(Vector2(0,-57),12,PI,TAU,20,ivory,3,true)
 			draw_colored_polygon(PackedVector2Array([Vector2(-10,-44),Vector2(-19,-24),Vector2(-20,0),Vector2(19,0),Vector2(16,-25),Vector2(10,-44)]),ink)
-			draw_rect(Rect2(-15,-33,30,9),Color("#b94438") if resonant else grey)
+			draw_rect(Rect2(-15,-33,30,9),memory_restoration_color if resonant else grey)
 			draw_line(Vector2(11,-22),Vector2(21,-10),grey,5)
 		7:
 			draw_rect(Rect2(-25,-15,50,15),ink)
@@ -94,3 +95,9 @@ func _draw() -> void:
 				draw_colored_polygon(PackedVector2Array([Vector2(0,-22),Vector2(4,-17),Vector2(0,-12),Vector2(-4,-17)]),ivory)
 			else:
 				draw_line(Vector2(-18,-22),Vector2(18,-22),ivory,1)
+
+		9:
+			var pulse: float = sin(_time * 3.0) * 2.0
+			draw_arc(Vector2.ZERO, 16, 0, TAU, 26, grey, 1.5, true)
+			draw_colored_polygon(PackedVector2Array([Vector2(0,-29-pulse),Vector2(7,-20-pulse),Vector2(0,-11-pulse),Vector2(-7,-20-pulse)]),ivory)
+			draw_circle(Vector2(0,-20-pulse),3,ink)

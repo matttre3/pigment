@@ -49,7 +49,7 @@ func upgrade(uid: String) -> bool:
 	item.upgrade_level += 1
 	return true
 
-func claim(run_id: String, loot: RunLoot, catalog: GearCatalog) -> bool:
+func claim(run_id: String, loot: RunLoot, catalog: GearCatalog, carried_memory_id: String = "") -> bool:
 	if run_id.is_empty() or loot == null or loot.dust < 0 or claimed_run_ids.has(run_id) or not fragments.can_add(loot.fragments):
 		return false
 	for id: String in loot.pending_cores:
@@ -58,6 +58,8 @@ func claim(run_id: String, loot: RunLoot, catalog: GearCatalog) -> bool:
 	for id: String in loot.pending_memories:
 		if catalog.memories.find(id) == null:
 			return false
+	if not carried_memory_id.is_empty() and (catalog.memories.find(carried_memory_id) == null or story.memories.state(carried_memory_id) != MemoryLedger.State.UNKNOWN or loot.pending_memories.has(carried_memory_id)):
+		return false
 	var pending := PackedStringArray()
 	for item: GearItem in loot.items:
 		if not catalog.validates(item) or find_item(item.uid) != null or pending.has(item.uid):
@@ -71,6 +73,8 @@ func claim(run_id: String, loot: RunLoot, catalog: GearCatalog) -> bool:
 			unlocked_cores.append(id)
 	for id: String in loot.pending_memories:
 		story.memories.receive(id, catalog.memories)
+	if not carried_memory_id.is_empty():
+		story.memories.receive(carried_memory_id, catalog.memories)
 	claimed_run_ids.append(run_id)
 	story.completed_expeditions = claimed_run_ids.size()
 	return true

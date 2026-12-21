@@ -17,7 +17,7 @@ extends Node2D
 @onready var hud: PigmentHUD = $HUD
 @onready var pause_panel: PausePanel = $Pause
 
-enum NarrativeDecision { NONE, ARTISAN, RITUAL }
+enum NarrativeDecision { NONE, MEMORY_OWNER, RITUAL }
 
 const FLOWER_REBIRTH: DialogueDefinition = preload("res://data/flower_rebirth.tres")
 
@@ -40,6 +40,10 @@ var _last_enemies: int = -1
 var settings := PlaySettings.new()
 var ambient := AmbientDirector.new()
 var _decision_context: NarrativeDecision = NarrativeDecision.NONE
+var _decision_memory_id: String = ""
+var _decision_memory_owner: InteractionPoint
+var _secret_point: InteractionPoint
+var _secret_clue_played: bool = false
 
 func _ready() -> void:
 	settings.load_from(settings_path)
@@ -77,6 +81,7 @@ func _process(_delta: float) -> void:
 		_last_enemies = count
 		_update_objective(count)
 	hud.update_dash(player.dash_available(), player.dash_recharge_fraction())
+	_update_secret_clue()
 	if not hud.is_dialogue_open():
 		var point: InteractionPoint = level.closest_interaction(player.global_position)
 		hud.show_prompt(_prompt_for(point))
@@ -128,7 +133,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("upgrade_item"):
 			hud.inventory.upgrade_selected()
 		return
-	if event.is_action_pressed("inventory"):
+	if event.is_action_pressed("memory_journal"):
+		_open_memory_journal()
+	elif event.is_action_pressed("inventory"):
 		_open_inventory()
 	elif event.is_action_pressed("sandbox"):
 		load_level("sandbox")
@@ -178,6 +185,10 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 	Engine.time_scale = 1.0
 	_hitstop_deadline = 0
 	_dialogue_point = null
+	_decision_memory_id = ""
+	_decision_memory_owner = null
+	_secret_point = null
+	_secret_clue_played = false
 	hud.abort_dialogue()
 	hud.inventory.hide()
 	hud.lab.hide()
@@ -253,6 +264,7 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 			hazard.pulsed.connect(feedback.play_hazard_pulse)
 	if expedition != null and level.level_id == "expedition":
 		_configure_expedition_portals()
+		_spawn_memory_secret()
 		if expedition.graph.spatial:
 			for record: Dictionary in expedition.current_drops():
 				_spawn_loot(level, record["data"], record["position"])
@@ -425,9 +437,14 @@ func _refresh_village_visuals() -> void:
 	var workshop: MemoryWorkshop = level.get_node_or_null("Workshop") as MemoryWorkshop
 	if workshop != null:
 		workshop.restored = restored
-	var artisan: InteractionPoint = level.get_node_or_null("InteractionArtisan") as InteractionPoint
-	if artisan != null:
-		artisan.visual.resonant = restored
+	for node: Node in level.get_children():
+		var owner: InteractionPoint = node as InteractionPoint
+		if owner == null or owner.memory_owner_key().is_empty():
+			continue
+		var memory: MemoryDefinition = gear_catalog.memories.restored_for_owner(owner.memory_owner_key(), progress.memories)
+		owner.visual.resonant = memory != null
+		if memory != null:
+			owner.visual.memory_restoration_color = memory.restoration_color
 	var shrine: InteractionPoint = level.get_node_or_null("InteractionRitual") as InteractionPoint
 	if shrine != null:
 		shrine.visual.resonant = not progress.pending_ritual_run_id.is_empty()
@@ -439,6 +456,7 @@ func _refresh_village_visuals() -> void:
 		child.visual.flower_violet = gear_profile.learned_recipes.has(PigmentCatalog.VIOLET)
 
 func _update_loot_hud() -> void:
+	_update_memory_slot()
 	if expedition != null:
 		hud.update_loot("Ogg %d · P%d R%d B%d" % [expedition.loot.items.size(), expedition.loot.dust, expedition.loot.fragments.crimson, expedition.loot.fragments.azure])
 	elif is_instance_valid(level) and level.level_id == "village":
@@ -450,12 +468,12 @@ func _queue_loot_drop(enemy: MemoryEnemy, enemy_slot: int) -> void:
 	if expedition == null:
 		return
 	var is_boss: bool = enemy is CustodianEnemy
-	if is_boss and progress.memories.state(MemoryCatalog.CARILLON) == MemoryLedger.State.UNKNOWN:
+	if is_boss and not expedition.graph.chambers and progress.memories.state(MemoryCatalog.CARILLON) == MemoryLedger.State.UNKNOWN:
 		expedition.loot.discover_memory(MemoryCatalog.CARILLON)
 		hud.show_notice("Ritrovato un carillon. Riportalo alla Soglia.", 4.0)
 	if is_boss and not gear_profile.unlocked_cores.has(PigmentCatalog.CRIMSON):
 		expedition.loot.discover_core(PigmentCatalog.CRIMSON)
-		hud.show_notice("Nucleo rosso recuperato · Carillon in custodia.", 4.0)
+		hud.show_notice("Nucleo rosso recuperato.", 4.0)
 	var depth: int = expedition.current_room().depth + 1 if expedition.graph.spatial or expedition.graph.chambers else expedition.visited_ids.size()
 	var data: LootDropData = LootRoller.roll(gear_catalog, expedition.graph.seed, expedition.run_id, expedition.current_id, enemy_slot, depth, is_boss, gear_profile.unlocked_cores.has(PigmentCatalog.AZURE))
 	var point: Vector2 = enemy.position if level.planar else enemy.position + Vector2(0,-20)
@@ -463,6 +481,96 @@ func _queue_loot_drop(enemy: MemoryEnemy, enemy_slot: int) -> void:
 		expedition.remember_drop(data,point)
 	if not expedition.graph.chambers:
 		_spawn_loot.call_deferred(level, data, point)
+
+func _spawn_memory_secret() -> void:
+	if expedition.secret == null or expedition.secret.discovered or expedition.secret.room_id != expedition.current_id:
+		return
+	var point: InteractionPoint = preload("res://world/planar_interaction.tscn").instantiate() as InteractionPoint
+	point.name = "MemorySecret"
+	point.position = expedition.current_room().definition.secret_anchor
+	point.kind = InteractionPoint.Kind.SECRET
+	point.action_name = "Esamina la risonanza"
+	point.radius = 58.0
+	point.needs_clear = expedition.current_room().definition.is_combat()
+	level.add_child(point)
+	_secret_point = point
+
+func _secret_definition() -> MemoryDefinition:
+	if expedition == null or expedition.secret == null:
+		return null
+	return gear_catalog.memories.find(expedition.secret.memory_id)
+
+func _update_secret_clue() -> void:
+	if _secret_clue_played or hud.is_dialogue_open() or not is_instance_valid(_secret_point) or not _secret_point.available:
+		return
+	if player.global_position.distance_to(_secret_point.global_position) > 180.0:
+		return
+	_secret_clue_played = true
+	var memory: MemoryDefinition = _secret_definition()
+	var catalog: MemoryCatalog = gear_catalog.memories
+	feedback.play_memory_clue(memory.clue_audio if memory != null else catalog.echo_audio)
+	hud.show_notice(memory.clue_text if memory != null else catalog.echo_clue, 3.0, true)
+
+func _discover_memory_secret(point: InteractionPoint) -> void:
+	if expedition == null or point != _secret_point or not point.is_near(player.global_position):
+		return
+	_record_room_clear()
+	if not expedition.discover_secret():
+		return
+	point.set_available(false)
+	var memory: MemoryDefinition = _secret_definition()
+	var catalog: MemoryCatalog = gear_catalog.memories
+	var dialogue := DialogueDefinition.new()
+	dialogue.title = memory.artifact_name + " · " + memory.display_name if memory != null else catalog.echo_title
+	dialogue.lines = [memory.discovery_text if memory != null else catalog.echo_text]
+	if memory != null:
+		dialogue.lines.append("Ricordo custodito. Riportalo al villaggio per conservarlo." + (" Proprietario: " + memory.owner_name + "." if not memory.owner_name.is_empty() else ""))
+	feedback.play_equip()
+	_update_memory_slot()
+	_dialogue_point = null
+	player.lock_input(true)
+	hud.start_dialogue(dialogue)
+
+func _update_memory_slot() -> void:
+	if expedition != null and expedition.secret != null:
+		var memory: MemoryDefinition = _secret_definition()
+		var status: String = "Risonanza da scoprire"
+		if expedition.secret.discovered:
+			status = memory.artifact_name + " in custodia" if memory != null else "Eco ascoltata"
+		hud.update_memory_slot(status + " · N/L3 Diario")
+	elif is_instance_valid(level) and level.level_id == "village":
+		hud.update_memory_slot("N/L3 · Diario dei ricordi")
+	else:
+		hud.update_memory_slot("")
+
+func _open_memory_journal() -> void:
+	if hud.is_dialogue_open() or not player.input_enabled:
+		return
+	if level.level_id != "village" and expedition == null:
+		return
+	if level.remaining_enemies() > 0:
+		hud.show_notice("Libera la camera prima di consultare il diario.")
+		return
+	var dialogue := DialogueDefinition.new()
+	dialogue.title = "Diario dei ricordi"
+	if expedition != null and expedition.secret != null and expedition.secret.discovered:
+		var memory: MemoryDefinition = _secret_definition()
+		dialogue.lines.append((_memory_journal_entry(memory, "Custodito durante il viaggio")) if memory != null else gear_catalog.memories.echo_title + "\n" + gear_catalog.memories.echo_text)
+	for memory: MemoryDefinition in gear_catalog.memories.definitions:
+		var state: MemoryLedger.State = progress.memories.state(memory.id)
+		match state:
+			MemoryLedger.State.HELD: dialogue.lines.append(_memory_journal_entry(memory, "In custodia"))
+			MemoryLedger.State.ARCHIVED: dialogue.lines.append(_memory_journal_entry(memory, "Affidato all’Archivio"))
+			MemoryLedger.State.RESTORED: dialogue.lines.append(_memory_journal_entry(memory, "Restituito"))
+	if dialogue.lines.is_empty():
+		dialogue.lines.append("Nessuna memoria raccolta. Ascolta le risonanze degli Archivi.")
+	_dialogue_point = null
+	player.lock_input(true)
+	hud.start_dialogue(dialogue)
+
+func _memory_journal_entry(memory: MemoryDefinition, state: String) -> String:
+	var owner: String = " · " + memory.owner_name if not memory.owner_name.is_empty() else ""
+	return memory.artifact_name + " · " + state + owner + "\n" + memory.discovery_text
 
 func _spawn_loot(room: PrototypeLevel, data: LootDropData, point: Vector2) -> void:
 	if not is_instance_valid(room) or room != level or expedition == null:
@@ -527,11 +635,14 @@ func _interact(point: InteractionPoint) -> void:
 	if point.needs_clear and level.remaining_enemies() > 0:
 		hud.show_notice("Dissolvi gli echi rimasti.")
 		return
+	if point.kind == InteractionPoint.Kind.SECRET:
+		_discover_memory_secret(point)
+		return
 	if point.kind == InteractionPoint.Kind.CACHE:
 		_claim_cache(point)
 		return
-	if point.kind == InteractionPoint.Kind.ARTISAN:
-		_open_artisan(point)
+	if not point.memory_owner_key().is_empty():
+		_open_memory_owner(point)
 		return
 	if point.kind == InteractionPoint.Kind.RITUAL:
 		_open_ritual()
@@ -582,19 +693,27 @@ func _on_dialogue_closed() -> void:
 	player.lock_input(false)
 	_update_objective(level.remaining_enemies())
 
-func _open_artisan(point: InteractionPoint) -> void:
-	var state: MemoryLedger.State = progress.memories.state(MemoryCatalog.CARILLON)
-	if state == MemoryLedger.State.UNKNOWN or state == MemoryLedger.State.RESTORED:
-		_dialogue_point = point
-		player.lock_input(true)
-		hud.start_dialogue(point.repeat_dialogue if state == MemoryLedger.State.RESTORED else point.dialogue)
+func _open_memory_owner(point: InteractionPoint) -> void:
+	var memory: MemoryDefinition = gear_catalog.memories.pending_for_owner(point.memory_owner_key(), progress.memories)
+	if memory == null:
+		var dialogue: DialogueDefinition = point.repeat_dialogue if gear_catalog.memories.owner_restored(point.memory_owner_key(), progress.memories) and point.repeat_dialogue != null else point.dialogue
+		if dialogue != null and not dialogue.lines.is_empty():
+			_dialogue_point = point
+			player.lock_input(true)
+			hud.start_dialogue(dialogue)
 		return
-	var memory: MemoryDefinition = gear_catalog.memories.find(MemoryCatalog.CARILLON)
-	_decision_context = NarrativeDecision.ARTISAN
+	var state: MemoryLedger.State = progress.memories.state(memory.id)
+	_decision_context = NarrativeDecision.MEMORY_OWNER
+	_decision_memory_id = memory.id
+	_decision_memory_owner = point
 	player.lock_input(true)
 	hud.show_prompt("")
 	var words: String = memory.archive_text if state == MemoryLedger.State.ARCHIVED else memory.offer_text
-	var disabled := PackedInt32Array([1]) if state == MemoryLedger.State.ARCHIVED else PackedInt32Array()
+	var disabled := PackedInt32Array()
+	if not memory.owner_consents_return:
+		disabled.append(0)
+	if not memory.owner_consents_archive or state == MemoryLedger.State.ARCHIVED:
+		disabled.append(1)
 	hud.decision.present(memory.artifact_name + " · " + memory.display_name, words, PackedStringArray(["Restituisci", "Affida all’Archivio", "Rimanda"]), disabled)
 
 func _open_ritual() -> void:
@@ -613,30 +732,34 @@ func _open_ritual() -> void:
 func _close_decision() -> void:
 	hud.decision.hide()
 	_decision_context = NarrativeDecision.NONE
+	_decision_memory_id = ""
+	_decision_memory_owner = null
 	player.lock_input(false)
 
 func _on_narrative_choice(index: int) -> void:
 	match _decision_context:
-		NarrativeDecision.ARTISAN:
+		NarrativeDecision.MEMORY_OWNER:
 			if index == 2:
 				_close_decision()
 				return
 			var candidate: GearProfile = gear_profile.copy(gear_catalog)
 			var choice: MemoryLedger.Decision = MemoryLedger.Decision.RETURN if index == 0 else MemoryLedger.Decision.ARCHIVE
-			if candidate == null or not candidate.story.memories.resolve(MemoryCatalog.CARILLON, MemoryCatalog.ARTISAN, choice, gear_catalog.memories):
+			var owner: InteractionPoint = _decision_memory_owner
+			var memory: MemoryDefinition = gear_catalog.memories.find(_decision_memory_id)
+			if candidate == null or memory == null or not is_instance_valid(owner) or not candidate.story.memories.resolve(memory.id, owner.memory_owner_key(), choice, gear_catalog.memories):
 				return
 			if not _commit_profile(candidate):
 				return
 			_close_decision()
 			_update_objective(level.remaining_enemies())
 			if choice == MemoryLedger.Decision.RETURN:
-				hud.show_notice("Memoria restituita con consenso. La bottega ritrova una tonalità.", 4.0)
-				var artisan: InteractionPoint = level.get_node("InteractionArtisan") as InteractionPoint
-				_dialogue_point = artisan
-				player.lock_input(true)
-				hud.start_dialogue(artisan.repeat_dialogue)
+				hud.show_notice(memory.artifact_name + " restituito con consenso.", 4.0)
+				if memory.return_dialogue != null and not memory.return_dialogue.lines.is_empty():
+					_dialogue_point = owner
+					player.lock_input(true)
+					hud.start_dialogue(memory.return_dialogue)
 			else:
-				hud.show_notice("Il carillon è custodito nell'Archivio. Potrà essere restituito in seguito.", 4.0)
+				hud.show_notice(memory.artifact_name + " in custodia nell’Archivio. Potrà essere restituito in seguito.", 4.0)
 		NarrativeDecision.RITUAL:
 			if index == 0:
 				_complete_ritual()
@@ -667,8 +790,8 @@ func _update_objective(count: int) -> void:
 			hud.update_objective("Trova l'uscita dall'Archivio" if count > 0 else "Raggiungi il varco verso la superficie")
 		"village":
 			if not progress.pending_ritual_run_id.is_empty():
-				if progress.memories.state(MemoryCatalog.CARILLON) == MemoryLedger.State.HELD:
-					hud.update_objective("Carillon · Artigiano o Archivio, poi rito al santuario")
+				if not progress.memories.held_ids.is_empty():
+					hud.update_objective("Ricordi in custodia · Consulta il diario, poi il santuario")
 				else:
 					hud.update_objective("Ritorno riuscito · Concludi il rito al santuario")
 			elif progress.flower_met and progress.incarnation_number > 1 and progress.greeted_incarnation_id != progress.incarnation_id:
@@ -727,6 +850,12 @@ func start_expedition(requested_seed: int = -1) -> void:
 		hud.show_notice("Impossibile aprire il varco. Catalogo da verificare.")
 		return
 	expedition = ExpeditionState.new(graph, player.health.maximum, progress.incarnation_id)
+	if graph.chambers:
+		expedition.secret = ExpeditionSecret.select(graph, gear_catalog.memories, progress.memories)
+		if expedition.secret == null:
+			expedition = null
+			hud.show_notice("Nessuno spazio valido per il ricordo. Catalogo da verificare.")
+			return
 	_sandbox_arrival = ""
 	_enter_expedition_room()
 
@@ -843,7 +972,7 @@ func _end_expedition(extracted: bool) -> void:
 	var valid: bool = false
 	if candidate != null:
 		if extracted:
-			valid = candidate.claim(expedition.run_id, expedition.loot, gear_catalog) and candidate.story.record_return(result)
+			valid = candidate.claim(expedition.run_id, expedition.loot, gear_catalog, expedition.carried_memory_id) and candidate.story.record_return(result)
 		else:
 			valid = candidate.story.record_failure(result)
 	if not valid or not _commit_profile(candidate):
@@ -854,8 +983,9 @@ func _end_expedition(extracted: bool) -> void:
 	expedition = null
 	load_level("village", "ReturnSpawn" if extracted else "RebirthSpawn")
 	var notice: String = result.summary() + "  ·  Seed " + str(result.seed)
-	if result.extracted and result.pending_memories.has(MemoryCatalog.CARILLON):
-		notice = "Carillon custodito. Visita l'artigiano. " + notice
+	if result.extracted and not result.pending_memories.is_empty():
+		var memory: MemoryDefinition = gear_catalog.memories.find(result.pending_memories[0])
+		notice = memory.artifact_name + " custodito. Consulta il diario. " + notice
 	elif result.extracted and result.pending_cores.has(PigmentCatalog.CRIMSON):
 		notice = "Nucleo rosso stabilizzato. " + notice
 	elif not result.extracted:

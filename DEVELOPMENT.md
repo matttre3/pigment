@@ -1,5 +1,14 @@
 # Project Pigment — sviluppo
 
+## Iterazione 0.10 — Ricordi nascosti e custodia
+
+- M2 della Bible v0.4. Il carillon è la prima storia autentica pubblicata nel `MemoryCatalog`. Il selettore `ExpeditionSecret` usa seed, ledger permanente e quattro slot pre-boss progettati a mano su stadi obbligatori. Ogni percorso compatto offre una memoria sconosciuta compatibile oppure un'eco residua. Il segreto è opzionale, con indizio visivo e due cue sonori originali. Il boss non assegna più il carillon nel percorso compatto.
+- Esame esplicito, frammento narrativo, `ExpeditionState.carried_memory_id`, slot HUD e diario N/L3 distinto dalle risorse ordinarie. La morte libera la memoria, l'estrazione anche anticipata la stabilizza in un'unica transazione con il profilo v3. Gli ID già custoditi, archiviati o restituiti non ricompaiono. Il rito può procedere se il ricordo è mancato.
+- Resource generiche con ID univoci, proprietario, titolo, compatibilità, indizio, testo, consenso, dialogo di ritorno e accento cromatico. Un altro NPC con `memory_owner_id` può ricevere la propria memoria senza una nuova logica dedicata. La [guida alle nuove storie](docs/MEMORY_AUTHORING.md) documenta il flusso. Le modalità storiche conservano il comportamento precedente.
+- Verifiche Godot 4.4.1 macOS arm64: import e 13 suite, **693 controlli superati, 0 fallimenti**. I 54 controlli di `memory_secret_test.gd` verificano 500 seed con slot obbligatori raggiungibili e variabili, unicità, validazione dei dati, miss, morte, ripetizione, custodia, estrazione senza boss, diario, restituzione, eco e seconda storia sintetica tramite un diverso proprietario con stato e accento distinti. Le 639 regressioni precedenti sono conservate.
+- [Gameplay v0.10.0](docs/gameplay-v0.10.0.mp4) registrato in Compatibility su Apple M1, input simulati. Seed 8, il carillon viene esaminato alla quarta camera, custodito mentre si sceglie Polvere, estrazione dopo entrambe le fasi del Custode e sette camere. Stabilizzati 5 oggetti, 20 polvere, 10 frammenti rossi e il carillon, consultazione del diario e restituzione all’artigiano con ripristino del colore. Video 85,8 secondi, 1152 × 648, 60 FPS e audio stereo. Rimangono da validare ritmo, leggibilità e controller fisico nel playtest umano.
+- Prossimo sviluppo M3, prelievo/rivelazione e finale di run con rifiuto, ripresa e skip idempotente. Il contenuto oltre il carillon sarà aggiunto attraverso le Resource per storie, memorie e proprietari.
+
 ## Iterazione 0.9.4 — Avventura isometrica
 
 - M1b implementato: `world/isometric_game.tscn` è l’ingresso predefinito con prologo dell’Archivio e villaggio a camera isometrica di viaggio, camere compatte con camera fissa isometrica. Il coordinatore e le scene fisiche restano condivisi. Il renderer mostra il fiore, portali con etichette effettive, NPC, reliquiari, bottega, pericoli e Custode con telegraph sul piano. Le scene planari storiche e le sandbox di prova F2/F3/F6 restano accessibili.

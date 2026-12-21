@@ -122,6 +122,8 @@ func validate_planar_contract(definition: ExpeditionRoomDefinition, extraction: 
 		return false
 	var solids: Array[Rect2] = terrain_rectangles()
 	var targets: Array[Vector2] = [marker.position]
+	if definition.has_secret_anchor():
+		targets.append(definition.secret_anchor)
 	var chamber_template: bool = definition.chamber_exits >= 0
 	if chamber != chamber_template:
 		return false
@@ -170,6 +172,8 @@ func validate_planar_contract(definition: ExpeditionRoomDefinition, extraction: 
 			hazards.append(child as InkHazard)
 			targets.append((child as InkHazard).position)
 	for hazard: InkHazard in hazards:
+		if definition.has_secret_anchor() and hazard.position.distance_to(definition.secret_anchor) < hazard.radius + 78.0:
+			return false
 		if hazard.position.distance_to(marker.position) < hazard.radius + 78.0:
 			return false
 		for child: Node in get_children():

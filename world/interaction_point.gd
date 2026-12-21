@@ -1,10 +1,11 @@
 class_name InteractionPoint
 extends Node2D
 
-enum Kind { CHILD, PORTAL, ARCHIVIST, SIGN, LAB, BLUE_ALTAR, ARTISAN, RITUAL, CACHE }
+enum Kind { CHILD, PORTAL, ARCHIVIST, SIGN, LAB, BLUE_ALTAR, ARTISAN, RITUAL, CACHE, SECRET }
 enum ExpeditionAction { NONE, START, NEXT, EXTRACT }
 
 @export var kind: Kind = Kind.PORTAL
+@export var memory_owner_id: String = ""
 @export var action_name: String = "Attraversa"
 @export var radius: float = 100.0
 @export var dialogue: DialogueDefinition
@@ -28,6 +29,9 @@ func show_route(text: String) -> void:
 
 func is_near(point: Vector2) -> bool:
 	return available and global_position.distance_to(point) <= radius
+
+func memory_owner_key() -> String:
+	return MemoryCatalog.ARTISAN if memory_owner_id.is_empty() and kind == Kind.ARTISAN else memory_owner_id
 
 func set_available(value: bool) -> void:
 	available = value

@@ -18,6 +18,16 @@ var health: int
 var visited_ids: PackedInt32Array = PackedInt32Array([0])
 var cleared_ids: PackedInt32Array = []
 var loot: RunLoot = RunLoot.new()
+var secret: ExpeditionSecret
+var carried_memory_id: String:
+	get:
+		return secret.memory_id if secret != null and secret.discovered else ""
+
+func discover_secret() -> bool:
+	if secret == null or secret.discovered or current_id != secret.room_id or not can_leave():
+		return false
+	secret.discovered = true
+	return true
 
 func _init(layout: ExpeditionGraph, max_health: int, body_id: String = "") -> void:
 	graph = layout
@@ -91,6 +101,8 @@ func preview_result(extracted: bool) -> ExpeditionResult:
 	result.azure_fragments = loot.fragments.azure
 	result.pending_cores = loot.pending_cores.duplicate()
 	result.pending_memories = loot.pending_memories.duplicate()
+	if not carried_memory_id.is_empty() and not result.pending_memories.has(carried_memory_id):
+		result.pending_memories.append(carried_memory_id)
 	return result
 
 func finish(extracted: bool) -> ExpeditionResult:

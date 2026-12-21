@@ -1,6 +1,6 @@
 # Roadmap di sviluppo · Bible v0.4
 
-Avventura isometrica `v0.9.4`, basata sul percorso v0.9.2 e sulla sandbox isometrica v0.9.3. Direzione isometrica 2.5D approvata dall’autore il 21 dicembre 2026. Questa roadmap sostituisce la precedente pianificazione v0.10 dedicata all'espansione delle build. Le milestone e i numeri di versione futuri sono una proposta di lavoro, ordinata per dipendenze. La priorità è un ciclo di riferimento realmente giocabile, con placeholder e test, secondo la [Bible v0.4](Project-Pigment-Game-Design-Bible-v0.4-Consolidated.pdf), pp. 39–44.
+Avventura isometrica con memorie opzionali `v0.10.0`, basata sul percorso v0.9.2 e sulla sandbox isometrica v0.9.3. Direzione isometrica 2.5D approvata dall’autore il 21 dicembre 2026. Questa roadmap sostituisce la precedente pianificazione v0.10 dedicata all'espansione delle build. Le milestone e i numeri di versione futuri sono una proposta di lavoro, ordinata per dipendenze. La priorità è un ciclo di riferimento realmente giocabile, con placeholder e test, secondo la [Bible v0.4](Project-Pigment-Game-Design-Bible-v0.4-Consolidated.pdf), pp. 39–44.
 
 ## Stato delle fondamenta
 
@@ -11,7 +11,7 @@ Avventura isometrica `v0.9.4`, basata sul percorso v0.9.2 e sulla sandbox isomet
 | C · Dungeon | Camere compatte deterministiche, scelte, riparo, estrazione | Primo percorso manuale e segreto raggiungibile in ogni run |
 | D · Loot | Istanze, affissi, deposito, upgrade | Conservare e bilanciare dopo il ciclo narrativo |
 | E · Pigmenti | Rosso, blu di prova, fusione viola | Sblocco rosso alla prima vittoria, quattro primari in seguito |
-| F · Lore | Prima bambina, carillon, consenso, rito, rinascita | Carillon nascosto, Custode della Soglia, rivelazione, ramo senza memoria, ripresa |
+| F · Lore | Prima bambina, ricordi nascosti e custodia, consenso, rito, rinascita | Custode della Soglia, rivelazione, rifiuto e ripresa |
 
 I dettagli delle incompatibilità e delle implementazioni sono nell'[audit](AUDIT.md). L'implementazione per responsabilità è in [ARCHITECTURE](ARCHITECTURE.md).
 
@@ -36,17 +36,15 @@ Criteri di consegna e confronto:
 
 **Accettazione:** avvio separato o progressivamente integrato, prologo percorribile in isometria, combattimento reale, varco e transizione al villaggio, una camera di spedizione isometrica con clear e ricompense, nessuna perdita del profilo o regressione dei percorsi storici. Import e suite verificate, clip reale e documentazione. Le altre camere e gli NPC si integrano per incrementi parallelamente ai milestone narrativi. Eventuali modifiche massive al coordinatore o alla fisica richiedono approvazione specifica.
 
-### M2 · v0.10 proposta — Segreto del carillon e custodia
+### M2 · v0.10.0 — Segreti narrativi e custodia
 
-**Prossima funzionalità di gioco.**
+**Implementato e verificato.** Ogni spedizione compatta riserva un ricordo autentico compatibile oppure un'eco residua in uno dei quattro slot laterali, tutti su stadi obbligatori antecedenti al boss. Il carillon è la prima storia autentica pubblicata. L'interazione, indizio, audio, diario, custodia, estrazione, consenso, dialoghi e accentazione del colore tramite ID proprietario sono condivisi per le future storie. Il boss continua a garantire il nucleo rosso con la regola di stabilizzazione precedente. Vedi la [guida alle nuove memorie](MEMORY_AUTHORING.md), il [gameplay](gameplay-v0.10.0.mp4) e le verifiche di [DEVELOPMENT](../DEVELOPMENT.md#iterazione-010--ricordi-nascosti-e-custodia).
 
-Costruire il primo percorso introduttivo controllato a partire dai moduli manuali già esistenti. Aggiungere una piccola deviazione pre-boss presso un archivio crollato, con risonanza visiva e suono del carillon. L'accesso può sfruttare una camera comune o un'alcova opzionale che non aumenta inutilmente il numero di varchi obbligatori. Raccogliere con interazione, mostrare il ricordo nello slot/journal narrativo minimo e conservarlo al ritorno. Rimuovere l'assegnazione narrativa automatica del Custode nel percorso di produzione. Continuare a raccogliere automaticamente il loot ordinario delle camere.
-
-Estendere la selezione del segreto per le run a seed, con memorie disponibili compatibili e un'eco minimale quando il pool è esaurito. Non inserire altre quest complete. La prima deviazione va provata manualmente prima di generalizzarla al generatore. La run senza memoria resta completabile. Se il carillon viene perso, torna trovabile in una run successiva. Le memorie già in custodia o restaurate sono escluse dal pool.
-
-**Accettazione:** due percorsi completi (segreto raccolto/skippato), perdita prima della stabilizzazione, ripetizione dopo miss e morte, estrazione, esclusione dei memory ID custoditi/restaurati e fallback eco. Verificare determinismo e raggiungibilità su almeno 500 seed, compresi tutti i rami di ricompensa, e aggiornare le regressioni che oggi aspettano il carillon come drop.
+**Accettazione verificata:** percorsi con segreto raccolto o mancato, morte prima della stabilizzazione, ripetizione dopo miss e morte, estrazione anticipata e dopo boss, esclusione dei memory ID custoditi/restaurati e fallback eco. 500 seed verificati e una seconda storia sintetica con proprietario distinto dimostrano l'estendibilità del catalogo. Il carillon resta l'unico contenuto autentico del prodotto in questa versione.
 
 ### M3 · v0.10.1 proposta — Custode della Soglia e rinascita
+
+**Prossima funzionalità di gioco.**
 
 Estendere l'attuale stato narrativo con finestra di restituzione dopo ritorno, rifiuto/rinvio/custodia e nuovo terminale di prelievo. Integrare una scena breve della Soglia con silhouette originale, frammenti di ricordi, dialogo della prima rivelazione, dissoluzione e nuova figura. La restituzione accettata salva le conseguenze prima di innescare il prelievo. In assenza di memoria o per rifiuto si chiude al santuario. Le scene successive sono abbreviabili. Il salvataggio conserva le fasi e il momento della prima rivelazione con migrazione dal profilo v3.
 

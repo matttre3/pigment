@@ -68,6 +68,9 @@ func play_boss_phase(point: Vector2) -> void:
 	_play_at(TELEGRAPH, point, -7.0)
 	_burst(point, 2.4)
 
+func play_memory_clue(stream: AudioStream) -> void:
+	_play(stream, -8.0)
+
 func play_equip() -> void:
 	_play(EQUIP, -13.0)
 

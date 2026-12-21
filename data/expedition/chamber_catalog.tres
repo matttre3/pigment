@@ -20,6 +20,7 @@
 [sub_resource type="Resource" id="r_threshold"]
 script = ExtResource("room")
 id = "threshold"
+secret_anchor = Vector2(96, 96)
 display_name = "Vestibolo"
 kind = 1
 scene = ExtResource("threshold")
@@ -74,6 +75,7 @@ chamber_exits = 1
 [sub_resource type="Resource" id="r_choice_hall"]
 script = ExtResource("room")
 id = "choice_hall"
+secret_anchor = Vector2(800, 416)
 display_name = "Sala delle risonanze"
 kind = 1
 scene = ExtResource("choice_hall")
@@ -83,6 +85,7 @@ chamber_exits = 2
 [sub_resource type="Resource" id="r_double_vault"]
 script = ExtResource("room")
 id = "double_vault"
+secret_anchor = Vector2(850, 96)
 display_name = "Cripta bifronte"
 kind = 1
 scene = ExtResource("double_vault")
@@ -123,6 +126,7 @@ chamber_exits = 0
 [sub_resource type="Resource" id="r_triad_hall"]
 script = ExtResource("room")
 id = "triad_hall"
+secret_anchor = Vector2(850, 96)
 display_name = "Sala dei tre sigilli"
 kind = 1
 scene = ExtResource("triad_hall")

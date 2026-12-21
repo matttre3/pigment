@@ -8,6 +8,8 @@ signal perfect_dodged(point: Vector2)
 @export var planar_dash_cooldown: float = 0.30
 @export var planar_dash_speed: float = 800.0
 
+## Optional inverse visual projection. The normal planar camera uses identity.
+var screen_to_plane: Transform2D = Transform2D.IDENTITY
 var aim_direction: Vector2 = Vector2.DOWN
 var _dash_vector: Vector2 = Vector2.DOWN
 var _attack_aim: Vector2 = Vector2.DOWN
@@ -22,13 +24,15 @@ func _physics_process(delta: float) -> void:
 		return
 	var movement: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down") if input_enabled else Vector2.ZERO
 	var stick_aim: Vector2 = Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down") if input_enabled else Vector2.ZERO
+	movement = map_screen_direction(movement)
+	stick_aim = map_screen_direction(stick_aim)
 	var pointer_attack: bool = input_enabled and Input.is_action_just_pressed("pointer_attack")
 	if stick_aim.length() > 0.15:
 		aim_direction = stick_aim.normalized()
 	elif movement.length() > 0.1 and not dashing:
 		aim_direction = movement.normalized()
 	if pointer_attack:
-		var pointer: Vector2 = get_global_mouse_position() - global_position
+		var pointer: Vector2 = screen_to_plane * get_global_mouse_position() - global_position
 		if pointer.length() > 1:
 			aim_direction = pointer.normalized()
 	if input_enabled and (Input.is_action_just_pressed("attack") or pointer_attack):
@@ -68,6 +72,10 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(target_velocity, response * delta)
 		move_and_slide()
 	_step_combat(delta, true, _attack_aim, pointer_attack)
+
+func map_screen_direction(direction: Vector2) -> Vector2:
+	# Preserve analog magnitude and normalize after undoing the visual compression.
+	return screen_to_plane.basis_xform(direction).normalized() * direction.length()
 
 func configure_camera(bounds: Rect2i) -> void:
 	# Leave room for the HUD and the upright silhouettes along the north wall.

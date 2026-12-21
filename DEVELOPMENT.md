@@ -1,5 +1,18 @@
 # Project Pigment — sviluppo
 
+## Iterazione 0.9.3 — Sandbox isometrica sperimentale
+
+- Implementato M1 della [roadmap v0.4](docs/ROADMAP.md): `world/experiments/isometric_sandbox.tscn` è una scena autonoma con camera fissa, proiezione a 45° e rapporto verticale iniziale 0,58, pavimento, muri e ostacoli graybox, due echi, lama, falce e due varchi bloccati fino al clear. Tab alterna la vista isometrica e quella planare sul medesimo stato fisico. I parametri sono esposti su `ProjectedView`.
+- `GroundProjection` trasforma il piano fisico in coordinate schermo e fornisce l'inversa per input e puntatore. `IsometricView` rappresenta i collider reali, i telegraph, i proiettili, l'impatto e gli attori con silhouette erette e trasparenza in caso di occlusione del protagonista. La scena riusa `PigmentGame`, `PlanarPlayer`, il combat, l'IA, l'equipaggiamento e l'HUD esistenti. Il profilo e le impostazioni del test sono in memoria. Il main scene, le scene storiche, i sistemi narrativi e di spedizione rimangono sulla base precedente.
+- Avvio: `godot --path . res://world/experiments/isometric_sandbox.tscn` oppure F6 da editor con questa scena aperta. Tab cambia camera, Q arma, E/Y ripete tramite i varchi dopo il clear, R resetta, Esc applica la pausa.
+
+### Verifiche v0.9.3
+
+- Godot 4.4.1 su macOS arm64, import e avvio headless. Undici suite: **584 controlli superati, 0 fallimenti**. Le dieci regressioni originali conservano 541 controlli, comprese le verifiche dei 500 seed a camere e 500 seed spaziali.
+- `tests/isometric_sandbox_test.gd`: **43 controlli superati**. Fit e inversa della proiezione, otto direzioni reali e magnitudine analogica, toggle senza sostituire il corpo/collider, puntatore inverso, dash evasivo e collisione al muro, trasparenza selettiva, mira e allineamento del collider, colpi con entrambe le armi, telegraph e proiettile reali, blocco e replay dei due varchi.
+- [Video comparativo](docs/gameplay-v0.9.3-isometric.mp4) nel renderer Compatibility su Apple M1, input simulati. L'incontro isometrico è concluso con la lama e la mira al puntatore verificata, il secondo passa alla falce tramite il varco dedicato e viene concluso in vista planare. Entrambe le prove terminano con 4 punti salute su 5. Il confronto ha confermato il toggle al volo, due dash e sette hit totali. MP4 di 13,2 secondi, 1152 × 648, 60 FPS e audio stereo. Le registrazioni non costituiscono playtest umano.
+- Rimane da provare il controllo con hardware fisico e confrontare leggibilità, orientamento, occlusione e affaticamento in una sessione umana. La migrazione definitiva della camera richiede la decisione dell'autore. Il prossimo milestone di gameplay proposto è M2, carillon nascosto e custodia narrativa.
+
 ## Allineamento alla Game Design Bible v0.4
 
 21 dicembre 2026. La [Game Design Bible v0.4 Consolidated](docs/Project-Pigment-Game-Design-Bible-v0.4-Consolidated.pdf) è stata letta integralmente (44 pagine e tavole concettuali) e adottata come riferimento principale. I documenti correnti sono [GAME_DESIGN](docs/GAME_DESIGN.md), [LORE](docs/LORE.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [AUDIT](docs/AUDIT.md) e [ROADMAP](docs/ROADMAP.md). La roadmap proposta sostituisce le priorità della precedente pianificazione, conservata nel tag v0.9.2. Le sezioni successive di questo file raccontano il comportamento e le scelte delle rispettive versioni storiche.

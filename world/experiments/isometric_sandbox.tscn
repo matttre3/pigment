@@ -1,0 +1,31 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://world/experiments/isometric_sandbox.gd" id="game"]
+[ext_resource type="Script" path="res://world/experiments/isometric_view.gd" id="view"]
+[ext_resource type="PackedScene" path="res://world/experiments/isometric_room.tscn" id="room"]
+[ext_resource type="PackedScene" path="res://player/planar_player.tscn" id="player"]
+[ext_resource type="Resource" path="res://data/gear/catalog.tres" id="gear"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://ui/pause_panel.tscn" id="pause"]
+
+[node name="IsometricSandbox" type="Node2D"]
+process_mode = 3
+script = ExtResource("game")
+initial_level = "sandbox"
+player_scene = ExtResource("player")
+sandbox_scene = ExtResource("room")
+gear_catalog = ExtResource("gear")
+profile_path = ""
+settings_path = ""
+
+[node name="Level" type="Node2D" parent="."]
+process_mode = 1
+
+[node name="ProjectedView" type="Node2D" parent="."]
+process_mode = 1
+script = ExtResource("view")
+
+[node name="HUD" parent="." instance=ExtResource("hud")]
+process_mode = 1
+
+[node name="Pause" parent="." instance=ExtResource("pause")]

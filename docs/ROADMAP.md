@@ -1,12 +1,12 @@
 # Roadmap di sviluppo · Bible v0.4
 
-Baseline giocabile `v0.9.2`. Questa roadmap sostituisce la precedente pianificazione v0.10 dedicata all'espansione delle build. Le milestone e i numeri di versione futuri sono una proposta di lavoro, ordinata per dipendenze. La priorità è un ciclo di riferimento realmente giocabile, con placeholder e test, secondo la [Bible v0.4](Project-Pigment-Game-Design-Bible-v0.4-Consolidated.pdf), pp. 39–44.
+Baseline dell’avventura `v0.9.2`. Sandbox isometrica sperimentale implementata nella `v0.9.3`. Questa roadmap sostituisce la precedente pianificazione v0.10 dedicata all'espansione delle build. Le milestone e i numeri di versione futuri sono una proposta di lavoro, ordinata per dipendenze. La priorità è un ciclo di riferimento realmente giocabile, con placeholder e test, secondo la [Bible v0.4](Project-Pigment-Game-Design-Bible-v0.4-Consolidated.pdf), pp. 39–44.
 
 ## Stato delle fondamenta
 
 | Filone | Baseline | Esigenza v0.4 |
 | --- | --- | --- |
-| A · Movimento e camera | Planare e laterale giocabili | Esperimento isometrico isolato e scelta dopo confronto |
+| A · Movimento e camera | Planare e laterale giocabili, confronto isometrico isolato v0.9.3 disponibile | Playtest umano e decisione della camera |
 | B · Combat | Due armi, tre nemici, pericoli, Custode a due fasi | Conservare, validare feeling e leggibilità |
 | C · Dungeon | Camere compatte deterministiche, scelte, riparo, estrazione | Primo percorso manuale e segreto raggiungibile in ogni run |
 | D · Loot | Istanze, affissi, deposito, upgrade | Conservare e bilanciare dopo il ciclo narrativo |
@@ -17,20 +17,22 @@ I dettagli delle incompatibilità e delle implementazioni sono nell'[audit](AUDI
 
 ## Milestone ordinate
 
-### M1 · v0.9.3 proposta — Sandbox camera isometrica
+### M1 · v0.9.3 — Sandbox camera isometrica
 
-**Prossima funzionalità concreta da sviluppare.** Creare una scena sperimentale `world/experiments/isometric_sandbox.tscn` (percorso proposto) avviabile autonomamente, usando il piano fisico 2D esistente e una proiezione visiva separata. In una stanza graybox con ostacoli che possano coprire il personaggio, due varchi e i due archetipi essenziali, riusare i moveset, dash, salute, nemici, input e feedback. Mantenere la visuale predefinita per il prologo e l'avventura. La prova non include nuovi livelli completi, progressione persistente o artwork finale.
+**Implementata e verificata, in attesa di playtest e approvazione della camera.** La scena sperimentale [`world/experiments/isometric_sandbox.tscn`](../world/experiments/isometric_sandbox.tscn) è avviabile autonomamente, usa il piano fisico 2D esistente e una proiezione visiva separata. Il [video comparativo](gameplay-v0.9.3-isometric.mp4) mostra il medesimo incontro nelle due viste. La stanza graybox con ostacoli che possono coprire il personaggio, due varchi e i due archetipi essenziali riusa moveset, dash, salute, nemici, input e feedback. Prologo e avventura usano la visuale predefinita. La prova non include nuovi livelli completi, progressione persistente o artwork finale.
 
-Consegna prevista:
+Criteri di consegna e confronto:
 
 - Scena sperimentale e uno o pochi componenti locali di proiezione/input, con angolo/rapporto, zoom e occlusione configurabili.
-- Movimento in otto direzioni rispetto allo schermo, dash e attacco con tastiera, mouse e predisposizione gamepad. Collisioni, projectile, tell e hitbox restano coerenti col piano. Il personaggio è leggibile dietro gli ostacoli e i varchi sono inquadrati.
+- Movimento in otto direzioni rispetto allo schermo, dash e attacco con tastiera, mouse e predisposizione gamepad. Collisioni, proiettili, tell e hitbox restano coerenti col piano. Il personaggio è leggibile dietro gli ostacoli e i varchi sono inquadrati.
 - Test di trasformazione avanti/inversa, direzioni normalizzate, dash contro muri, mira, colpi e occlusione, oltre alle dieci suite attuali. Clip del medesimo incontro nella sandbox isometrica e planare, con la versione laterale a disposizione come confronto storico.
 - Playtest umano su leggibilità, precisione dei comandi, anticipazioni, occlusione e affaticamento. Scelta dell'autore tra l'implementazione 2D proposta, ulteriore prova 3D ortografica o mantenimento del riferimento planare. Vedi [valutazione tecnica](ARCHITECTURE.md#valutazione-tecnica-della-camera).
 
-**Gate:** presentare la prova giocabile e ottenere approvazione prima di migrare prologo, hub, camere, controller o renderer. Gli sviluppi di run e narrazione possono procedere sulla base planare mentre la scelta visiva viene validata, purché la logica resti indipendente dalla proiezione.
+**Gate aperto:** ottenere approvazione prima di migrare prologo, hub, camere, controller o renderer. Gli sviluppi di run e narrazione possono procedere sulla base planare mentre la scelta visiva viene validata, purché la logica resti indipendente dalla proiezione.
 
 ### M2 · v0.10 proposta — Segreto del carillon e custodia
+
+**Prossima funzionalità di gioco proposta.**
 
 Costruire il primo percorso introduttivo controllato a partire dai moduli manuali già esistenti. Aggiungere una piccola deviazione pre-boss presso un archivio crollato, con risonanza visiva e suono del carillon. L'accesso può sfruttare una camera comune o un'alcova opzionale che non aumenta inutilmente il numero di varchi obbligatori. Raccogliere con interazione, mostrare il ricordo nello slot/journal narrativo minimo e conservarlo al ritorno. Rimuovere l'assegnazione narrativa automatica del Custode nel percorso di produzione. Continuare a raccogliere automaticamente il loot ordinario delle camere.
 

@@ -4,7 +4,7 @@
 
 Una figura d'inchiostro nata da memorie estratte attraversa gli Archivi, ritrova una bambina e il suo fiore rosso, combatte i Custodi e riporta ricordi ai proprietari. Il villaggio, le conoscenze e l'equipaggiamento sopravvivono alle incarnazioni.
 
-La build giocabile è **v0.9.2**, con azione planare 2.5D a tre quarti, prologo, villaggio, spedizione di sette camere compatte a seed, due scelte di ricompensa, Custode del Lutto, deposito, infusioni di prova e rito di reincarnazione. Grafica e audio sono placeholder originali. Dal 21 dicembre 2026 la nuova fonte principale per lo sviluppo è la **[Game Design Bible v0.4 Consolidated](docs/Project-Pigment-Game-Design-Bible-v0.4-Consolidated.pdf)**. La build mantiene il comportamento della v0.9.2, dettagliato nell'[audit](docs/AUDIT.md).
+La build **v0.9.3** include una sandbox isometrica sperimentale indipendente. L’avventura predefinita conserva il percorso verificato della v0.9.2, con azione planare 2.5D a tre quarti, prologo, villaggio, spedizione di sette camere compatte a seed, due scelte di ricompensa, Custode del Lutto, deposito, infusioni di prova e rito di reincarnazione. Grafica e audio sono placeholder originali. Dal 21 dicembre 2026 la nuova fonte principale per lo sviluppo è la **[Game Design Bible v0.4 Consolidated](docs/Project-Pigment-Game-Design-Bible-v0.4-Consolidated.pdf)**. La baseline dell’avventura è dettagliata nell’[audit](docs/AUDIT.md).
 
 ## Documentazione
 
@@ -39,7 +39,19 @@ godot --path . res://world/planar_sandbox_game.tscn
 
 Su macOS, con Godot installato in Applicazioni, usa `/Applications/Godot.app/Contents/MacOS/Godot` in luogo di `godot` se l'eseguibile non è nel PATH. `world/planar_sandbox_game.tscn` è anche una scena autonoma, avviabile dall'editor con F6 sulla scena aperta.
 
-## Comandi della build v0.9.2
+## Prova isometrica v0.9.3
+
+Apri `world/experiments/isometric_sandbox.tscn` in Godot e premi **F6**, oppure esegui da terminale:
+
+```bash
+godot --path . res://world/experiments/isometric_sandbox.tscn
+```
+
+La stanza sperimentale contiene un pilastro alto, ostacoli, due echi, due armi e due varchi di ripetizione dell'incontro. **Tab** consente di alternare in tempo reale proiezione isometrica e planare sullo stesso stato di gioco. WASD/frecce o stick muovono sullo schermo, Spazio/B scatta, J/X o clic attacca, Q/LB cambia arma, R ripete la prova. Dopo aver liberato l'arena, E/Y al varco Ripeti o Cambia arma avvia un nuovo incontro. In `ProjectedView` puoi regolare angolo, rapporto verticale, zoom e trasparenza degli ostacoli.
+
+La sandbox usa un profilo temporaneo in memoria. F5 continua ad avviare l'avventura. La [registrazione comparativa](docs/gameplay-v0.9.3-isometric.mp4) mostra due combattimenti completati con input simulati. La decisione di migrare la visuale resta subordinata al playtest umano.
+
+## Comandi della build
 
 | Azione | Tastiera / mouse | Controller (layout Xbox) |
 | --- | --- | --- |
@@ -93,6 +105,7 @@ godot --headless --path . --script res://tests/spatial_layout_test.gd
 godot --headless --path . --script res://tests/planar_slice_test.gd
 godot --headless --path . --script res://tests/combat_feel_test.gd
 godot --headless --path . --script res://tests/chamber_route_test.gd
+godot --headless --path . --script res://tests/isometric_sandbox_test.gd
 ```
 
-Audit del 21 dicembre 2026 eseguito con Godot 4.4.1 su macOS arm64. Import riuscito, **541 controlli superati, 0 fallimenti** in dieci suite, inclusi 500 seed per il grafo compatto e 500 per quello spaziale storico. I test usano profili isolati. La verifica riguarda la build v0.9.2, mentre la camera isometrica, i nuovi stati di restituzione e gli sblocchi regionali della v0.4 sono in roadmap. Vedi [DEVELOPMENT](DEVELOPMENT.md#allineamento-alla-game-design-bible-v04).
+Verifica della v0.9.3 con Godot 4.4.1 su macOS arm64. **584 controlli superati, 0 fallimenti** in undici suite (541 regressioni e 43 test della sandbox), inclusi 500 seed per il grafo compatto e 500 per quello spaziale storico. I test usano profili isolati. I nuovi stati di restituzione e gli sblocchi regionali della v0.4 restano in roadmap. Vedi [DEVELOPMENT](DEVELOPMENT.md#iterazione-093--sandbox-isometrica-sperimentale).

@@ -1,0 +1,142 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://world/prototype_level.gd" id="level"]
+[ext_resource type="Script" path="res://assets/planar_wall.gd" id="wall"]
+[ext_resource type="Script" path="res://assets/planar_floor.gd" id="floor"]
+[ext_resource type="PackedScene" path="res://enemies/planar_melee.tscn" id="melee"]
+[ext_resource type="PackedScene" path="res://enemies/planar_ranged.tscn" id="ranged"]
+[ext_resource type="PackedScene" path="res://world/planar_interaction.tscn" id="gate"]
+
+[sub_resource type="RectangleShape2D" id="West"]
+size = Vector2(32, 620)
+
+[sub_resource type="RectangleShape2D" id="North"]
+size = Vector2(820, 32)
+
+[sub_resource type="RectangleShape2D" id="East"]
+size = Vector2(32, 620)
+
+[sub_resource type="RectangleShape2D" id="South"]
+size = Vector2(820, 32)
+
+[sub_resource type="RectangleShape2D" id="ArchivePillar"]
+size = Vector2(105, 105)
+
+[sub_resource type="RectangleShape2D" id="BrokenShelf"]
+size = Vector2(155, 72)
+
+[node name="Room" type="Node2D"]
+script = ExtResource("level")
+planar = true
+title = "Sandbox isometrica"
+level_id = "sandbox"
+bounds = Rect2i(0, 0, 820, 620)
+
+[node name="Floor" type="Node2D" parent="."]
+script = ExtResource("floor")
+compact_size = Vector2i(820, 620)
+
+[node name="Spawn" type="Marker2D" parent="."]
+position = Vector2(158, 465)
+
+[node name="CombatSpawn" type="Marker2D" parent="."]
+position = Vector2(158, 465)
+
+[node name="Terrain" type="Node2D" parent="."]
+
+[node name="West" type="StaticBody2D" parent="Terrain"]
+position = Vector2(16, 310)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/West"]
+shape = SubResource("West")
+
+[node name="Surface" type="Node2D" parent="Terrain/West"]
+script = ExtResource("wall")
+size = Vector2(32, 620)
+height = 66.0
+
+[node name="North" type="StaticBody2D" parent="Terrain"]
+position = Vector2(410, 16)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/North"]
+shape = SubResource("North")
+
+[node name="Surface" type="Node2D" parent="Terrain/North"]
+script = ExtResource("wall")
+size = Vector2(820, 32)
+height = 70.0
+
+[node name="East" type="StaticBody2D" parent="Terrain"]
+position = Vector2(804, 310)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/East"]
+shape = SubResource("East")
+
+[node name="Surface" type="Node2D" parent="Terrain/East"]
+script = ExtResource("wall")
+size = Vector2(32, 620)
+height = 56.0
+
+[node name="South" type="StaticBody2D" parent="Terrain"]
+position = Vector2(410, 604)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/South"]
+shape = SubResource("South")
+
+[node name="Surface" type="Node2D" parent="Terrain/South"]
+script = ExtResource("wall")
+size = Vector2(820, 32)
+height = 34.0
+
+[node name="ArchivePillar" type="StaticBody2D" parent="Terrain"]
+position = Vector2(365, 300)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/ArchivePillar"]
+shape = SubResource("ArchivePillar")
+
+[node name="Surface" type="Node2D" parent="Terrain/ArchivePillar"]
+script = ExtResource("wall")
+size = Vector2(105, 105)
+height = 108.0
+
+[node name="BrokenShelf" type="StaticBody2D" parent="Terrain"]
+position = Vector2(610, 155)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/BrokenShelf"]
+shape = SubResource("BrokenShelf")
+
+[node name="Surface" type="Node2D" parent="Terrain/BrokenShelf"]
+script = ExtResource("wall")
+size = Vector2(155, 72)
+height = 56.0
+
+[node name="MeleeEcho" parent="." instance=ExtResource("melee")]
+position = Vector2(465, 225)
+
+[node name="RangedEcho" parent="." instance=ExtResource("ranged")]
+position = Vector2(674, 390)
+
+[node name="Repeat" parent="." instance=ExtResource("gate")]
+position = Vector2(155, 95)
+action_name = "Ripeti l'incontro"
+needs_clear = true
+destination = "sandbox"
+
+[node name="SwitchAndRepeat" parent="." instance=ExtResource("gate")]
+position = Vector2(440, 95)
+action_name = "Cambia arma e ripeti"
+needs_clear = true
+destination = "sandbox"
+route_index = 1

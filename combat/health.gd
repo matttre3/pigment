@@ -3,6 +3,7 @@ extends Node
 
 signal changed(current: int, maximum: int)
 signal damaged(hit: HitData)
+signal evaded(hit: HitData)
 signal died
 
 @export_range(1, 1000) var maximum: int = 5
@@ -22,7 +23,10 @@ func is_alive() -> bool:
 	return current > 0
 
 func receive(hit: HitData) -> bool:
-	if not is_alive() or evasive or invulnerability_remaining > 0.0 or hit.damage <= 0:
+	if not is_alive() or hit.damage <= 0 or invulnerability_remaining > 0.0:
+		return false
+	if evasive:
+		evaded.emit(hit)
 		return false
 	current = maxi(0, current - hit.damage)
 	invulnerability_remaining = invulnerability_duration

@@ -8,6 +8,11 @@ extends Camera2D
 @export var look_response: float = 6.0
 @export_range(0.0, 12.0) var impact_shake: float = 5.0
 @export var shake_decay: float = 28.0
+@export_category("Planar camera")
+@export var planar_look_ahead: float = 63.0
+@export var planar_aim_look: float = 17.0
+@export var compact_zoom: float = 1.06
+@export var wide_zoom: float = 0.94
 
 var shake_multiplier: float = 1.0:
 	set(value):
@@ -26,8 +31,8 @@ func track(delta: float, facing: int, velocity: Vector2, run_speed: float) -> vo
 	position = position.lerp(target, 1.0 - exp(-look_response * delta))
 	_step_shake(delta)
 
-func track_planar(delta: float, velocity: Vector2, run_speed: float) -> void:
-	var target: Vector2 = velocity.limit_length(run_speed) / maxf(run_speed, 1.0) * 55.0 + Vector2(0, -30)
+func track_planar(delta: float, velocity: Vector2, run_speed: float, aim: Vector2 = Vector2.ZERO) -> void:
+	var target: Vector2 = velocity.limit_length(run_speed) / maxf(run_speed, 1.0) * planar_look_ahead + aim * planar_aim_look + Vector2(0, -30)
 	position = position.lerp(target, 1.0 - exp(-look_response * delta))
 	_step_shake(delta)
 
@@ -45,3 +50,8 @@ func configure_bounds(bounds: Rect2i) -> void:
 	limit_right = bounds.end.x
 	limit_bottom = bounds.end.y
 	reset_smoothing()
+
+func configure_planar_bounds(bounds: Rect2i) -> void:
+	var compact: bool = bounds.size.x <= 1100 and bounds.size.y <= 750
+	zoom = Vector2.ONE * (compact_zoom if compact else wide_zoom)
+	configure_bounds(Rect2i(bounds.position - Vector2i(130, 150), bounds.size + Vector2i(260, 260)))

@@ -1,9 +1,11 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://world/prototype_level.gd" id="level"]
 [ext_resource type="Script" path="res://assets/planar_floor.gd" id="floor"]
 [ext_resource type="Script" path="res://assets/planar_wall.gd" id="wall"]
 [ext_resource type="PackedScene" path="res://world/planar_interaction.tscn" id="point"]
+
+[ext_resource type="PackedScene" path="res://world/ink_hazard.tscn" id="hazard"]
 
 [sub_resource type="RectangleShape2D" id="wall0"]
 size = Vector2(32, 640)
@@ -207,3 +209,7 @@ kind = 8
 action_name = "Apri il reliquiario"
 radius = 68
 route_index = 0
+
+[node name="Hazard0" parent="." instance=ExtResource("hazard")]
+position = Vector2(775, 320)
+radius = 70.0

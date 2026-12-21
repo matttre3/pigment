@@ -20,12 +20,12 @@ motion_mode = 1
 script = ExtResource("1")
 planar = true
 kind = 2
-notice_range = 620.0
-walk_speed = 79.0
+notice_range = 690.0
+walk_speed = 114.0
 melee_range = 275.0
 windup_time = 0.66
 recovery_time = 0.96
-charge_speed = 520.0
+charge_speed = 555.0
 melee_definition = ExtResource("5")
 projectile_scene = ExtResource("6")
 

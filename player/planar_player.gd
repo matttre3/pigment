@@ -2,13 +2,20 @@ class_name PlanarPlayer
 extends PigmentPlayer
 ## Free movement on the ground plane. The renderer projects height separately.
 
-@export var planar_dash_duration: float = 0.18
-@export var planar_dash_cooldown: float = 0.32
-@export var planar_dash_speed: float = 760.0
+signal perfect_dodged(point: Vector2)
+
+@export var planar_dash_duration: float = 0.17
+@export var planar_dash_cooldown: float = 0.30
+@export var planar_dash_speed: float = 800.0
 
 var aim_direction: Vector2 = Vector2.DOWN
 var _dash_vector: Vector2 = Vector2.DOWN
 var _attack_aim: Vector2 = Vector2.DOWN
+var _dodge_feedback_given: bool = false
+
+func _ready() -> void:
+	super._ready()
+	health.evaded.connect(_on_evaded)
 
 func _physics_process(delta: float) -> void:
 	if _defeated:
@@ -40,6 +47,7 @@ func _physics_process(delta: float) -> void:
 		_dash_remaining = planar_dash_duration
 		_dash_cooldown_remaining = planar_dash_duration + planar_dash_cooldown
 		dashing = true
+		_dodge_feedback_given = false
 		health.evasive = true
 		dash_started.emit()
 	if dashing:
@@ -55,13 +63,15 @@ func _physics_process(delta: float) -> void:
 	else:
 		var target_velocity: Vector2 = movement * max_speed * movement_multiplier
 		var response: float = acceleration if not movement.is_zero_approx() else deceleration
+		if velocity.dot(target_velocity) < 0:
+			response = turn_acceleration
 		velocity = velocity.move_toward(target_velocity, response * delta)
 		move_and_slide()
 	_step_combat(delta, true, _attack_aim, pointer_attack)
 
 func configure_camera(bounds: Rect2i) -> void:
 	# Leave room for the HUD and the upright silhouettes along the north wall.
-	camera.configure_bounds(Rect2i(bounds.position - Vector2i(104, 132), bounds.size + Vector2i(208, 228)))
+	camera.configure_planar_bounds(bounds)
 
 func dash_available() -> bool:
 	return input_enabled and not dashing and _dash_cooldown_remaining <= 0.0 and _knockback_remaining <= 0.0
@@ -73,4 +83,10 @@ func dash_recharge_fraction() -> float:
 func _process(delta: float) -> void:
 	var visible_aim: Vector2 = attack_runner.direction_vector if attack_runner.busy() else aim_direction
 	(visual as PlanarPlayerVisual).present_on_plane(delta, visible_aim, velocity, dashing, attack_runner, blade.definition, health.invulnerability_remaining, _defeated)
-	camera.track_planar(delta, velocity, max_speed)
+	camera.track_planar(delta, velocity, max_speed, visible_aim)
+
+func _on_evaded(_hit: HitData) -> void:
+	if not dashing or _dodge_feedback_given:
+		return
+	_dodge_feedback_given = true
+	perfect_dodged.emit(global_position)

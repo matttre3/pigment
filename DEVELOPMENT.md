@@ -1,5 +1,24 @@
 # Project Pigment — sviluppo
 
+## Iterazione 0.9 — Game feel e combattimento 2.5D
+
+- Il controller planare espone accelerazione, frenata e inversione più rapide, scatto con ricarica e tempi di buffer affinati, possibilità di accodare un attacco durante lo scatto e feedback della schivata riuscita una sola volta per scatto. La camera anticipa movimento e mira e usa uno zoom contestuale fra sale compatte e ampie. I colpi presentano una traiettoria provvisoria animata durante startup, fase attiva e recupero.
+- La navigazione condivisa per stanza usa una griglia AStar con margine per i corpi, costruita una volta per livello dalle collisioni geometriche. Gli echi inseguono la figura aggirando gli ostacoli e mantengono la distanza reciproca. Il coordinatore ammette fino a due attacchi impegnati simultaneamente, con una sola carica alla volta. I tiratori mantengono distanza e alternano singolo proiettile e ventaglio a tre. Gli echi da mischia avanzano brevemente durante il colpo; le aree di avviso corrispondono alla geometria effettiva del colpo e alla sua estensione durante l'avanzata.
+- Quattro slot di incontri hanno alternative di nemico determinate da seed, stanza e indice stabile dell'eco. Due sale includono echi dormienti visibili come sigilli, che manifestano il corpo con un preavviso prima di attaccare. Cinque camere della spedizione e le aree di prova includono sigilli pericolosi con avviso, impulso, ricarica e un solo tentativo di danno per attivazione. I pericoli sono attraversabili durante l'evasività; il validatore controlla accessibilità e distanza dai punti di arrivo. I pericoli periodici ripartono dalla fase iniziale quando si rientra nella stanza.
+- Il Custode planare ha 12 salute, due fasi e tre pattern complessivi. Sotto metà salute introduce un impulso radiale e accelera carica e spazzata. L'impulso usa una hitbox circolare e knockback verso l'esterno; il passaggio di fase rispetta l'attacco già annunciato.
+- I parametri precedenti della vertical slice laterale rimangono coperti dalle suite di regressione. Gli asset grafici e audio sono provvisori.
+
+### Verifiche v0.9
+
+- Editor e scene Godot 4.4.1 macOS arm64, regressioni dei sistemi condivisi e del ciclo 2.5D. **352 controlli precedenti** incluso il completamento della spedizione e l'unicità delle ricompense.
+- `tests/combat_feel_test.gd`: **29 controlli superati**. Verifica impegno limitato nel gruppo, detour reale attorno a un pilastro, ventaglio di proiettili, imboscata, preavviso e danno del pericolo, schivata durante pericolo, buffer post-scatto, comportamento della camera, varianti riproducibili, transizione di fase e geometrie effettive degli attacchi del Custode. Totale complessivo **381 controlli superati, 0 fallimenti**.
+- Validazione dei 15 moduli e dei 500 seed spaziali mantenuta, così come le aperture delle porte e il ritorno sui propri passi.
+- Sessione effettiva nel renderer Compatibility su Apple M1, seed 8, 8 stanze, diramazione opzionale, trappola evitata con lo scatto, Custode sconfitto dopo la fase radiale, 3/5 salute alla fine del combattimento, 4 oggetti, 12 polvere e 8 frammenti rossi estratti. Fusione viola e seconda incarnazione verificate al ricaricamento del profilo temporaneo. Registrazione con input simulati, 1152 × 648, 60 FPS e audio stereo, conclusa senza errori o avvisi.
+
+### Limiti e prossima milestone
+
+La v0.10 approfondisce moveset, ricompense, build e bilanciamento dell'economia. La v0.9 offre una base più varia per testare combattimento, schivata e rischi. Il feeling, la difficoltà e il controller fisico richiedono ancora playtest umano; l'IA naviga e coordina gli incontri all'interno della stanza corrente.
+
 ## Iterazione 0.8 — Adventure 2.5D e spedizioni spaziali
 
 Il 21 dicembre è stata scelta la direzione 2.5D a tre quarti. Questa decisione aggiorna la direzione di movimento laterale della Game Design Bible; lore, pigmenti, memorie, regole di estrazione, ricovero e progressione del prototipo continuano a usare i sistemi consolidati.
@@ -237,14 +256,9 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 5. **v0.6 Villaggio e narrazione persistente — implementata.** Memoria nominata, consenso, rito conclusivo, dissoluzione, rinascita e profilo locale versionato.
 6. **v0.7 Vertical slice e polish — implementata.** Percorso completo, reliquiari facoltativi, direzione provvisoria, audio, pausa e accessibilità di base.
 7. **v0.8 Visuale 2.5D e spedizioni spaziali — implementata.** Nuovo controller e combattimento planare, 15 stanze con forme variabili, topologia dal seed, ritorni e minimappa.
+8. **v0.9 Game feel e combattimento — implementata.** Navigazione, gruppo, ventaglio di proiettili, imboscate e sigilli instabili, fase radiale del Custode e feedback della schivata.
 
-## Roadmap · dopo v0.8
-
-### v0.9 — Game feel e combattimento nei nuovi spazi
-
-Playtest umano della nuova topologia su tastiera e controller, camera per sale ampie e strette, controllo in profondità, finestre di dash e attacco, leggibilità degli ostacoli e dei nemici. Ampliare i comportamenti e le combinazioni degli incontri, riequilibrare salute, rischio, ricompense e attacchi del Custode.
-
-**Criterio di completamento:** la tipologia della stanza cambia la strategia di movimento e combattimento; gli attacchi restano leggibili anche in spazi stretti, ampi e irregolari.
+## Roadmap · dopo v0.9
 
 ### v0.10 — Loot, equipaggiamento e build
 
@@ -264,4 +278,4 @@ Consolidare il linguaggio visivo originale, poi sostituire le rappresentazioni p
 
 Completare un primo bioma con progressione, identità, varietà di spedizioni e un ciclo narrativo coerente. Validare il ritmo in sessioni umane, correggere problemi di usabilità e stabilità, preparare una build desktop distribuibile.
 
-Le quantità di stanze, la frequenza delle deviazioni e degli anelli, le combinazioni di nemici, gli ulteriori pigmenti, le ricette e i sistemi di progressione sono obiettivi e proposte da validare con playtest. La prossima milestone prioritaria è la v0.9.
+Le quantità di stanze, la frequenza delle deviazioni e degli anelli, le combinazioni di nemici, gli ulteriori pigmenti, le ricette e i sistemi di progressione sono obiettivi e proposte da validare con playtest. La prossima milestone prioritaria è la v0.10.

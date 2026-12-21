@@ -34,8 +34,12 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO)
 		if _attack.active():
 			var extent: float = a.hitbox_offset.x + a.hitbox_size.x * 0.5
-			draw_arc(Vector2.ZERO, extent * 0.8, forward.angle() - 0.7, forward.angle() + 0.7, 24, _pigment_color(IVORY), 8, true)
-			draw_arc(Vector2.ZERO, extent * 0.8, forward.angle() - 0.7, forward.angle() + 0.7, 24, INK, 1.5, true)
+			var progress: float = clampf((_attack.elapsed-a.startup)/a.active,0.0,1.0)
+			var swing: float = lerpf(-0.75,0.75,progress) if a.swing_to_degrees > a.swing_from_degrees else lerpf(0.75,-0.75,progress)
+			var left: float = clampf(swing-0.36,-0.78,0.78)
+			var right: float = clampf(swing+0.36,-0.78,0.78)
+			draw_arc(Vector2.ZERO, extent * 0.83, forward.angle()+left, forward.angle()+right, 18, _pigment_color(IVORY), 8, true)
+			draw_arc(Vector2.ZERO, extent * 0.83, forward.angle()+left, forward.angle()+right, 18, INK, 1.5, true)
 	var moving: bool = _velocity.length() > 25
 	var stride: float = sin(_stride_phase) * 9.0 if moving else 0.0
 	var bob: float = absf(stride) * 0.18 if moving else sin(_clock * 2.5) * 0.7
@@ -49,10 +53,23 @@ func _draw() -> void:
 		draw_line(Vector2(-10,-47),Vector2(0,-54),RIM,1.3)
 	draw_set_transform(Vector2.ZERO)
 	var hand: Vector2 = Vector2(_aim_on_plane.x * 11, -25 + _aim_on_plane.y * 6)
-	var tip: Vector2 = hand + _aim_on_plane * (43 if _weapon != null and _weapon.form == WeaponDefinition.Form.SCYTHE else 31)
+	var blade_aim: Vector2 = _aim_on_plane
+	if _attack != null and _attack.busy():
+		var a: AttackDefinition = _attack.attack
+		var starting: float = clampf(deg_to_rad(a.swing_from_degrees),-1.3,1.3)
+		var ending: float = clampf(deg_to_rad(a.swing_to_degrees),-1.3,1.3)
+		var swing: float
+		if _attack.elapsed < a.startup:
+			swing = lerpf(0.0,starting,_attack.elapsed/a.startup)
+		elif _attack.active():
+			swing = lerpf(starting,ending,clampf((_attack.elapsed-a.startup)/a.active,0,1))
+		else:
+			swing = lerpf(ending,0.0,clampf((_attack.elapsed-a.startup-a.active)/a.recovery,0,1))
+		blade_aim = _aim_on_plane.rotated(swing)
+	var tip: Vector2 = hand + blade_aim * (43 if _weapon != null and _weapon.form == WeaponDefinition.Form.SCYTHE else 31)
 	if _weapon != null and _weapon.form == WeaponDefinition.Form.SCYTHE:
 		draw_line(hand,tip,INK,4,true)
-		draw_arc(tip,14,_aim_on_plane.angle()-1.6,_aim_on_plane.angle()+1.3,18,_pigment_color(IVORY),4,true)
+		draw_arc(tip,14,blade_aim.angle()-1.6,blade_aim.angle()+1.3,18,_pigment_color(IVORY),4,true)
 	else:
 		draw_line(hand,tip,INK,6,true)
 		draw_line(hand,tip,_pigment_color(IVORY),3,true)

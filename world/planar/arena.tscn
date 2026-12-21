@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://world/prototype_level.gd" id="level"]
 [ext_resource type="Script" path="res://assets/planar_floor.gd" id="floor"]
@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://enemies/planar_melee.tscn" id="melee"]
 [ext_resource type="PackedScene" path="res://enemies/planar_ranged.tscn" id="ranged"]
 [ext_resource type="PackedScene" path="res://enemies/planar_charger.tscn" id="charger"]
+
+[ext_resource type="PackedScene" path="res://world/ink_hazard.tscn" id="hazard"]
 
 [sub_resource type="RectangleShape2D" id="wall0"]
 size = Vector2(32, 640)
@@ -161,3 +163,7 @@ action_name = "Concludi la prova"
 destination = "village"
 arrival = "ReturnSpawn"
 needs_clear = true
+
+[node name="Hazard0" parent="." instance=ExtResource("hazard")]
+position = Vector2(1130, 475)
+radius = 74.0

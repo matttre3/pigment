@@ -1,6 +1,6 @@
 # Project Pigment
 
-**Vertical slice 0.8 — La Soglia, visuale 2.5D.** Action roguelite single player, offline, sviluppato in Godot 4 e GDScript tipizzato. La visuale a tre quarti utilizza il motore 2D, con corpi sul piano, ombre, occlusioni in profondità e geometrie estruse provvisorie.
+**Vertical slice 0.9 — La Soglia, combattimento 2.5D.** Action roguelite single player, offline, sviluppato in Godot 4 e GDScript tipizzato. La visuale a tre quarti utilizza il motore 2D, con corpi sul piano, ombre, occlusioni in profondità e geometrie estruse provvisorie.
 
 Una figura d'inchiostro si risveglia fra le urne dell'Archivio. Attraversa le rovine, incontra la bambina del fiore rosso e intraprende una spedizione negli Archivi. Quindici stanze di forme e dimensioni differenti vengono combinate dal seed in una mappa spaziale con collegamenti reciproci, deviazioni, tesori e il Custode del Lutto.
 
@@ -47,7 +47,7 @@ Su macOS, se Godot è installato nella cartella Applicazioni, puoi sostituire `g
 | Spedizione di test | F4 | — |
 | Arena sperimentale 2.5D | F6 | — |
 
-Muoviti liberamente sul piano e usa lo scatto per riposizionarti o attraversare un attacco. La mira segue l'ultima direzione di movimento, il cursore quando attacchi con il mouse oppure la levetta destra. La direzione rimane fissata durante il colpo. L'HUD mostra la ricarica dello scatto. Puoi anticipare leggermente lo scatto e l'attacco e concatenare il secondo colpo della combo.
+Muoviti liberamente sul piano e usa lo scatto per riposizionarti o attraversare un attacco. La mira segue l'ultima direzione di movimento, il cursore quando attacchi con il mouse oppure la levetta destra. La direzione rimane fissata durante il colpo. L'HUD mostra la ricarica dello scatto. Puoi anticipare lo scatto e l'attacco, anche durante lo scatto, e concatenare il secondo colpo della combo. Una schivata che evita un colpo produce un segnale sonoro e un breve anello d'impatto. La camera adatta lo zoom alla dimensione della sala.
 
 Premi **Esc / Start** per mettere in pausa il mondo e regolare separatamente effetti sonori, ambiente musicale e vibrazione visiva della camera. Impostando a zero la vibrazione vengono disattivati gli scossoni da impatto. Le impostazioni sono salvate in `user://pigment_settings.cfg` quando riprendi.
 
@@ -68,7 +68,7 @@ Le due armi hanno combo multidirezionali sul piano. Cambiale con Q / LB nel vill
 - **Camera degli echi (F6)**. Arena sperimentale indipendente con i tre archetipi della v0.2.
 - **Sandbox**. F2 apre la sandbox di movimento e dash fra ostacoli sul piano; F3 ti porta direttamente alle tre postazioni di combattimento. R ripristina la zona di partenza selezionata e gli echi.
 
-Le stanze della spedizione condividono la salute. Il riparo recupera fino a due punti salute al primo ingresso e offre un'estrazione anticipata. La vittoria sul Custode apre l'estrazione finale. La morte negli Archivi interrompe la spedizione e ti riporta al villaggio con un nuovo corpo. Il risultato dell'ultimo viaggio, il corpo attuale e il contatore delle estrazioni sono salvati. Nei livelli di prova R ripristina la stanza.
+Le stanze della spedizione condividono la salute. Alcuni incontri variano gli archetipi degli echi a parità di slot in funzione del seed. Le imboscate appaiono come sigilli dormienti e si attivano con un preavviso quando ti avvicini. I sigilli instabili a terra avvertono prima di ogni impulso: fuori dal raggio di azione sei al sicuro; puoi attraversarli durante una schivata. Gli echi aggirano gli ostacoli, si coordinano per evitare un eccesso di attacchi simultanei e i tiratori alternano colpi singoli e raffiche a ventaglio. Il Custode ha due fasi e, sotto metà salute, introduce un attacco radiale. Il riparo recupera fino a due punti salute al primo ingresso e offre un'estrazione anticipata. La vittoria sul Custode apre l'estrazione finale. La morte negli Archivi interrompe la spedizione e ti riporta al villaggio con un nuovo corpo. Il risultato dell'ultimo viaggio, il corpo attuale e il contatore delle estrazioni sono salvati. Nei livelli di prova R ripristina la stanza.
 
 ### Bottino e deposito
 
@@ -115,8 +115,8 @@ La vertical slice laterale v0.7 resta accessibile avviando `res://world/game.tsc
 | `player/` | Controller `PlanarPlayer`, parametri esportati nell'Inspector, collegamento con salute, lama e camera. |
 | `combat/` | Salute, dati del colpo, hurtbox, hitbox, tempi di attacco. |
 | `weapons/` | Definizioni dei moveset, cambio arma e sequenza runtime della combo. |
-| `enemies/` | Echi da mischia, a distanza e d’assalto, attacchi, proiettili, IA a stati. |
-| `world/` | Scene manuali, terreno, spawn, limiti, punti d'interazione e transizioni. |
+| `enemies/` | Echi da mischia, distanza e assalto, attacchi, proiettili, coordinamento di gruppo e Custode a due fasi. |
+| `world/` | Scene manuali, terreno, griglia di navigazione, pericoli, spawn, limiti, punti d'interazione e transizioni. |
 | `expeditions/` | Catalogo di impronte, connettori, grafo spaziale deterministico, stato del viaggio, estrazione e risultati. |
 | `gear/` | Archetipi e istanze, affissi, RNG drop, deposito e transazioni di salvataggio locale. |
 | `pigments/` | Nuclei, frammenti, ricette e combattimento infuso. |
@@ -143,8 +143,9 @@ godot --headless --path . --script res://tests/narrative_test.gd
 godot --headless --path . --script res://tests/vertical_slice_test.gd
 godot --headless --path . --script res://tests/spatial_layout_test.gd
 godot --headless --path . --script res://tests/planar_slice_test.gd
+godot --headless --path . --script res://tests/combat_feel_test.gd
 ```
 
-Le suite eseguono scenari sulle scene effettive e terminano con codice diverso da zero se almeno un controllo fallisce. Le prime sei suite coprono la regressione della vertical slice precedente e dei sistemi comuni; le ultime due coprono il nuovo generatore spaziale e il gameplay 2.5D. Includono InputMap, movimento, collisioni, combattimento, dialogo, determinismo del grafo, traversabilità dei moduli, salute fra stanze, boss, estrazione, morte, drop, potenziamenti, salvataggi, reliquiari d’esplorazione e pausa con impostazioni persistenti.
+Le suite eseguono scenari sulle scene effettive e terminano con codice diverso da zero se almeno un controllo fallisce. Le prime sei suite coprono la regressione della vertical slice precedente e dei sistemi comuni; le ultime tre coprono il generatore spaziale, il gameplay 2.5D e gli incontri della v0.9. Includono InputMap, movimento, collisioni, combattimento, dialogo, determinismo del grafo, traversabilità dei moduli, salute fra stanze, boss, estrazione, morte, drop, potenziamenti, salvataggi, reliquiari d’esplorazione e pausa con impostazioni persistenti.
 
 Per le verifiche di feeling usa la sandbox con i comandi indicati sopra. Vedi [DEVELOPMENT.md](DEVELOPMENT.md) per decisioni, esito delle verifiche e milestone successive.

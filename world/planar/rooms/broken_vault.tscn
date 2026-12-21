@@ -208,6 +208,8 @@ position = Vector2(560, 390)
 
 [node name="Echo1" parent="." instance=ExtResource("ranged")]
 position = Vector2(1300, 930)
+ambush_radius = 255.0
+planar_variants = Array[PackedScene]([ExtResource("melee")])
 
 [node name="Route0" parent="." instance=ExtResource("point")]
 position = Vector2(86, 320)

@@ -42,7 +42,7 @@ func play_pigment_impact(point: Vector2, color: Color, damage: int) -> void:
 
 func play_hurt(hit: HitData, player: Node2D) -> void:
 	_play(HURT, -8.0)
-	_burst(player.global_position + Vector2(0, -28), 1.0 + hit.damage * 0.12)
+	_burst(player.global_position + (Vector2.ZERO if player is PlanarPlayer else Vector2(0, -28)), 1.0 + hit.damage * 0.12)
 
 func play_telegraph(point: Vector2) -> void:
 	_play_at(TELEGRAPH, point, -14.0)
@@ -55,6 +55,18 @@ func play_enemy_swing(definition: AttackDefinition, enemy: Node2D) -> void:
 
 func play_dissolve(enemy: Node2D) -> void:
 	_play_at(DISSOLVE, enemy.global_position, -10.0)
+
+func play_perfect_dodge(point: Vector2) -> void:
+	_play(EQUIP, -10.0, 1.55)
+	_burst(point, 1.75, Color("#f1e7c9"))
+
+func play_hazard_pulse(point: Vector2) -> void:
+	_play_at(IMPACT, point, -14.0)
+	_burst(point, 1.15, Color("#e8ddc0"))
+
+func play_boss_phase(point: Vector2) -> void:
+	_play_at(TELEGRAPH, point, -7.0)
+	_burst(point, 2.4)
 
 func play_equip() -> void:
 	_play(EQUIP, -13.0)

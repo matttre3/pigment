@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://world/prototype_level.gd" id="level"]
 [ext_resource type="Script" path="res://assets/planar_floor.gd" id="floor"]
@@ -6,6 +6,10 @@
 [ext_resource type="PackedScene" path="res://world/planar_interaction.tscn" id="point"]
 [ext_resource type="PackedScene" path="res://enemies/planar_melee.tscn" id="melee"]
 [ext_resource type="PackedScene" path="res://enemies/planar_ranged.tscn" id="ranged"]
+
+[ext_resource type="PackedScene" path="res://world/ink_hazard.tscn" id="hazard"]
+
+[ext_resource type="PackedScene" path="res://enemies/planar_charger.tscn" id="charger"]
 
 [sub_resource type="RectangleShape2D" id="wall0"]
 size = Vector2(32, 640)
@@ -176,6 +180,7 @@ position = Vector2(780, 285)
 
 [node name="Echo1" parent="." instance=ExtResource("ranged")]
 position = Vector2(1430, 380)
+planar_variants = Array[PackedScene]([ExtResource("charger")])
 
 [node name="Route0" parent="." instance=ExtResource("point")]
 position = Vector2(86, 320)
@@ -208,3 +213,7 @@ route_index = 3
 needs_clear = true
 radius = 74
 action_name = "Varco Sud"
+
+[node name="Hazard0" parent="." instance=ExtResource("hazard")]
+position = Vector2(1050, 285)
+radius = 70.0

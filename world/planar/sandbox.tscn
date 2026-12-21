@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://world/prototype_level.gd" id="level"]
 [ext_resource type="Script" path="res://assets/planar_floor.gd" id="floor"]
@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://enemies/planar_melee.tscn" id="melee"]
 [ext_resource type="PackedScene" path="res://enemies/planar_ranged.tscn" id="ranged"]
 [ext_resource type="PackedScene" path="res://enemies/planar_charger.tscn" id="charger"]
+
+[ext_resource type="PackedScene" path="res://world/ink_hazard.tscn" id="hazard"]
 
 [sub_resource type="RectangleShape2D" id="wall0"]
 size = Vector2(32, 640)
@@ -230,3 +232,7 @@ theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 16
 text = "J / X oppure clic sinistro"
+
+[node name="Hazard0" parent="." instance=ExtResource("hazard")]
+position = Vector2(745, 310)
+radius = 65.0

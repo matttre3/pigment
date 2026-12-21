@@ -5,7 +5,7 @@ signal attack_telegraphed(point: Vector2)
 signal projectile_fired(point: Vector2)
 
 enum Kind { MELEE, RANGED, CHARGER }
-enum State { PATROL, WINDUP, ATTACK, RECOVERY, STAGGER, DEAD }
+enum State { PATROL, WINDUP, ATTACK, RECOVERY, STAGGER, DEAD, DORMANT, AWAKENING }
 
 @export var kind: Kind = Kind.MELEE
 @export var planar: bool = false
@@ -19,17 +19,31 @@ enum State { PATROL, WINDUP, ATTACK, RECOVERY, STAGGER, DEAD }
 @export var recovery_time: float = 0.68
 @export var melee_definition: AttackDefinition
 @export var projectile_scene: PackedScene
+@export_category("Planar encounter")
+@export var ambush_radius: float = 0.0
+@export var ambush_wake_time: float = 0.55
+@export var planar_variants: Array[PackedScene] = []
+@export var planar_lunge_speed: float = 0.0
+@export var fan_angle_degrees: float = 0.0
+@export var preferred_ranged_distance: float = 170.0
 
 @onready var health: HealthComponent = $Health
 @onready var runner: AttackRunner = $AttackRunner
 @onready var visual: EnemyVisual = $Visual
 @onready var hurtbox: Hurtbox = $Hurtbox
 var target: PigmentPlayer
+var encounter: PlanarEncounter
 var state: State = State.PATROL
 var facing: int = -1
 var _home_x: float
 var _home: Vector2
 var _avoid_side: float = 1.0
+var _alerted: bool = false
+var _nav_refresh: float = 0.0
+var _waypoint: Vector2
+var _nav_goal: Vector2
+var _volley_counter: int = 0
+var shot_angles: PackedFloat32Array = PackedFloat32Array([0.0])
 var _remaining: float = 0.0
 var _aim: Vector2
 var _death_time: float = 0.0
@@ -39,6 +53,9 @@ func _ready() -> void:
 	_home = global_position
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
+	if planar and ambush_radius > 0.0:
+		state = State.DORMANT
+		hurtbox.monitorable = false
 
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
@@ -48,6 +65,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_remaining -= delta
 	if planar:
+		_nav_refresh = maxf(0.0, _nav_refresh - delta)
 		_step_on_plane(delta)
 		return
 	velocity.y = minf(920.0, velocity.y + 1700.0 * delta)
@@ -107,8 +125,22 @@ func _patrol() -> void:
 		facing *= -1
 	_walk(facing)
 
+func is_awake() -> bool:
+	return state != State.DORMANT and state != State.AWAKENING
+
 func _step_on_plane(delta: float) -> void:
 	match state:
+		State.DORMANT:
+			velocity = Vector2.ZERO
+			if is_instance_valid(target) and target.health.is_alive() and global_position.distance_to(target.global_position) <= ambush_radius:
+				state = State.AWAKENING
+				_remaining = ambush_wake_time
+				_alerted = true
+				attack_telegraphed.emit(global_position)
+		State.AWAKENING:
+			if _remaining <= 0.0:
+				hurtbox.set_deferred("monitorable", true)
+				state = State.PATROL
 		State.PATROL:
 			_patrol()
 		State.WINDUP:
@@ -122,7 +154,8 @@ func _step_on_plane(delta: float) -> void:
 					state = State.ATTACK
 		State.ATTACK:
 			runner.step(delta)
-			velocity = _aim * charge_speed if kind == Kind.CHARGER and runner.active() else Vector2.ZERO
+			var speed: float = charge_speed if kind == Kind.CHARGER else planar_lunge_speed
+			velocity = _aim * speed if runner.active() and runner.attack.radial_radius <= 0.0 else Vector2.ZERO
 			if not runner.busy():
 				_recover()
 		State.RECOVERY, State.STAGGER:
@@ -143,21 +176,51 @@ func _patrol_on_plane() -> void:
 		return
 	var offset: Vector2 = target.global_position - global_position
 	var distance: float = offset.length()
-	if distance > notice_range:
-		var home_offset: Vector2 = _home - global_position
-		velocity = _steer(home_offset.normalized()) * walk_speed if home_offset.length() > 12.0 else Vector2.ZERO
+	_alerted = _alerted or distance <= notice_range
+	if not _alerted:
+		velocity = _navigate(_home) * walk_speed if global_position.distance_to(_home) > 12.0 else Vector2.ZERO
 		return
 	if absf(offset.x) > 0.1:
 		facing = 1 if offset.x > 0.0 else -1
 	var reach: float = ranged_range if kind == Kind.RANGED else melee_range
-	if distance <= reach and _can_see_target():
-		_begin_windup()
+	var sees_target: bool = _can_see_target()
+	if kind == Kind.RANGED and distance < preferred_ranged_distance and sees_target:
+		var retreat: Vector2 = -offset.normalized()
+		if not retreat.is_zero_approx() and _clear_step(retreat):
+			velocity = retreat * walk_speed
+			return
+	if distance <= reach and sees_target:
+		if encounter == null or encounter.can_commit(self):
+			_begin_windup()
+			return
+		var tangent: Vector2 = offset.normalized().orthogonal() * _avoid_side
+		velocity = _steer(tangent + (encounter.separation(self) if encounter != null else Vector2.ZERO)) * walk_speed * 0.72
 		return
-	velocity = _steer(offset.normalized()) * walk_speed
+	velocity = _navigate(target.global_position) * walk_speed
+
+func _navigate(goal: Vector2) -> Vector2:
+	if encounter == null:
+		return _steer((goal - global_position).normalized())
+	var navigation: PlanarNavigation = encounter.navigation
+	var direction: Vector2
+	if navigation.clear_segment(global_position, goal):
+		direction = (goal - global_position).normalized()
+		_nav_refresh = 0.0
+	else:
+		if _nav_refresh <= 0.0 or global_position.distance_to(_waypoint) < 24.0 or _nav_goal.distance_to(goal) > 84.0:
+			_waypoint = navigation.waypoint(global_position, goal)
+			_nav_goal = goal
+			_nav_refresh = 0.18
+		direction = (_waypoint - global_position).normalized()
+	var separated: Vector2 = (direction + encounter.separation(self) * 0.7).normalized()
+	if separated.is_zero_approx():
+		return direction
+	return _steer(separated)
 
 func _steer(direction: Vector2) -> Vector2:
 	if direction.is_zero_approx():
 		return Vector2.ZERO
+	direction = direction.normalized()
 	if _clear_step(direction):
 		return direction
 	# Try the same side until the obstruction is cleared.
@@ -197,24 +260,34 @@ func _begin_windup() -> void:
 		_aim = (target.global_position + Vector2(0, -28) - (global_position + Vector2(facing * 22, -32))).normalized()
 	if _aim.is_zero_approx():
 		_aim = Vector2(facing, 0)
+	shot_angles = PackedFloat32Array([0.0])
+	if planar and kind == Kind.RANGED:
+		if fan_angle_degrees > 0.0 and _volley_counter % 2 == 1:
+			var spread: float = deg_to_rad(fan_angle_degrees)
+			shot_angles = PackedFloat32Array([-spread, 0.0, spread])
+		_volley_counter += 1
 	attack_telegraphed.emit(global_position)
 
 func _fire() -> void:
 	if projectile_scene == null:
 		return
-	var projectile: InkProjectile = projectile_scene.instantiate() as InkProjectile
-	projectile.direction = _aim
-	projectile.planar = planar
-	projectile.source = self
-	projectile.position = position + (_aim * 25 if planar else Vector2(facing * 22, -32))
-	get_parent().add_child(projectile)
-	projectile_fired.emit(projectile.global_position)
+	for angle: float in shot_angles:
+		var path: Vector2 = _aim.rotated(angle)
+		var projectile: InkProjectile = projectile_scene.instantiate() as InkProjectile
+		projectile.direction = path
+		projectile.planar = planar
+		projectile.source = self
+		projectile.position = position + (path * 25 if planar else Vector2(facing * 22, -32))
+		get_parent().add_child(projectile)
+	projectile_fired.emit(global_position)
 
 func _recover() -> void:
 	state = State.RECOVERY
 	_remaining = recovery_time
 
 func _on_damaged(hit: HitData) -> void:
+	if not is_awake():
+		return
 	runner.cancel()
 	state = State.STAGGER
 	_remaining = 0.19

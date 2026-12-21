@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://world/prototype_level.gd" id="level"]
 [ext_resource type="Script" path="res://assets/planar_floor.gd" id="floor"]
@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://world/planar_interaction.tscn" id="point"]
 [ext_resource type="PackedScene" path="res://enemies/planar_charger.tscn" id="charger"]
 [ext_resource type="PackedScene" path="res://enemies/planar_melee.tscn" id="melee"]
+
+[ext_resource type="PackedScene" path="res://enemies/planar_ranged.tscn" id="ranged"]
 
 [sub_resource type="RectangleShape2D" id="wall0"]
 size = Vector2(32, 640)
@@ -160,6 +162,8 @@ position = Vector2(580, 770)
 
 [node name="Echo1" parent="." instance=ExtResource("melee")]
 position = Vector2(350, 470)
+ambush_radius = 240.0
+planar_variants = Array[PackedScene]([ExtResource("ranged")])
 
 [node name="Route0" parent="." instance=ExtResource("point")]
 position = Vector2(480, 86)

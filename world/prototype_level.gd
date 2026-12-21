@@ -9,6 +9,23 @@ extends Node2D
 
 @onready var spawn: Marker2D = $Spawn
 
+func terrain_rectangles() -> Array[Rect2]:
+	var solids: Array[Rect2] = []
+	var terrain: Node2D = get_node_or_null("Terrain") as Node2D
+	if terrain == null:
+		return solids
+	for child: Node in terrain.get_children():
+		var body: StaticBody2D = child as StaticBody2D
+		if body == null:
+			continue
+		var collider: CollisionShape2D = body.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if collider == null or not collider.shape is RectangleShape2D:
+			continue
+		var size: Vector2 = (collider.shape as RectangleShape2D).size
+		var center: Vector2 = terrain.position + body.position + collider.position
+		solids.append(Rect2(center - size * 0.5, size))
+	return solids
+
 func spawn_position(arrival: String) -> Vector2:
 	if not arrival.is_empty():
 		var marker: Node2D = get_node_or_null(NodePath(arrival)) as Node2D
@@ -45,17 +62,7 @@ func validate_room_contract(route_count: int, extraction: bool, combat: bool) ->
 	var terrain: Node2D = get_node_or_null("Terrain") as Node2D
 	if marker == null or terrain == null:
 		return false
-	var solids: Array[Rect2] = []
-	for child: Node in terrain.get_children():
-		var body: StaticBody2D = child as StaticBody2D
-		if body == null:
-			continue
-		var collider: CollisionShape2D = body.get_node_or_null("CollisionShape2D") as CollisionShape2D
-		if collider == null or not collider.shape is RectangleShape2D:
-			continue
-		var size: Vector2 = (collider.shape as RectangleShape2D).size
-		var center: Vector2 = terrain.position + body.position + collider.position
-		solids.append(Rect2(center - size * 0.5, size))
+	var solids: Array[Rect2] = terrain_rectangles()
 	if not _safe_ground_point(marker.position, solids, Vector2(32, 53)):
 		return false
 	var routes := PackedInt32Array()
@@ -112,22 +119,13 @@ func validate_planar_contract(definition: ExpeditionRoomDefinition, extraction: 
 	var terrain: Node2D = get_node_or_null("Terrain") as Node2D
 	if marker == null or terrain == null:
 		return false
-	var solids: Array[Rect2] = []
-	for child: Node in terrain.get_children():
-		var body: StaticBody2D = child as StaticBody2D
-		if body == null:
-			continue
-		var collider: CollisionShape2D = body.get_node_or_null("CollisionShape2D") as CollisionShape2D
-		if collider == null or not collider.shape is RectangleShape2D:
-			continue
-		var size: Vector2 = (collider.shape as RectangleShape2D).size
-		var center: Vector2 = terrain.position + body.position + collider.position
-		solids.append(Rect2(center - size * 0.5, size))
+	var solids: Array[Rect2] = terrain_rectangles()
 	var targets: Array[Vector2] = [marker.position]
 	var routes := PackedInt32Array()
 	var caches := PackedInt32Array()
 	var exits: int = 0
 	var actors: int = 0
+	var hazards: Array[InkHazard] = []
 	for child: Node in get_children():
 		var point: InteractionPoint = child as InteractionPoint
 		if point != null:
@@ -149,9 +147,30 @@ func validate_planar_contract(definition: ExpeditionRoomDefinition, extraction: 
 			else:
 				return false
 		elif child.is_in_group("enemies"):
-			var actor: Node2D = child as Node2D
+			var actor: MemoryEnemy = child as MemoryEnemy
+			if actor == null or not actor.planar:
+				return false
+			for alternative: PackedScene in actor.planar_variants:
+				if alternative == null:
+					return false
+				var instance: Node = alternative.instantiate()
+				var variant: MemoryEnemy = instance as MemoryEnemy
+				var valid: bool = variant != null and variant.planar and not variant is CustodianEnemy
+				instance.free()
+				if not valid:
+					return false
 			targets.append(actor.position)
 			actors += 1
+		elif child is InkHazard:
+			hazards.append(child as InkHazard)
+			targets.append((child as InkHazard).position)
+	for hazard: InkHazard in hazards:
+		if hazard.position.distance_to(marker.position) < hazard.radius + 78.0:
+			return false
+		for child: Node in get_children():
+			var door: InteractionPoint = child as InteractionPoint
+			if door != null and door.expedition_action != InteractionPoint.ExpeditionAction.NONE and hazard.position.distance_to(door.position) < hazard.radius + 78.0:
+				return false
 	if routes.size() != definition.connectors.size() or exits != int(extraction) or (actors > 0) != combat:
 		return false
 	for point: Vector2 in targets:

@@ -188,10 +188,13 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 		level_holder.remove_child(level)
 		level.queue_free()
 	level = scene.instantiate() as PrototypeLevel
-	if expedition != null and expedition.graph.spatial and expedition.cleared_ids.has(expedition.current_id):
-		for child: Node in level.get_children():
-			if child is MemoryEnemy:
-				child.free()
+	if expedition != null and expedition.graph.spatial:
+		if expedition.cleared_ids.has(expedition.current_id):
+			for child: Node in level.get_children():
+				if child is MemoryEnemy:
+					child.free()
+		else:
+			_resolve_planar_encounter(level)
 	level_holder.add_child(level)
 	player = player_scene.instantiate() as PigmentPlayer
 	player.position = level.to_local(level.spawn_position(arrival))
@@ -211,6 +214,8 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 	player.jumped.connect(feedback.play_jump)
 	player.landed.connect(feedback.play_landing)
 	player.dash_started.connect(feedback.play_dash)
+	if player is PlanarPlayer:
+		(player as PlanarPlayer).perfect_dodged.connect(feedback.play_perfect_dodge)
 	player.attack_runner.active_started.connect(feedback.play_swing)
 	player.attack_runner.hit_confirmed.connect(feedback.play_impact)
 	player.health.damaged.connect(feedback.play_hurt.bind(player))
@@ -218,20 +223,31 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 	player.hit_confirmed.connect(_hitstop)
 	player.pigment_impact.connect(feedback.play_pigment_impact)
 	player.defeated.connect(_on_defeated)
+	var encounter: PlanarEncounter = null
+	if level.planar and level.remaining_enemies() > 0:
+		encounter = PlanarEncounter.new(level)
 	var enemy_slot: int = 0
 	for node: Node in level.get_children():
 		var enemy: MemoryEnemy = node as MemoryEnemy
 		if enemy != null and level.is_ancestor_of(enemy):
 			enemy.target = player
+			enemy.encounter = encounter
 			enemy.attack_telegraphed.connect(feedback.play_telegraph)
 			enemy.projectile_fired.connect(feedback.play_projectile)
 			enemy.runner.active_started.connect(feedback.play_enemy_swing.bind(enemy))
 			enemy.health.died.connect(feedback.play_dissolve.bind(enemy))
 			if enemy is CustodianEnemy:
 				enemy.health.changed.connect(_on_custodian_health)
+			if enemy is PlanarCustodian:
+				(enemy as PlanarCustodian).phase_changed.connect(_on_boss_phase.bind(enemy))
 			if expedition != null:
 				enemy.health.died.connect(_queue_loot_drop.bind(enemy, enemy_slot))
 			enemy_slot += 1
+		elif node is InkHazard:
+			var hazard: InkHazard = node as InkHazard
+			hazard.target = player
+			hazard.telegraphed.connect(feedback.play_telegraph)
+			hazard.pulsed.connect(feedback.play_hazard_pulse)
 	if expedition != null and level.level_id == "expedition":
 		_configure_expedition_portals()
 		if expedition.graph.spatial:
@@ -249,6 +265,41 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 	_last_enemies = level.remaining_enemies()
 	_update_objective(_last_enemies)
 	_transitioning = false
+
+func _resolve_planar_encounter(room: PrototypeLevel) -> void:
+	var enemy_slot: int = 0
+	for child: Node in room.get_children():
+		var base: MemoryEnemy = child as MemoryEnemy
+		if base == null:
+			continue
+		var rng := RandomNumberGenerator.new()
+		rng.seed = expedition.graph.seed ^ ((expedition.current_id + 1) * 83492791) ^ ((enemy_slot + 1) * 1234577)
+		var choice: int = rng.randi_range(0,base.planar_variants.size())
+		if choice > 0:
+			var scene: PackedScene = base.planar_variants[choice-1]
+			var instance: Node = scene.instantiate() if scene != null else null
+			var replacement: MemoryEnemy = instance as MemoryEnemy
+			if replacement == null or not replacement.planar:
+				if instance != null:
+					instance.free()
+				push_error("Invalid planar enemy variant in " + room.title)
+				enemy_slot += 1
+				continue
+			replacement.position = base.position
+			replacement.ambush_radius = base.ambush_radius
+			replacement.ambush_wake_time = base.ambush_wake_time
+			var index: int = base.get_index()
+			var actor_name: StringName = base.name
+			room.remove_child(base)
+			base.free()
+			replacement.name = actor_name
+			room.add_child(replacement)
+			room.move_child(replacement,index)
+		enemy_slot += 1
+
+func _on_boss_phase(phase: int, boss: MemoryEnemy) -> void:
+	feedback.play_boss_phase(boss.global_position)
+	hud.show_notice("Custode del Lutto · Fase %d" % phase,2.0)
 
 func _can_change_weapon() -> bool:
 	return level.level_id == "sandbox" or level.level_id == "village"
@@ -766,6 +817,8 @@ func _update_expedition_objective(count: int) -> void:
 			var boss: CustodianEnemy = level.get_node_or_null("Echo0") as CustodianEnemy
 			if boss != null:
 				objective = "Custode del Lutto  %d/%d" % [boss.health.current, boss.health.maximum]
+				if boss is PlanarCustodian:
+					objective += " · Fase %d" % (boss as PlanarCustodian).phase
 	else:
 		_record_room_clear()
 		match definition.kind:

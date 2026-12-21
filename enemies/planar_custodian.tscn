@@ -1,6 +1,6 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
-[ext_resource type="Script" path="res://enemies/custodian.gd" id="1"]
+[ext_resource type="Script" path="res://enemies/planar_custodian.gd" id="1"]
 [ext_resource type="Script" path="res://combat/health.gd" id="2"]
 [ext_resource type="Script" path="res://combat/hurtbox.gd" id="3"]
 [ext_resource type="Script" path="res://combat/attack_runner.gd" id="4"]
@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://enemies/projectile.tscn" id="6"]
 [ext_resource type="Script" path="res://assets/planar_enemy_visual.gd" id="7"]
 [ext_resource type="Resource" path="res://data/expedition/custodian_charge.tres" id="8"]
+
+[ext_resource type="Resource" path="res://data/expedition/custodian_pulse.tres" id="9"]
 
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(50, 39)
@@ -22,12 +24,13 @@ motion_mode = 1
 script = ExtResource("1")
 planar = true
 kind = 0
-walk_speed = 88.0
-notice_range = 590.0
+walk_speed = 110.0
+notice_range = 700.0
 patrol_distance = 115.0
 charge_speed = 535.0
 sweep = ExtResource("5")
 rush = ExtResource("8")
+pulse = ExtResource("9")
 melee_definition = ExtResource("5")
 projectile_scene = ExtResource("6")
 
@@ -37,7 +40,7 @@ shape = SubResource("body")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2")
-maximum = 9
+maximum = 12
 invulnerability_duration = 0.12
 
 [node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]

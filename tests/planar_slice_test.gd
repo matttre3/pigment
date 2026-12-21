@@ -170,7 +170,7 @@ func _expedition() -> void:
 	_check(game.player.health.current == 3, "Backtracking cannot farm refuge healing")
 	await _travel(graph.boss_id)
 	var boss: CustodianEnemy = game.level.get_node("Echo0") as CustodianEnemy
-	_check(boss != null and boss.planar and boss.health.maximum == 9, "Custodian uses planar combat")
+	_check(boss != null and boss.planar and boss.health.maximum == 12, "Custodian uses the phased planar combat profile")
 	game.player.position = boss.position + Vector2(0,-95)
 	game.player.velocity = Vector2.ZERO
 	await _frames(8)

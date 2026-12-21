@@ -13,10 +13,13 @@ var elapsed: float = 0.0
 var direction: int = 1
 var direction_vector: Vector2 = Vector2.RIGHT
 var _hit_targets: Array[Hurtbox] = []
+var _rectangle: RectangleShape2D
+var _circle := CircleShape2D.new()
 
 func _ready() -> void:
 	# Each instance owns its shape. Definitions are shared, runtime state is local.
-	collider.shape = collider.shape.duplicate()
+	_rectangle = collider.shape.duplicate() as RectangleShape2D
+	collider.shape = _rectangle
 
 func begin(definition: AttackDefinition, facing: int, aim: Vector2 = Vector2.ZERO) -> void:
 	attack = definition
@@ -24,13 +27,19 @@ func begin(definition: AttackDefinition, facing: int, aim: Vector2 = Vector2.ZER
 	direction = facing
 	direction_vector = aim.normalized() if not aim.is_zero_approx() else Vector2(facing, 0)
 	_hit_targets.clear()
-	if planar:
-		position = direction_vector * definition.hitbox_offset.x
-		rotation = direction_vector.angle()
+	if planar and definition.radial_radius > 0.0:
+		position = Vector2.ZERO
+		rotation = 0.0
+		_circle.radius = definition.radial_radius
+		collider.shape = _circle
 	else:
-		position = Vector2(definition.hitbox_offset.x * facing, definition.hitbox_offset.y)
-	var rectangle: RectangleShape2D = collider.shape as RectangleShape2D
-	rectangle.size = definition.hitbox_size
+		if planar:
+			position = direction_vector * definition.hitbox_offset.x
+			rotation = direction_vector.angle()
+		else:
+			position = Vector2(definition.hitbox_offset.x * facing, definition.hitbox_offset.y)
+		_rectangle.size = definition.hitbox_size
+		collider.shape = _rectangle
 
 func busy() -> bool:
 	return attack != null
@@ -63,6 +72,8 @@ func step(delta: float) -> void:
 			if not get_world_2d().direct_space_state.intersect_ray(obstruction).is_empty():
 				continue
 			var impulse: Vector2 = direction_vector * absf(attack.knockback.x) if planar else Vector2(attack.knockback.x * direction, attack.knockback.y)
+			if planar and attack.radial_radius > 0.0:
+				impulse = (hit_point - origin).normalized() * absf(attack.knockback.x)
 			var hit := HitData.new(attack.damage, impulse, attack.hitstop, get_parent() as Node2D)
 			if target.receive(hit):
 				_hit_targets.append(target)

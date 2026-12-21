@@ -23,7 +23,12 @@ collision_layer = 8
 collision_mask = 1
 motion_mode = 1
 script = ExtResource("1")
-max_speed = 345.0
+max_speed = 355.0
+acceleration = 3100.0
+deceleration = 3700.0
+turn_acceleration = 4800.0
+dash_buffer_time = 0.16
+attack_buffer_time = 0.21
 
 [node name="BodyShape" type="CollisionShape2D" parent="."]
 position = Vector2(0, 0)

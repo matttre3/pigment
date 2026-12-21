@@ -215,9 +215,45 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 5. **v0.6 Villaggio e narrazione persistente — implementata.** Memoria nominata, consenso, rito conclusivo, dissoluzione, rinascita e profilo locale versionato.
 6. **v0.7 Vertical slice e polish — implementata.** Percorso completo, reliquiari facoltativi, direzione provvisoria, audio, pausa e accessibilità di base.
 
-## Passaggi successivi alla vertical slice
+## Roadmap proposta · dopo v0.7
 
-1. Playtest umano su tastiera e controller, tempi del primo ciclo e bilanciamento di salto, dash, finestre di attacco, salute ed economia.
-2. Aumentare diversità e qualità delle stanze e dei pattern dopo la validazione della base.
-3. Consolidare la direzione artistica e audio, quindi realizzare gli asset definitivi compatibili con le scene esistenti.
-4. Estendere gradualmente storie, pigmenti e build usando i cataloghi esistenti, con ulteriori decisioni di design e test di integrazione.
+### v0.8 — Spedizioni procedurali multidirezionali
+
+**Obiettivo:** ogni seed genera una spedizione con una propria topografia, da esplorare lateralmente e in verticale. La scelta del percorso ha conseguenze sulle risorse, sul rischio e sulle opportunità di scoperta.
+
+La v0.7 ha nove moduli costruiti a mano e un generatore deterministico con un bivio, un riparo e il Custode. Il grafo consente transizioni in avanti; questa milestone estende la struttura con una mappa spaziale e percorsi reversibili.
+
+1. **Contratti delle stanze.** Definire connettori orientati (sinistra, destra, sopra, sotto), marker di arrivo, requisiti di movimento e limiti di ingombro. Mantenere piattaforme, collisioni e incontri principali disegnati a mano.
+2. **Generatore della topologia.** Costruire una mappa bidimensionale dal seed, con percorso principale, diramazioni facoltative, vicoli ciechi con ricompense e almeno una deviazione verticale. Introdurre anelli dove la topologia e i connettori lo consentono. Garantire la raggiungibilità del riparo e del Custode da ogni seed valido.
+3. **Catalogo delle prime stanze.** Aggiungere moduli verticali ascendenti e discendenti, sale a più piani, camere di combattimento, incroci e reliquiari nascosti. I moduli definiscono le porte compatibili e la geometria relativa alle abilità di base. Obiettivo iniziale indicativo: 12–16 geometrie, 6–10 stanze sul percorso principale.
+4. **Transizioni e ritorno sui propri passi.** Collegare le uscite alle entrate corrispondenti. Durante una spedizione conservare per ciascuna stanza visitata nemici eliminati, bottino raccolto, reliquiari aperti e stato degli ingressi. I premi hanno identificativi stabili e rimangono soggetti alle regole di estrazione e morte.
+5. **Orientamento.** Mostrare una minimappa delle stanze visitate, la posizione attuale e le uscite scoperte. Rendere riconoscibili le vie alte, le discese e le diramazioni nella geometria e nei prompt.
+6. **Determinismo e QA.** Separare i flussi casuali di topologia, moduli, incontri e loot. Verificare che seed, versione del generatore e catalogo identici riproducano lo stesso layout. Validare almeno 500 seed con test automatici per sovrapposizioni, connessioni compatibili, arrivi sicuri, raggiungibilità, ritorni e unicità delle ricompense. Provare nel motore più spedizioni complete, incluse deviazioni verticali e ritorni su stanze già visitate.
+
+**Criterio di completamento:** poter percorrere lo stesso seed in modi diversi, esplorando stanze alte e basse, scegliendo deviazioni e tornando sui propri passi. Il sistema garantisce un percorso completabile con le abilità di base. Grafica e suono rimangono provvisori.
+
+### v0.9 — Game feel e combattimento nei nuovi spazi
+
+Playtest umano della nuova topologia su tastiera e controller, camera per stanze alte, finestre di salto, dash e attacco, leggibilità delle piattaforme e dei nemici. Ampliare i comportamenti e le combinazioni degli incontri, riequilibrare salute, rischio, ricompense e attacchi del Custode.
+
+**Criterio di completamento:** la tipologia della stanza cambia la strategia di movimento e combattimento; gli attacchi restano leggibili anche su più livelli.
+
+### v0.10 — Loot, equipaggiamento e build
+
+Espandere i moveset, gli archetipi di arma, gli affissi e le ricette di pigmenti approvate. Dare un'identità alle ricompense dei percorsi facoltativi, bilanciare rarità, costi e potenziamenti attraverso più run.
+
+**Criterio di completamento:** alcune build meccanicamente distinte rendono sensate scelte differenti a parità di seed.
+
+### v0.11 — Villaggio e progressione tra run
+
+Ampliare memorie nominate, NPC e trasformazioni del villaggio. Integrare le conseguenze della restituzione e delle nuove incarnazioni con la progressione. Definire gli eventuali nuovi sistemi persistenti prima di implementarli.
+
+### v0.12 — Direzione artistica e sonora
+
+Consolidare il linguaggio visivo originale, poi sostituire le rappresentazioni provvisorie con asset di produzione. Sviluppare animazioni, effetti e suono coerenti con il significato narrativo dei pigmenti e con la leggibilità del gameplay.
+
+### v0.13 — Primo bioma e Alpha
+
+Completare un primo bioma con progressione, identità, varietà di spedizioni e un ciclo narrativo coerente. Validare il ritmo in sessioni umane, correggere problemi di usabilità e stabilità, preparare una build desktop distribuibile.
+
+Le quantità di stanze, la frequenza delle deviazioni e degli anelli, le combinazioni di nemici, gli ulteriori pigmenti, le ricette e i sistemi di progressione sono obiettivi e proposte da validare con playtest. La prossima milestone prioritaria è la v0.8.

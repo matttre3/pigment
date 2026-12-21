@@ -179,30 +179,48 @@ func _valid_spatial() -> bool:
 	return reachable.size() == rooms.size()
 
 func _valid_chambers() -> bool:
-	if spatial or rooms.size() != 8 or boss_id != rooms.size() - 1:
+	const STAGES: Array[int] = [1, 1, 2, 1, 3, 1, 1]
+	const EXITS: Array[int] = [1, 2, 1, 3, 1, 1, 0]
+	if spatial or rooms.size() != 10 or boss_id != rooms.size() - 1:
 		return false
-	if rooms[0].definition.kind != ExpeditionRoomDefinition.Kind.COMBAT or rooms[boss_id].definition.kind != ExpeditionRoomDefinition.Kind.BOSS or rooms[boss_id].depth != 6:
+	if rooms[0].definition.kind != ExpeditionRoomDefinition.Kind.COMBAT or rooms[boss_id].definition.kind != ExpeditionRoomDefinition.Kind.BOSS:
 		return false
+	var counts: Array[int] = [0, 0, 0, 0, 0, 0, 0]
 	var reachable := PackedInt32Array([0])
-	var forks: int = 0
-	var refuges: int = 0
 	for i: int in range(rooms.size()):
 		var room: Room = rooms[i]
-		if not reachable.has(i) or not room.definition.chamber_valid() or room.next_ids.size() != room.definition.chamber_exits:
+		var depth: int = room.depth
+		if depth < 0 or depth >= STAGES.size() or not reachable.has(i) or not room.definition.chamber_valid() or room.next_ids.size() != EXITS[depth] or room.next_ids.size() != room.definition.chamber_exits:
 			return false
-		if room.definition.kind == ExpeditionRoomDefinition.Kind.REFUGE:
-			refuges += 1
-			if room.depth != 5:
-				return false
-		if room.next_ids.size() == 2:
-			forks += 1
-			if room.depth != 2:
-				return false
+		counts[depth] += 1
+		var kind: ExpeditionRoomDefinition.Kind = room.definition.kind
+		match depth:
+			0, 1, 3:
+				if kind != ExpeditionRoomDefinition.Kind.COMBAT:
+					return false
+			2, 4:
+				if kind != ExpeditionRoomDefinition.Kind.COMBAT and kind != ExpeditionRoomDefinition.Kind.TREASURE:
+					return false
+			5:
+				if kind != ExpeditionRoomDefinition.Kind.REFUGE:
+					return false
+			6:
+				if i != boss_id or kind != ExpeditionRoomDefinition.Kind.BOSS:
+					return false
 		var seen := PackedInt32Array()
+		var reward_labels := PackedStringArray()
 		for destination: int in room.next_ids:
-			if destination <= i or destination >= rooms.size() or seen.has(destination) or rooms[destination].depth != room.depth + 1:
+			if destination <= i or destination >= rooms.size() or seen.has(destination) or rooms[destination].depth != depth + 1:
 				return false
 			seen.append(destination)
 			if not reachable.has(destination):
 				reachable.append(destination)
-	return reachable.size() == rooms.size() and forks == 1 and refuges == 1
+			if depth == 1 or depth == 3:
+				var next: ExpeditionRoomDefinition = rooms[destination].definition
+				var label: String = next.chamber_reward_label if next.kind == ExpeditionRoomDefinition.Kind.TREASURE else "Equipaggiamento"
+				if reward_labels.has(label):
+					return false
+				reward_labels.append(label)
+		if (depth == 1 or depth == 3) and not reward_labels.has("Equipaggiamento"):
+			return false
+	return counts == STAGES and reachable.size() == rooms.size()

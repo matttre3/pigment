@@ -1,15 +1,15 @@
 # Project Pigment
 
-**Vertical slice 0.9.1 — La Soglia, camere compatte.** Action roguelite single player, offline, sviluppato in Godot 4 e GDScript tipizzato. La visuale a tre quarti utilizza il motore 2D, con corpi sul piano, ombre, occlusioni in profondità e geometrie estruse provvisorie.
+**Vertical slice 0.9.2 — La Soglia, camere di ricompensa.** Action roguelite single player, offline, sviluppato in Godot 4 e GDScript tipizzato. La visuale a tre quarti utilizza il motore 2D, con corpi sul piano, ombre, occlusioni in profondità e geometrie estruse provvisorie.
 
-Una figura d'inchiostro si risveglia fra le urne dell'Archivio. Attraversa le rovine, incontra la bambina del fiore rosso e intraprende una spedizione negli Archivi. Undici camere di dimensioni e configurazioni differenti vengono combinate dal seed in una spedizione di sette tappe con una scelta di ricompensa, un riparo e il Custode del Lutto.
+Una figura d'inchiostro si risveglia fra le urne dell'Archivio. Attraversa le rovine, incontra la bambina del fiore rosso e intraprende una spedizione negli Archivi. Tredici camere di dimensioni e configurazioni differenti vengono combinate dal seed in una spedizione di sette tappe con due scelte di ricompensa, un riparo e il Custode del Lutto.
 
 ## Materiale di progetto
 
 - [Game Design Bible v0.3](docs/Project-Pigment-Game-Design-Bible-v0.3.pdf), documento originale. Le scelte di design successive sono registrate nel DEVELOPMENT.
 - [Roadmap, cronologia tecnica e verifiche](DEVELOPMENT.md).
 - [Passaggio di consegne per agent e sviluppatori](AGENTS.md).
-- [Gameplay dimostrativo v0.9.1](docs/gameplay-v0.9.1.mp4).
+- [Gameplay dimostrativo v0.9.2](docs/gameplay-v0.9.2.mp4) e [riferimento v0.9.1](docs/gameplay-v0.9.1.mp4).
 
 Per ottenere il progetto in locale usa `git clone https://github.com/matttre3/pigment.git`.
 
@@ -72,7 +72,7 @@ Le due armi hanno combo multidirezionali sul piano. Cambiale con Q / LB nel vill
 
 - **Archivio**. Impara i comandi fra le urne, impara a muoverti in profondità, affronta un eco e attraversa il varco.
 - **La Soglia**. Esplora il villaggio, visita la bambina nel santuario e parla con l'Archivista.
-- **Spedizione**. Attraversa il portale dopo il dialogo del fiore. Combatti subito nella prima arena. Quando tutti gli echi sono sconfitti, raccogli automaticamente la ricompensa e attraversa il varco in fondo alla camera. Una volta per spedizione scegli fra il reliquiario di materiali e uno scontro che offre equipaggiamento. Poi raggiungi il riparo e decidi se estrarre oppure affrontare il Custode del Lutto. Al termine ritorni al villaggio.
+- **Spedizione**. Attraversa il portale dopo il dialogo del fiore. Combatti subito nella prima arena. Quando tutti gli echi sono sconfitti, raccogli automaticamente la ricompensa e attraversa il varco in fondo alla camera. Dopo la seconda e la quarta camera trovi rispettivamente due e tre varchi di ricompensa affiancati. Puoi scegliere uno scontro aggiuntivo per l'equipaggiamento oppure un deposito di materiali. Poi raggiungi il riparo e decidi se estrarre oppure affrontare il Custode del Lutto. Al termine ritorni al villaggio.
 - **Camera degli echi (F6)**. Arena sperimentale indipendente con i tre archetipi della v0.2.
 - **Sandbox**. F2 apre la sandbox di movimento e dash fra ostacoli sul piano; F3 ti porta direttamente alle tre postazioni di combattimento. R ripristina la zona di partenza selezionata e gli echi.
 
@@ -80,7 +80,7 @@ Le stanze della spedizione condividono la salute. Alcuni incontri variano gli ar
 
 ### Bottino e deposito
 
-Nelle camere, polvere, frammenti ed equipaggiamento diventano automaticamente bottino volatile quando sconfiggi l'ultimo eco. Il reliquiario della scelta assegna quattro polvere e due frammenti rossi entrando nella sala. Con il nucleo blu attivo aggiunge un frammento blu. Le ricompense vengono assegnate una sola volta. Le armi possono essere comuni, non comuni o rare, con zero, uno o due attributi casuali. I bonus influenzano danno, ritmo dei colpi e knockback. Il Custode offre un drop garantito con maggiore probabilità di rarità elevata.
+Nelle camere, polvere, frammenti ed equipaggiamento diventano automaticamente bottino volatile quando sconfiggi l'ultimo eco. I reliquiari assegnano la ricompensa entrando nella sala. Il varco Frammenti assegna 4 polvere d’inchiostro e 2 frammenti rossi, più un frammento blu se il nucleo è attivo. Il varco Polvere assegna 7 polvere e 1 frammento rosso. I valori sono impostazioni di playtest modificabili nel catalogo. Le ricompense vengono assegnate una sola volta. Le armi possono essere comuni, non comuni o rare, con zero, uno o due attributi casuali. I bonus influenzano danno, ritmo dei colpi e knockback. Il Custode offre un drop garantito con maggiore probabilità di rarità elevata.
 
 Il bottino del viaggio diventa stabile quando estrai. Alla sconfitta perdi il bottino volatile e conservi gli oggetti già depositati. Nel villaggio premi **I** per aprire il deposito, confrontare ed equipaggiare gli oggetti e potenziarli fino a +3 spendendo polvere. Il salvataggio locale versionato conserva equipaggiamento, polvere e registro di estrazioni in user://pigment_gear_v1.json.
 
@@ -108,9 +108,9 @@ Il profilo locale versione 3 conserva lo stato narrativo, il carillon, la storia
 
 ### Seed riproducibili
 
-L'HUD mostra il seed, il numero della camera e gli echi ancora in vita. La spedizione predefinita comprende sette camere compatte, ciascuna visibile interamente, con un varco verso la successiva. Una biforcazione presenta esattamente due opzioni chiaramente indicate per categoria di ricompensa, equipaggiamento o frammenti. Entrambe convergono nella successiva arena. Il riparo offre estrazione anticipata oppure l'accesso al Custode.
+L'HUD mostra il seed, il numero della camera e gli echi ancora in vita. La spedizione predefinita comprende sette camere compatte, ciascuna visibile interamente, con i varchi sulla stessa parete. Alla camera 2 compaiono due opzioni e alla camera 4 tre, chiaramente indicate per categoria di ricompensa. Le alternative convergono nella tappa successiva. Nella scelta a tre varchi sono presenti Equipaggiamento, Frammenti e Polvere. Il riparo offre estrazione anticipata oppure l'accesso al Custode.
 
-Il catalogo contiene undici scene disegnate a mano con dimensioni e ostacoli variabili. Il seed determina la selezione, l'ordine e gli archetipi degli incontri, oltre alla posizione relativa delle due scelte. L'avanzamento è a senso unico; non occorre consultare una mappa o ricercare porte in ambienti già completati.
+Il catalogo contiene tredici scene disegnate a mano con dimensioni e ostacoli variabili. Il seed determina la selezione, l'ordine e gli archetipi degli incontri, oltre alla posizione relativa delle due scelte. L'avanzamento è a senso unico; non occorre consultare una mappa o ricercare porte in ambienti già completati.
 
 Per riprodurre un seed, nell'Inspector di Game (scene `planar_game.tscn` e `planar_sandbox_game.tscn`) imposta il parametro `expedition_seed_override`. Il valore -1 genera un nuovo seed. La scelta vale sia per il portale del villaggio sia per F4. La riproducibilità si riferisce alla stessa versione del generatore e al catalogo.
 

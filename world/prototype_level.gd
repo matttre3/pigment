@@ -178,6 +178,8 @@ func validate_planar_contract(definition: ExpeditionRoomDefinition, extraction: 
 				return false
 	if routes.size() != route_count or exits != int(extraction) or (actors > 0) != combat:
 		return false
+	if chamber_template and definition.kind == ExpeditionRoomDefinition.Kind.TREASURE and (caches.size() != 1 or not caches.has(0)):
+		return false
 	for point: Vector2 in targets:
 		if not _planar_walkable(point, definition, solids):
 			return false

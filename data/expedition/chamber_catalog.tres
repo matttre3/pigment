@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ExpeditionCatalog" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="ExpeditionCatalog" load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://expeditions/expedition_catalog.gd" id="catalog"]
 [ext_resource type="Script" path="res://expeditions/room_definition.gd" id="room"]
@@ -13,6 +13,9 @@
 [ext_resource type="PackedScene" path="res://world/planar/chambers/relic_chamber.tscn" id="relic_chamber"]
 [ext_resource type="PackedScene" path="res://world/planar/chambers/rest_chamber.tscn" id="rest_chamber"]
 [ext_resource type="PackedScene" path="res://world/planar/chambers/custodian_chamber.tscn" id="custodian_chamber"]
+
+[ext_resource type="PackedScene" path="res://world/planar/chambers/triad_hall.tscn" id="triad_hall"]
+[ext_resource type="PackedScene" path="res://world/planar/chambers/ink_chamber.tscn" id="ink_chamber"]
 
 [sub_resource type="Resource" id="r_threshold"]
 script = ExtResource("room")
@@ -94,6 +97,10 @@ kind = 5
 scene = ExtResource("relic_chamber")
 footprint = Array[Vector2i]([Vector2i(0, 0)])
 chamber_exits = 1
+chamber_reward_label = "Frammenti"
+chamber_dust = 4
+chamber_crimson = 2
+chamber_azure = 1
 
 [sub_resource type="Resource" id="r_rest_chamber"]
 script = ExtResource("room")
@@ -113,6 +120,27 @@ scene = ExtResource("custodian_chamber")
 footprint = Array[Vector2i]([Vector2i(0, 0)])
 chamber_exits = 0
 
+[sub_resource type="Resource" id="r_triad_hall"]
+script = ExtResource("room")
+id = "triad_hall"
+display_name = "Sala dei tre sigilli"
+kind = 1
+scene = ExtResource("triad_hall")
+footprint = Array[Vector2i]([Vector2i(0, 0)])
+chamber_exits = 3
+
+[sub_resource type="Resource" id="r_ink_chamber"]
+script = ExtResource("room")
+id = "ink_chamber"
+display_name = "Deposito d’inchiostro"
+kind = 5
+scene = ExtResource("ink_chamber")
+footprint = Array[Vector2i]([Vector2i(0, 0)])
+chamber_exits = 1
+chamber_reward_label = "Polvere"
+chamber_dust = 7
+chamber_crimson = 1
+
 [resource]
 script = ExtResource("catalog")
 chambers = true
@@ -120,5 +148,5 @@ entry = SubResource("r_threshold")
 refuge = SubResource("r_rest_chamber")
 boss = SubResource("r_custodian_chamber")
 encounter_rooms = Array[ExtResource("room")]([SubResource("r_urn_court"), SubResource("r_narrow_aisle"), SubResource("r_split_hall"), SubResource("r_echo_pit"), SubResource("r_pillared")])
-opening_rooms = Array[ExtResource("room")]([SubResource("r_choice_hall"), SubResource("r_double_vault")])
-treasure_rooms = Array[ExtResource("room")]([SubResource("r_relic_chamber")])
+opening_rooms = Array[ExtResource("room")]([SubResource("r_choice_hall"), SubResource("r_double_vault"), SubResource("r_triad_hall")])
+treasure_rooms = Array[ExtResource("room")]([SubResource("r_relic_chamber"), SubResource("r_ink_chamber")])

@@ -17,7 +17,12 @@ const ARROWS: PackedStringArray = ["←", "→", "↑", "↓"]
 ## x/y identify the occupied cell; z is Side. Index corresponds to RouteN.
 @export var connectors: Array[Vector3i] = []
 ## Forward exits in a compact chamber; -1 selects the earlier room contract.
-@export_range(-1, 2) var chamber_exits: int = -1
+@export_range(-1, 3) var chamber_exits: int = -1
+@export_category("Chamber reward")
+@export var chamber_reward_label: String = ""
+@export_range(0, 1000) var chamber_dust: int = 0
+@export_range(0, 1000) var chamber_crimson: int = 0
+@export_range(0, 1000) var chamber_azure: int = 0
 
 func is_combat() -> bool:
 	return kind == Kind.COMBAT or kind == Kind.BOSS
@@ -28,7 +33,9 @@ func chamber_valid() -> bool:
 	if kind == Kind.BOSS:
 		return chamber_exits == 0
 	if kind == Kind.COMBAT:
-		return chamber_exits == 1 or chamber_exits == 2
+		return chamber_exits >= 1 and chamber_exits <= 3
+	if kind == Kind.TREASURE:
+		return chamber_exits == 1 and not chamber_reward_label.is_empty() and chamber_dust >= 0 and chamber_crimson >= 0 and chamber_azure >= 0 and chamber_dust + chamber_crimson > 0
 	return chamber_exits == 1
 
 func grid_valid() -> bool:

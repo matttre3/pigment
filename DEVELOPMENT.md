@@ -1,5 +1,19 @@
 # Project Pigment — sviluppo
 
+## Iterazione 0.9.2 — Varchi di ricompensa multipli
+
+- La spedizione resta a sette camere, con avanzamento a senso unico e camera fissa. Il seed crea due scelte, dopo la seconda camera fra due varchi e dopo la quarta fra tre. Tutte le alternative convergono alla tappa successiva e al riparo, quindi al Custode.
+- Le categorie visibili sono Equipaggiamento (un combattimento ricompensato), Frammenti (4 polvere, 2 frammenti rossi e 1 blu con nucleo blu attivo) e Polvere (7 polvere e 1 frammento rosso). I valori sono proposte di bilanciamento, configurabili nella Resource della stanza. Il prompt contestuale mostra la quantità effettiva di materiali.
+- Aggiunte la Sala dei tre sigilli e il Deposito d'inchiostro, portando il catalogo a 13 scene manuali. I varchi sono affiancati e bloccati fino alla liberazione della camera. Il tesoro si assegna entrando e il bottino resta volatile fino all'estrazione. Il generatore è versione 2 per rendere esplicita la compatibilità dei seed.
+- Il catalogo precedente spaziale e le scene laterali restano disponibili per le regressioni. Il progetto predefinito continua a utilizzare il catalogo a camere.
+
+### Verifiche v0.9.2
+
+- `tests/chamber_route_test.gd`: 160 controlli superati, 13 scene e 500 seed riproducibili. Verifiche di due e tre varchi, blocco e apertura di ciascun ingresso, quantità esatte di entrambe le categorie materiali, raccolta automatica, unicità, percorso equipaggiamento, estrazione e rito.
+- Nove suite precedenti: 381 controlli superati. Totale complessivo **541 controlli superati, 0 fallimenti**. Import eseguito con Godot 4.4.1.
+- [Registrazione della v0.9.2](docs/gameplay-v0.9.2.mp4) nel renderer Compatibility su Apple M1, con input simulati. Seed 8, sette camere visitate, scelta Frammenti nella sala a due varchi e Polvere nella sala a tre varchi, Custode sconfitto dopo la seconda fase e ritorno al villaggio con 5 oggetti, 20 polvere e 10 frammenti rossi stabilizzati. Il video dura 63 secondi, a 1152 × 648, 60 FPS e audio stereo.
+- Le quantità, la difficoltà e il ritmo richiedono ancora playtest umano.
+
 ## Iterazione 0.9.1 — Refactor delle spedizioni in camere
 
 La struttura delle spedizioni segue la direzione scelta il 21 dicembre: camere di combattimento autonome, percorso breve e comprensibile, scelta di ricompensa e avanzamento.
@@ -274,12 +288,9 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 7. **v0.8 Visuale 2.5D e spedizioni spaziali — implementata.** Nuovo controller e combattimento planare, 15 stanze con forme variabili, topologia dal seed, ritorni e minimappa.
 8. **v0.9 Game feel e combattimento — implementata.** Navigazione, gruppo, ventaglio di proiettili, imboscate e sigilli instabili, fase radiale del Custode e feedback della schivata.
 9. **v0.9.1 Refactor a camere — implementata.** Progressione predefinita di sette camere compatte con scelta di ricompensa e raccolta automatica.
+10. **v0.9.2 Varchi multipli — implementata.** Scelta a due e a tre varchi, categorie di premio, 13 scene compatte e regressioni.
 
-## Ripresa v0.9.2 — Più varchi di ricompensa
-
-La richiesta successiva alla v0.9.1 è offrire più scelte di uscita mantenendo ciascuna arena compatta, interamente visibile e con avanzamento a senso unico. Proposta da implementare nel prossimo passaggio: due scelte lungo le sette camere, inizialmente con due e poi con tre varchi affiancati, anticipando equipaggiamento, frammenti o polvere. Le alternative convergono alla tappa successiva. Le ricompense restano automatiche e volatili fino all'estrazione. Verificare uscite, entrambe le categorie di reliquiari, generazione deterministica su 500 seed e regressioni nel motore. Il checkpoint giocabile è il tag `v0.9.1`.
-
-## Roadmap · dopo v0.9.1
+## Roadmap · dopo v0.9.2
 
 ### v0.10 — Loot, equipaggiamento e build
 

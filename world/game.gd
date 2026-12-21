@@ -489,9 +489,13 @@ func _claim_cache(point: InteractionPoint) -> void:
 	if expedition == null or point.visual.resonant or level.level_id != "expedition":
 		return
 	var uid: String = _cache_uid(point.route_index)
-	var chamber_treasure: bool = expedition.graph.chambers and expedition.current_room().definition.kind == ExpeditionRoomDefinition.Kind.TREASURE
-	var drop := LootDropData.new(uid, null, 4 if chamber_treasure else 2)
-	drop.fragments = PigmentStock.new(2 if chamber_treasure else 1, int(gear_profile.unlocked_cores.has(PigmentCatalog.AZURE)))
+	var definition: ExpeditionRoomDefinition = expedition.current_room().definition
+	var chamber_treasure: bool = expedition.graph.chambers and definition.kind == ExpeditionRoomDefinition.Kind.TREASURE
+	var dust: int = definition.chamber_dust if chamber_treasure else 2
+	var red: int = definition.chamber_crimson if chamber_treasure else 1
+	var blue: int = definition.chamber_azure if chamber_treasure else 1
+	var drop := LootDropData.new(uid, null, dust)
+	drop.fragments = PigmentStock.new(red, blue if gear_profile.unlocked_cores.has(PigmentCatalog.AZURE) else 0)
 	if not expedition.loot.collect(drop):
 		return
 	point.visual.resonant = true
@@ -759,16 +763,20 @@ func _configure_expedition_portals() -> void:
 			if expedition.graph.chambers:
 				var label: String = "Avanti"
 				match destination.kind:
-					ExpeditionRoomDefinition.Kind.TREASURE: label = "Frammenti"
+					ExpeditionRoomDefinition.Kind.TREASURE: label = destination.chamber_reward_label
 					ExpeditionRoomDefinition.Kind.REFUGE: label = "Riparo"
 					ExpeditionRoomDefinition.Kind.BOSS: label = "Custode"
 					ExpeditionRoomDefinition.Kind.COMBAT:
-						if routes.size() == 2:
+						if routes.size() > 1:
 							label = "Equipaggiamento"
 				point.show_route(label)
 				point.action_name = label
-				if routes.size() == 2:
-					point.action_name = ("Reliquiario · " if destination.kind == ExpeditionRoomDefinition.Kind.TREASURE else "Scontro · ") + label
+				if routes.size() > 1:
+					if destination.kind == ExpeditionRoomDefinition.Kind.TREASURE:
+						var blue: int = destination.chamber_azure if gear_profile.unlocked_cores.has(PigmentCatalog.AZURE) else 0
+						point.action_name = "%s · P+%d R+%d B+%d" % [label, destination.chamber_dust, destination.chamber_crimson, blue]
+					else:
+						point.action_name = "Scontro · Equipaggiamento"
 			else:
 				point.show_route(prefix + destination.display_name)
 		elif point.expedition_action == InteractionPoint.ExpeditionAction.EXTRACT:
@@ -877,7 +885,7 @@ func _update_expedition_objective(count: int) -> void:
 	if expedition.graph.chambers:
 		_refresh_chamber_gates(count)
 		if count == 0 and definition.kind == ExpeditionRoomDefinition.Kind.COMBAT:
-			objective = "Camera liberata · " + ("Scegli una ricompensa" if expedition.current_room().next_ids.size() == 2 else "Prosegui")
+			objective = "Camera liberata · " + ("Scegli una ricompensa" if expedition.current_room().next_ids.size() > 1 else "Prosegui")
 		hud.update_objective("Camera %d/%d · Seed %d\n%s" % [expedition.current_room().depth+1, expedition.graph.rooms[expedition.graph.boss_id].depth+1, expedition.graph.seed, objective])
 	else:
 		hud.update_objective("Seed %d · Stanza %d\n%s" % [expedition.graph.seed, expedition.visited_ids.size(), objective])

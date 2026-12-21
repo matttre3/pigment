@@ -22,13 +22,25 @@ func is_valid() -> bool:
 			if definition == null or ids.has(definition.id) or not definition.chamber_valid():
 				return false
 			ids.append(definition.id)
+		var has_two: bool = false
+		var has_three: bool = false
 		for definition: ExpeditionRoomDefinition in opening_rooms:
-			if definition.chamber_exits != 2:
+			if definition.chamber_exits == 2:
+				has_two = true
+			elif definition.chamber_exits == 3:
+				has_three = true
+			else:
 				return false
 		for definition: ExpeditionRoomDefinition in encounter_rooms:
 			if definition.chamber_exits != 1:
 				return false
-		return encounter_rooms.size() >= 2
+		var rewards := PackedStringArray()
+		for definition: ExpeditionRoomDefinition in treasure_rooms:
+			if rewards.has(definition.chamber_reward_label):
+				return false
+			rewards.append(definition.chamber_reward_label)
+		return entry.chamber_exits == 1 and has_two and has_three and rewards.size() >= 2 and encounter_rooms.size() >= 2
+
 	if spatial:
 		if entry == null or entry.kind != ExpeditionRoomDefinition.Kind.ENTRY or refuge == null or refuge.kind != ExpeditionRoomDefinition.Kind.REFUGE or boss == null or boss.kind != ExpeditionRoomDefinition.Kind.BOSS:
 			return false

@@ -5,6 +5,8 @@ extends RefCounted
 static func generate(catalog: ExpeditionCatalog, seed_value: int) -> ExpeditionGraph:
 	if catalog == null or not catalog.is_valid():
 		return null
+	if catalog.spatial:
+		return SpatialExpeditionGenerator.generate(catalog, seed_value)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var graph := ExpeditionGraph.new(seed_value)

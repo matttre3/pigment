@@ -1,0 +1,75 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://player/planar_player.gd" id="1"]
+[ext_resource type="Script" path="res://combat/health.gd" id="2"]
+[ext_resource type="Script" path="res://combat/hurtbox.gd" id="3"]
+[ext_resource type="Script" path="res://combat/attack_runner.gd" id="4"]
+[ext_resource type="Script" path="res://weapons/blade.gd" id="5"]
+[ext_resource type="Resource" path="res://data/archive_blade.tres" id="6"]
+[ext_resource type="Script" path="res://assets/planar_player_visual.gd" id="7"]
+
+[ext_resource type="Script" path="res://player/player_camera.gd" id="8"]
+
+[ext_resource type="Script" path="res://pigments/pigment_combat.gd" id="9"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(30, 26)
+[sub_resource type="RectangleShape2D" id="hurt"]
+size = Vector2(35, 31)
+[sub_resource type="RectangleShape2D" id="attack"]
+size = Vector2(82, 62)
+[node name="Player" type="CharacterBody2D" groups=["player"]]
+collision_layer = 8
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1")
+max_speed = 345.0
+
+[node name="BodyShape" type="CollisionShape2D" parent="."]
+position = Vector2(0, 0)
+shape = SubResource("body")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2")
+maximum = 5
+invulnerability_duration = 0.78
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("3")
+health = NodePath("../Health")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, 0)
+shape = SubResource("hurt")
+
+[node name="AttackRunner" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+script = ExtResource("4")
+planar = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackRunner"]
+shape = SubResource("attack")
+
+[node name="Blade" type="Node" parent="." node_paths=PackedStringArray("runner")]
+script = ExtResource("5")
+definition = ExtResource("6")
+runner = NodePath("../AttackRunner")
+
+[node name="PigmentCombat" type="Node2D" parent="."]
+script = ExtResource("9")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("7")
+z_index = 0
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position_smoothing_enabled = true
+position_smoothing_speed = 9.5
+script = ExtResource("8")
+limit_smoothed = true
+position = Vector2(0,-30)

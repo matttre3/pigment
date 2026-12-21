@@ -1,5 +1,27 @@
 # Project Pigment — sviluppo
 
+## Iterazione 0.8 — Adventure 2.5D e spedizioni spaziali
+
+Il 21 dicembre è stata scelta la direzione 2.5D a tre quarti. Questa decisione aggiorna la direzione di movimento laterale della Game Design Bible; lore, pigmenti, memorie, regole di estrazione, ricovero e progressione del prototipo continuano a usare i sistemi consolidati.
+
+- `world/planar_game.tscn` è il nuovo ingresso predefinito. Il prologo, il villaggio, la sandbox e l'arena sono stati costruiti per il piano 2.5D. La scena laterale v0.7 resta disponibile come riferimento giocabile e per le regressioni. Il movimento planare usa CharacterBody2D in modalità floating, accelerazione, diagonale normalizzata, dash con invulnerabilità e controllo con tastiera, mouse e binding controller.
+- `AttackRunner` con orientamento vettoriale ruota la hitbox e dirige il knockback sul piano. Le due armi, le combo, i pigmenti e il danno condividono le definizioni precedenti. Mischia, distanza, assalto e Custode adottano inseguimento sul piano, direzione fissata nel windup e telegraph leggibile.
+- Geometrie, corpi, ombre, muri estrusi e ordine di profondità tramite Y-sort producono una visuale provvisoria a tre quarti. La collisione del personaggio è centrata ai piedi, separata dalla silhouette. La camera lascia un margine per i corpi e i portali lungo il perimetro.
+- Catalogo planare di 15 scene manuali con impronte da una a quattro celle, rettangoli orizzontali/verticali e forme a L e T. Il generatore con versione esplicita usa il seed per scegliere posizione e connettori compatibili senza sovrapposizioni, con percorso principale, almeno una deviazione a reliquiario, connessioni nord/sud e possibili anelli. Le porte interattive conducono alla porta reciproca della stanza adiacente.
+- La minimappa rivela la forma e la dimensione delle stanze visitate, la posizione attuale e le uscite. Nelle stanze attraversabili in entrambe le direzioni, gli echi sconfitti, le ricompense ancora a terra e le ricompense raccolte conservano lo stato per tutto il viaggio. Il riparo cura soltanto al primo ingresso. Il loot dipende da seed, stanza, slot nemico e profondità del grafo, indipendentemente dal percorso di ritorno.
+- Il profilo di equipaggiamento e narrazione mantiene la versione esistente. Tutti gli asset visivi e audio sono provvisori.
+
+### Verifiche v0.8
+
+- Godot 4.4.1 macOS arm64, import e scene headless. Regressione delle sei suite della vertical slice precedente: **271 controlli superati**.
+- `tests/spatial_layout_test.gd`: **23 controlli superati**, incluse le 15 scene con porte allineate e percorribilità interna verificata con margine per il corpo. 500 seed distinti verificati e riprodotti, 73 layout con anelli facoltativi.
+- `tests/planar_slice_test.gd`: **58 controlli superati** di movimento, collisioni, dash, colpi nelle quattro direzioni, transizioni reciproche, backtracking e unicità del loot, estrazione, memoria, rito, salvataggio, minimappa, fusione dei pigmenti, dash infuso e sconfitta. Insieme alle regressioni e al layout, **352 controlli superati, 0 fallimenti**.
+- Ciclo completo con input simulati attraverso il normale controller 2.5D, seed 8, 8 stanze visitate, diramazione facoltativa esplorata e ritorno sui propri passi, Custode sconfitto, estrazione con 4 oggetti, 12 polvere e 8 frammenti rossi, infusione viola e seconda incarnazione. Il profilo temporaneo di prova è stato ricaricato e rimosso. Registrazione effettiva nel renderer Compatibility su Apple M1, 1152 × 648, 60 FPS e audio stereo, chiusa senza errori o avvisi. La sessione usa input simulati.
+
+### Limiti e prossima milestone
+
+La v0.9 consoliderà il game feel planare con playtest umano, la leggibilità dei colpi, la varietà di combattimento fra ostacoli, l'IA di navigazione (attualmente usa sterzata locale) e l'economia delle spedizioni. La levetta fisica e la durata del primo ciclo restano da validare con giocatori. La rappresentazione 2.5D è una soluzione visiva sul piano 2D con geometria estrusa e profondità simulata; eventuali dislivelli navigabili e asset definitivi potranno essere valutati dopo il playtest.
+
 ## Iterazione 0.7 — Vertical slice
 
 - Percorso completo dal risveglio nella prima incarnazione, attraverso il prologo e la Soglia, fino al Custode, al ritorno con bottino e memoria, alla restituzione e al rito. Le conseguenze rimangono nel profilo e sono disponibili nella seconda incarnazione.
@@ -198,7 +220,7 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 - Suite di integrazione `tests/prototype_test.gd` su controller, componenti, combattimento, percorso, dialogo, varchi e morte: **54 controlli superati, 0 fallimenti**.
 - Verifica del renderer Compatibility su Apple M1, cattura e ispezione di Archivio, sandbox, villaggio, dialogo e arena.
 
-## Limiti attuali (v0.7)
+## Limiti registrati nella v0.7
 
 - Feeling e bilanciamento richiedono ulteriori sessioni di playtest umano; l'input gamepad è configurato ma resta da provare con hardware fisico.
 - Illustrazioni geometriche, animazioni provvisorie e audio di sintesi. La definizione della direzione artistica e degli asset di produzione richiede un passaggio dedicato.
@@ -206,7 +228,7 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 - La camera e le collisioni sono tarate sulle dimensioni iniziali di questa mappa e del personaggio.
 - È disponibile una memoria nominata con due esiti e un rito. Ulteriori storie, pigmenti e sviluppi del villaggio appartengono alla produzione.
 
-## Prossime milestone
+## Stato delle milestone
 
 1. **v0.2 Game feel — implementata.** Proseguire con playtest umano e affinamento dei valori.
 2. **v0.3 Spedizione a stanze modulari — implementata.** Grafo, seed riproducibili, connessioni e spawn validati, ciclo di estrazione e morte.
@@ -214,29 +236,15 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 4. **v0.5 Pigmenti — implementata.** Nuclei stabili, frammenti, infusioni e fusione di prova, con bilanciamento da validare.
 5. **v0.6 Villaggio e narrazione persistente — implementata.** Memoria nominata, consenso, rito conclusivo, dissoluzione, rinascita e profilo locale versionato.
 6. **v0.7 Vertical slice e polish — implementata.** Percorso completo, reliquiari facoltativi, direzione provvisoria, audio, pausa e accessibilità di base.
+7. **v0.8 Visuale 2.5D e spedizioni spaziali — implementata.** Nuovo controller e combattimento planare, 15 stanze con forme variabili, topologia dal seed, ritorni e minimappa.
 
-## Roadmap proposta · dopo v0.7
-
-### v0.8 — Spedizioni procedurali multidirezionali
-
-**Obiettivo:** ogni seed genera una spedizione con una propria topografia, da esplorare lateralmente e in verticale. La scelta del percorso ha conseguenze sulle risorse, sul rischio e sulle opportunità di scoperta.
-
-La v0.7 ha nove moduli costruiti a mano e un generatore deterministico con un bivio, un riparo e il Custode. Il grafo consente transizioni in avanti; questa milestone estende la struttura con una mappa spaziale e percorsi reversibili.
-
-1. **Contratti delle stanze.** Definire connettori orientati (sinistra, destra, sopra, sotto), marker di arrivo, requisiti di movimento, limiti della camera e ingombro su una griglia di celle. Ogni modulo occupa una o più celle contigue e definisce porte sul proprio perimetro. Mantenere piattaforme, collisioni e incontri principali disegnati a mano.
-2. **Generatore della topologia.** Costruire una mappa bidimensionale dal seed, con percorso principale, diramazioni facoltative, vicoli ciechi con ricompense e almeno una deviazione verticale. Collocare moduli di ingombro variabile senza sovrapposizioni e allineare i connettori di celle adiacenti. Introdurre anelli dove la topologia e i connettori lo consentono. Garantire la raggiungibilità del riparo e del Custode da ogni seed valido.
-3. **Catalogo delle prime stanze.** Aggiungere camere compatte (1×1), corridoi orizzontali (2×1 o 3×1), pozzi e torri verticali (1×2 o 1×3), atri ampi (2×2) e sale irregolari a L o T con più piani. Le dimensioni della griglia descrivono l'ingombro spaziale delle stanze sulla mappa. Le scene hanno geometrie interne, dimensioni fisiche, piattaforme, collisioni e porte progettate singolarmente, con scalate, discese, combattimenti e reliquiari compatibili con le abilità di base. Obiettivo iniziale indicativo: 12–16 geometrie, 6–10 stanze sul percorso principale.
-4. **Transizioni e ritorno sui propri passi.** Collegare le uscite alle entrate corrispondenti. Durante una spedizione conservare per ciascuna stanza visitata nemici eliminati, bottino raccolto, reliquiari aperti e stato degli ingressi. I premi hanno identificativi stabili e rimangono soggetti alle regole di estrazione e morte.
-5. **Orientamento.** Mostrare una minimappa delle stanze visitate, la posizione attuale, la forma e la dimensione relativa delle stanze e le uscite scoperte. Rendere riconoscibili le vie alte, le discese e le diramazioni nella geometria e nei prompt.
-6. **Determinismo e QA.** Separare i flussi casuali di topologia, moduli, incontri e loot. Verificare che seed, versione del generatore e catalogo identici riproducano lo stesso layout. Validare almeno 500 seed con test automatici per sovrapposizioni fra celle occupate, connessioni compatibili sui perimetri, arrivi sicuri, percorsi interni attraversabili per ogni coppia di porte collegata, raggiungibilità, ritorni e unicità delle ricompense. Provare nel motore più spedizioni complete, incluse deviazioni verticali e ritorni su stanze già visitate.
-
-**Criterio di completamento:** poter percorrere lo stesso seed in modi diversi, esplorando stanze di dimensioni e forme diverse, salendo e scendendo, scegliendo deviazioni e tornando sui propri passi. Il sistema garantisce un percorso completabile con le abilità di base. Grafica e suono rimangono provvisori.
+## Roadmap · dopo v0.8
 
 ### v0.9 — Game feel e combattimento nei nuovi spazi
 
-Playtest umano della nuova topologia su tastiera e controller, camera per stanze alte, finestre di salto, dash e attacco, leggibilità delle piattaforme e dei nemici. Ampliare i comportamenti e le combinazioni degli incontri, riequilibrare salute, rischio, ricompense e attacchi del Custode.
+Playtest umano della nuova topologia su tastiera e controller, camera per sale ampie e strette, controllo in profondità, finestre di dash e attacco, leggibilità degli ostacoli e dei nemici. Ampliare i comportamenti e le combinazioni degli incontri, riequilibrare salute, rischio, ricompense e attacchi del Custode.
 
-**Criterio di completamento:** la tipologia della stanza cambia la strategia di movimento e combattimento; gli attacchi restano leggibili anche su più livelli.
+**Criterio di completamento:** la tipologia della stanza cambia la strategia di movimento e combattimento; gli attacchi restano leggibili anche in spazi stretti, ampi e irregolari.
 
 ### v0.10 — Loot, equipaggiamento e build
 
@@ -256,4 +264,4 @@ Consolidare il linguaggio visivo originale, poi sostituire le rappresentazioni p
 
 Completare un primo bioma con progressione, identità, varietà di spedizioni e un ciclo narrativo coerente. Validare il ritmo in sessioni umane, correggere problemi di usabilità e stabilità, preparare una build desktop distribuibile.
 
-Le quantità di stanze, la frequenza delle deviazioni e degli anelli, le combinazioni di nemici, gli ulteriori pigmenti, le ricette e i sistemi di progressione sono obiettivi e proposte da validare con playtest. La prossima milestone prioritaria è la v0.8.
+Le quantità di stanze, la frequenza delle deviazioni e degli anelli, le combinazioni di nemici, gli ulteriori pigmenti, le ricette e i sistemi di progressione sono obiettivi e proposte da validare con playtest. La prossima milestone prioritaria è la v0.9.

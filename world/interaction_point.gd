@@ -15,6 +15,7 @@ enum ExpeditionAction { NONE, START, NEXT, EXTRACT }
 @export var arrival: String = ""
 @export var expedition_action: ExpeditionAction = ExpeditionAction.NONE
 @export var route_index: int = 0
+var available: bool = true
 @onready var visual: InteractionVisual = $Visual
 @onready var route_label: Label = $RouteLabel
 
@@ -26,4 +27,8 @@ func show_route(text: String) -> void:
 	route_label.visible = not text.is_empty()
 
 func is_near(point: Vector2) -> bool:
-	return global_position.distance_to(point) <= radius
+	return available and global_position.distance_to(point) <= radius
+
+func set_available(value: bool) -> void:
+	available = value
+	visible = value

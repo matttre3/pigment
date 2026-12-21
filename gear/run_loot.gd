@@ -18,6 +18,9 @@ func collect(drop: LootDropData) -> bool:
 	fragments.add(drop.fragments)
 	return true
 
+func has_collected(uid: String) -> bool:
+	return _collected_ids.has(uid)
+
 func summary() -> String:
 	return "%d oggetti · %d polvere" % [items.size(), dust]
 

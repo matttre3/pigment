@@ -10,6 +10,9 @@ var run_id: String
 var incarnation_id: String
 var status: Status = Status.ACTIVE
 var current_id: int = 0
+var arrival_socket: int = -1
+var pending_drops: Dictionary[int, Dictionary] = {}
+var refuge_healed: bool = false
 var maximum_health: int
 var health: int
 var visited_ids: PackedInt32Array = PackedInt32Array([0])
@@ -47,13 +50,28 @@ func advance(route_index: int) -> bool:
 	if not can_leave():
 		return false
 	var routes: PackedInt32Array = current_room().next_ids
-	if route_index < 0 or route_index >= routes.size():
+	if route_index < 0 or route_index >= routes.size() or routes[route_index] < 0:
 		return false
+	arrival_socket = current_room().return_sockets[route_index] if graph.spatial else -1
 	current_id = routes[route_index]
-	visited_ids.append(current_id)
-	if current_room().definition.kind == ExpeditionRoomDefinition.Kind.REFUGE:
+	if not visited_ids.has(current_id):
+		visited_ids.append(current_id)
+	if current_room().definition.kind == ExpeditionRoomDefinition.Kind.REFUGE and not refuge_healed:
 		health = mini(maximum_health, health + REFUGE_HEAL)
+		refuge_healed = true
 	return true
+
+func remember_drop(data: LootDropData, point: Vector2) -> void:
+	if not pending_drops.has(current_id):
+		pending_drops[current_id] = {}
+	pending_drops[current_id][data.uid] = {"data": data, "position": point}
+
+func forget_drop(uid: String) -> void:
+	if pending_drops.has(current_id):
+		pending_drops[current_id].erase(uid)
+
+func current_drops() -> Array:
+	return pending_drops.get(current_id, {}).values()
 
 func preview_result(extracted: bool) -> ExpeditionResult:
 	if status != Status.ACTIVE or (extracted and not can_extract()):

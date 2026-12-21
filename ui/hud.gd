@@ -12,6 +12,7 @@ signal dialogue_closed
 @onready var dash_meter: ProgressBar = $Interface/DashMeter
 @onready var prompt: Label = $Interface/Prompt
 @onready var keys: Label = $Interface/Keys
+@onready var map: ExpeditionMap = $Interface/ExpeditionMap
 @onready var notice_panel: Panel = $Interface/NoticePanel
 @onready var notice: Label = $Interface/NoticePanel/Notice
 @onready var dialogue_panel: Panel = $Interface/Dialogue
@@ -23,6 +24,7 @@ signal dialogue_closed
 @onready var lab: PigmentLabPanel = $Interface/PigmentLab
 @onready var decision: NarrativeChoicePanel = $Interface/NarrativeChoice
 
+var _map_enabled: bool = true
 var _dialogue: DialogueDefinition
 var _index: int
 var _notice_remaining: float
@@ -43,13 +45,23 @@ func show_level(title: String) -> void:
 	region.text = title.to_upper()
 	_fade_in(Color("#25241f"), 0.42)
 
-func update_controls(level_id: String) -> void:
-	keys.text = "A/D · Muovi    Spazio/A · Salta    Shift/B · Scatto    J/X · Attacco    E/Y · Interagisci"
+func update_controls(level_id: String, planar: bool = false) -> void:
+	keys.text = "WASD/Stick · Muovi    Spazio/B · Scatto    J/X o clic · Attacca    E/Y · Interagisci" if planar else "A/D · Muovi    Spazio/A · Salta    Shift/B · Scatto    J/X · Attacco    E/Y · Interagisci"
+	if planar and level_id == "expedition":
+		keys.text += "    M · Mappa"
 	if level_id == "village":
 		keys.text += "    I/View · Deposito"
 	elif level_id == "sandbox" or level_id == "arena":
 		keys.text += "    F2/F3 · Test    R · Reset"
 	keys.text += "    Esc/Start · Pausa"
+
+func update_map(expedition: ExpeditionState) -> void:
+	map.present(expedition)
+	map.visible = map.visible and _map_enabled
+
+func toggle_map() -> void:
+	_map_enabled = not _map_enabled
+	map.visible = _map_enabled and map.journey != null and map.journey.graph.spatial
 
 func update_health(current: int, maximum: int) -> void:
 	health.text = "◆ ".repeat(current) + "◇ ".repeat(maximum-current) + "  " + str(current) + "/" + str(maximum)

@@ -63,7 +63,7 @@ func begin_dash() -> void:
 	_dash_active = true
 	_dash_targets.clear()
 	if _infusion.effect == PigmentDefinition.Effect.ECHO:
-		var point: Vector2 = actor.global_position + Vector2(0, -28)
+		var point: Vector2 = _combat_center()
 		_echoes.append(Echo.new(null, point, 0.32, 1, true))
 	queue_redraw()
 
@@ -71,7 +71,7 @@ func step(delta: float, moving_dash: bool) -> void:
 	if _infusion == null:
 		return
 	if _dash_active and _infusion.effect != PigmentDefinition.Effect.ECHO:
-		var origin: Vector2 = actor.global_position + Vector2(0, -28)
+		var origin: Vector2 = _combat_center()
 		for target: Hurtbox in _targets_at(origin, _dash_shape):
 			if _dash_targets.has(target) or not _unobstructed(origin, target.hit_center()):
 				continue
@@ -105,7 +105,7 @@ func _on_hit(target: Hurtbox, _hit: HitData) -> void:
 		return
 	if _infusion.effect == PigmentDefinition.Effect.VITALITY:
 		if not target.health.is_alive() and health.heal(1):
-			impact.emit(actor.global_position + Vector2(0,-29), _infusion.color, 0)
+			impact.emit(_combat_center(), _infusion.color, 0)
 		return
 	if _echo_used or not target.health.is_alive():
 		return
@@ -113,6 +113,9 @@ func _on_hit(target: Hurtbox, _hit: HitData) -> void:
 	if echo_hit or _finisher:
 		_echo_used = true
 		_echoes.append(Echo.new(target, target.hit_center(), 0.34 if echo_hit else 0.24, 1 if echo_hit else 2, false))
+
+func _combat_center() -> Vector2:
+	return actor.global_position + (Vector2.ZERO if runner.planar else Vector2(0, -28))
 
 func _targets_at(point: Vector2, shape: Shape2D) -> Array[Hurtbox]:
 	var targets: Array[Hurtbox] = []

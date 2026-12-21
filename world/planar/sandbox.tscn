@@ -1,0 +1,232 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://world/prototype_level.gd" id="level"]
+[ext_resource type="Script" path="res://assets/planar_floor.gd" id="floor"]
+[ext_resource type="Script" path="res://assets/planar_wall.gd" id="wall"]
+[ext_resource type="PackedScene" path="res://world/planar_interaction.tscn" id="point"]
+[ext_resource type="PackedScene" path="res://enemies/planar_melee.tscn" id="melee"]
+[ext_resource type="PackedScene" path="res://enemies/planar_ranged.tscn" id="ranged"]
+[ext_resource type="PackedScene" path="res://enemies/planar_charger.tscn" id="charger"]
+
+[sub_resource type="RectangleShape2D" id="wall0"]
+size = Vector2(32, 640)
+
+[sub_resource type="RectangleShape2D" id="wall1"]
+size = Vector2(960, 32)
+
+[sub_resource type="RectangleShape2D" id="wall2"]
+size = Vector2(960, 32)
+
+[sub_resource type="RectangleShape2D" id="wall3"]
+size = Vector2(32, 640)
+
+[sub_resource type="RectangleShape2D" id="wall4"]
+size = Vector2(960, 32)
+
+[sub_resource type="RectangleShape2D" id="wall5"]
+size = Vector2(960, 32)
+
+[sub_resource type="RectangleShape2D" id="wall6"]
+size = Vector2(175, 115)
+
+[sub_resource type="RectangleShape2D" id="wall7"]
+size = Vector2(145, 100)
+
+[sub_resource type="RectangleShape2D" id="wall8"]
+size = Vector2(95, 95)
+
+[node name="Room" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("level")
+planar = true
+title = "Sandbox 2.5D"
+level_id = "sandbox"
+bounds = Rect2i(0, 0, 1920, 640)
+
+[node name="Floor" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("floor")
+footprint = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
+style = 4
+
+[node name="Spawn" type="Marker2D" parent="."]
+position = Vector2(165, 315)
+
+[node name="Terrain" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Wall0" type="StaticBody2D" parent="Terrain"]
+position = Vector2(16, 320)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Wall0"]
+shape = SubResource("wall0")
+
+[node name="Surface" type="Node2D" parent="Terrain/Wall0"]
+script = ExtResource("wall")
+size = Vector2(32, 640)
+height = 42.0
+
+[node name="Wall1" type="StaticBody2D" parent="Terrain"]
+position = Vector2(480, 16)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Wall1"]
+shape = SubResource("wall1")
+
+[node name="Surface" type="Node2D" parent="Terrain/Wall1"]
+script = ExtResource("wall")
+size = Vector2(960, 32)
+height = 55.0
+
+[node name="Wall2" type="StaticBody2D" parent="Terrain"]
+position = Vector2(480, 624)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Wall2"]
+shape = SubResource("wall2")
+
+[node name="Surface" type="Node2D" parent="Terrain/Wall2"]
+script = ExtResource("wall")
+size = Vector2(960, 32)
+height = 34.0
+
+[node name="Wall3" type="StaticBody2D" parent="Terrain"]
+position = Vector2(1904, 320)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Wall3"]
+shape = SubResource("wall3")
+
+[node name="Surface" type="Node2D" parent="Terrain/Wall3"]
+script = ExtResource("wall")
+size = Vector2(32, 640)
+height = 42.0
+
+[node name="Wall4" type="StaticBody2D" parent="Terrain"]
+position = Vector2(1440, 16)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Wall4"]
+shape = SubResource("wall4")
+
+[node name="Surface" type="Node2D" parent="Terrain/Wall4"]
+script = ExtResource("wall")
+size = Vector2(960, 32)
+height = 55.0
+
+[node name="Wall5" type="StaticBody2D" parent="Terrain"]
+position = Vector2(1440, 624)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Wall5"]
+shape = SubResource("wall5")
+
+[node name="Surface" type="Node2D" parent="Terrain/Wall5"]
+script = ExtResource("wall")
+size = Vector2(960, 32)
+height = 34.0
+
+[node name="Wall6" type="StaticBody2D" parent="Terrain"]
+position = Vector2(480, 180)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Wall6"]
+shape = SubResource("wall6")
+
+[node name="Surface" type="Node2D" parent="Terrain/Wall6"]
+script = ExtResource("wall")
+size = Vector2(175, 115)
+height = 55.0
+
+[node name="Wall7" type="StaticBody2D" parent="Terrain"]
+position = Vector2(660, 470)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Wall7"]
+shape = SubResource("wall7")
+
+[node name="Surface" type="Node2D" parent="Terrain/Wall7"]
+script = ExtResource("wall")
+size = Vector2(145, 100)
+height = 49.0
+
+[node name="Wall8" type="StaticBody2D" parent="Terrain"]
+position = Vector2(1370, 390)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Wall8"]
+shape = SubResource("wall8")
+
+[node name="Surface" type="Node2D" parent="Terrain/Wall8"]
+script = ExtResource("wall")
+size = Vector2(95, 95)
+height = 56.0
+
+[node name="CombatSpawn" type="Marker2D" parent="."]
+position = Vector2(935, 320)
+
+[node name="Echo0" parent="." instance=ExtResource("melee")]
+position = Vector2(1160, 320)
+
+[node name="Echo1" parent="." instance=ExtResource("ranged")]
+position = Vector2(1470, 180)
+
+[node name="Echo2" parent="." instance=ExtResource("charger")]
+position = Vector2(1570, 470)
+
+[node name="Interaction0" parent="." instance=ExtResource("point")]
+position = Vector2(120, 140)
+action_name = "Torna al prologo"
+destination = "archive"
+
+[node name="Note0" type="Node2D" parent="."]
+position = Vector2(160, 100)
+z_index = 5
+
+[node name="Heading" type="Label" parent="Note0"]
+offset_right = 410.0
+theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+text = "Movimento libero"
+
+[node name="Description" type="Label" parent="Note0"]
+offset_top = 30.0
+offset_right = 425.0
+theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+text = "WASD / Stick · Spazio / B · Scatto"
+
+[node name="Note1" type="Node2D" parent="."]
+position = Vector2(965, 105)
+z_index = 5
+
+[node name="Heading" type="Label" parent="Note1"]
+offset_right = 410.0
+theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+text = "Combattimento"
+
+[node name="Description" type="Label" parent="Note1"]
+offset_top = 30.0
+offset_right = 425.0
+theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+text = "J / X oppure clic sinistro"

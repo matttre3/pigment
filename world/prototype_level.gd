@@ -1,6 +1,7 @@
 class_name PrototypeLevel
 extends Node2D
 
+@export var planar: bool = false
 @export var title: String
 @export var level_id: String
 @export var bounds: Rect2i = Rect2i(0, -180, 2500, 900)
@@ -10,7 +11,7 @@ extends Node2D
 
 func spawn_position(arrival: String) -> Vector2:
 	if not arrival.is_empty():
-		var marker: Marker2D = get_node_or_null(NodePath(arrival)) as Marker2D
+		var marker: Node2D = get_node_or_null(NodePath(arrival)) as Node2D
 		if marker != null:
 			return marker.global_position
 	return spawn.global_position
@@ -102,3 +103,90 @@ func _safe_ground_point(point: Vector2, solids: Array[Rect2], body_size: Vector2
 		if absf(solid.position.y - point.y) <= 1.0 and solid.position.x <= footprint.position.x and solid.end.x >= footprint.end.x:
 			supported = true
 	return supported
+
+## Validate both perimeter portals and traversability on the ground plane.
+func validate_planar_contract(definition: ExpeditionRoomDefinition, extraction: bool, combat: bool) -> bool:
+	if not planar or level_id != "expedition":
+		return false
+	var marker: Marker2D = get_node_or_null("Spawn") as Marker2D
+	var terrain: Node2D = get_node_or_null("Terrain") as Node2D
+	if marker == null or terrain == null:
+		return false
+	var solids: Array[Rect2] = []
+	for child: Node in terrain.get_children():
+		var body: StaticBody2D = child as StaticBody2D
+		if body == null:
+			continue
+		var collider: CollisionShape2D = body.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if collider == null or not collider.shape is RectangleShape2D:
+			continue
+		var size: Vector2 = (collider.shape as RectangleShape2D).size
+		var center: Vector2 = terrain.position + body.position + collider.position
+		solids.append(Rect2(center - size * 0.5, size))
+	var targets: Array[Vector2] = [marker.position]
+	var routes := PackedInt32Array()
+	var caches := PackedInt32Array()
+	var exits: int = 0
+	var actors: int = 0
+	for child: Node in get_children():
+		var point: InteractionPoint = child as InteractionPoint
+		if point != null:
+			targets.append(point.position)
+			if point.kind == InteractionPoint.Kind.CACHE:
+				if caches.has(point.route_index) or point.expedition_action != InteractionPoint.ExpeditionAction.NONE:
+					return false
+				caches.append(point.route_index)
+			elif point.expedition_action == InteractionPoint.ExpeditionAction.NEXT:
+				if point.needs_clear != combat or point.route_index < 0 or point.route_index >= definition.connectors.size() or routes.has(point.route_index):
+					return false
+				if point.position.distance_to(definition.door_position(point.route_index)) > 1.0:
+					return false
+				routes.append(point.route_index)
+			elif point.expedition_action == InteractionPoint.ExpeditionAction.EXTRACT:
+				if point.needs_clear != combat:
+					return false
+				exits += 1
+			else:
+				return false
+		elif child.is_in_group("enemies"):
+			var actor: Node2D = child as Node2D
+			targets.append(actor.position)
+			actors += 1
+	if routes.size() != definition.connectors.size() or exits != int(extraction) or (actors > 0) != combat:
+		return false
+	for point: Vector2 in targets:
+		if not _planar_walkable(point, definition, solids):
+			return false
+	# A conservative 32px flood grid establishes that all destinations can be
+	# reached by a body with margin around its collider.
+	const STEP: int = 32
+	var start := Vector2i((marker.position / STEP).round())
+	var reached: Dictionary[Vector2i, bool] = {start: true}
+	var open: Array[Vector2i] = [start]
+	var cursor: int = 0
+	while cursor < open.size():
+		var current: Vector2i = open[cursor]
+		cursor += 1
+		for direction: Vector2i in ExpeditionRoomDefinition.DIRECTIONS:
+			var next: Vector2i = current + direction
+			if not reached.has(next) and _planar_walkable(Vector2(next * STEP),definition,solids):
+				reached[next] = true
+				open.append(next)
+	for point: Vector2 in targets:
+		var nearest := Vector2i((point / STEP).round())
+		if not reached.has(nearest):
+			return false
+	return true
+
+func _planar_walkable(point: Vector2, definition: ExpeditionRoomDefinition, solids: Array[Rect2]) -> bool:
+	if not bounds.has_point(Vector2i(point)):
+		return false
+	var footprint := Rect2(point - Vector2(19,17),Vector2(38,34))
+	for corner: Vector2 in [footprint.position, footprint.end, Vector2(footprint.position.x,footprint.end.y), Vector2(footprint.end.x,footprint.position.y)]:
+		var cell := Vector2i(floori(corner.x / ExpeditionRoomDefinition.CELL_SIZE.x), floori(corner.y / ExpeditionRoomDefinition.CELL_SIZE.y))
+		if not definition.footprint.has(cell):
+			return false
+	for solid: Rect2 in solids:
+		if footprint.intersects(solid):
+			return false
+	return true

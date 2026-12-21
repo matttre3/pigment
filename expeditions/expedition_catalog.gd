@@ -1,6 +1,8 @@
 class_name ExpeditionCatalog
 extends Resource
 
+@export var spatial: bool = false
+@export var treasure_rooms: Array[ExpeditionRoomDefinition] = []
 @export var entry: ExpeditionRoomDefinition
 @export var opening_rooms: Array[ExpeditionRoomDefinition] = []
 @export var traversal_rooms: Array[ExpeditionRoomDefinition] = []
@@ -9,6 +11,17 @@ extends Resource
 @export var boss: ExpeditionRoomDefinition
 
 func is_valid() -> bool:
+	if spatial:
+		if entry == null or entry.kind != ExpeditionRoomDefinition.Kind.ENTRY or refuge == null or refuge.kind != ExpeditionRoomDefinition.Kind.REFUGE or boss == null or boss.kind != ExpeditionRoomDefinition.Kind.BOSS:
+			return false
+		if not _valid_pool(encounter_rooms, ExpeditionRoomDefinition.Kind.COMBAT) or not _valid_pool(traversal_rooms, ExpeditionRoomDefinition.Kind.TRAVERSAL) or not _valid_pool(treasure_rooms, ExpeditionRoomDefinition.Kind.TREASURE):
+			return false
+		var ids: PackedStringArray = []
+		for room: ExpeditionRoomDefinition in definitions():
+			if room == null or room.id.is_empty() or room.display_name.is_empty() or room.scene == null or ids.has(room.id) or not room.grid_valid():
+				return false
+			ids.append(room.id)
+		return true
 	return (
 		entry != null and entry.kind == ExpeditionRoomDefinition.Kind.ENTRY
 		and refuge != null and refuge.kind == ExpeditionRoomDefinition.Kind.REFUGE
@@ -25,3 +38,10 @@ func _valid_pool(rooms: Array[ExpeditionRoomDefinition], kind: ExpeditionRoomDef
 		if definition == null or definition.kind != kind:
 			return false
 	return true
+
+func definitions() -> Array[ExpeditionRoomDefinition]:
+	var rooms: Array[ExpeditionRoomDefinition] = [entry, refuge, boss]
+	rooms.append_array(encounter_rooms)
+	rooms.append_array(traversal_rooms)
+	rooms.append_array(treasure_rooms)
+	return rooms

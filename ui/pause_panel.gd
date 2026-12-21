@@ -32,3 +32,10 @@ func _change(_value: float) -> void:
 	_settings.ambience = ambience.value
 	_settings.shake = shake.value
 	settings_changed.emit()
+
+func set_planar_controls(planar: bool) -> void:
+	var controls: Label = $Shade/Card/Controls
+	if planar:
+		controls.text = "WASD/Levetta — muovi · Spazio/B — scatto\nJ/X o clic — attacca · Levetta destra — mira\nE/Y — interagisci · M — mappa\nQ/LB — arma · I/View — deposito\nF1 prologo · F2 movimento · F3 combattimento\nF4 spedizione · F6 arena · R ripristina area di prova"
+	else:
+		controls.text = "A/D o levetta — muovi · Spazio/A — salta\nShift/B — scatto · J/X — attacca · E/Y — interagisci\nQ/LB — cambia arma · I/View — deposito\nF1 prologo · F2 movimento · F3 combattimento\nF4 spedizione · F6 arena · R ripristina area di prova"

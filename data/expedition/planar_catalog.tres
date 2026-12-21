@@ -1,0 +1,164 @@
+[gd_resource type="Resource" script_class="ExpeditionCatalog" load_steps=33 format=3]
+
+[ext_resource type="Script" path="res://expeditions/expedition_catalog.gd" id="catalog"]
+[ext_resource type="Script" path="res://expeditions/room_definition.gd" id="room"]
+[ext_resource type="PackedScene" path="res://world/planar/rooms/vestibule.tscn" id="vestibule"]
+[ext_resource type="PackedScene" path="res://world/planar/rooms/urn_hall.tscn" id="urn_hall"]
+[ext_resource type="PackedScene" path="res://world/planar/rooms/gallery.tscn" id="gallery"]
+[ext_resource type="PackedScene" path="res://world/planar/rooms/atrium.tscn" id="atrium"]
+[ext_resource type="PackedScene" path="res://world/planar/rooms/broken_vault.tscn" id="broken_vault"]
+[ext_resource type="PackedScene" path="res://world/planar/rooms/charge_hall.tscn" id="charge_hall"]
+[ext_resource type="PackedScene" path="res://world/planar/rooms/arcade.tscn" id="arcade"]
+[ext_resource type="PackedScene" path="res://world/planar/rooms/well.tscn" id="well"]
+[ext_resource type="PackedScene" path="res://world/planar/rooms/tower.tscn" id="tower"]
+[ext_resource type="PackedScene" path="res://world/planar/rooms/crossroads.tscn" id="crossroads"]
+[ext_resource type="PackedScene" path="res://world/planar/rooms/narrow.tscn" id="narrow"]
+[ext_resource type="PackedScene" path="res://world/planar/rooms/reliquary.tscn" id="reliquary"]
+[ext_resource type="PackedScene" path="res://world/planar/rooms/memory_cache.tscn" id="memory_cache"]
+[ext_resource type="PackedScene" path="res://world/planar/rooms/refuge.tscn" id="refuge"]
+[ext_resource type="PackedScene" path="res://world/planar/rooms/custodian.tscn" id="custodian"]
+
+[sub_resource type="Resource" id="r_vestibule"]
+script = ExtResource("room")
+id = "vestibule"
+display_name = "Vestibolo"
+kind = 0
+scene = ExtResource("vestibule")
+footprint = Array[Vector2i]([Vector2i(0, 0)])
+connectors = Array[Vector3i]([Vector3i(0, 0, 1)])
+
+[sub_resource type="Resource" id="r_urn_hall"]
+script = ExtResource("room")
+id = "urn_hall"
+display_name = "Camera delle urne"
+kind = 1
+scene = ExtResource("urn_hall")
+footprint = Array[Vector2i]([Vector2i(0, 0)])
+connectors = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, 2), Vector3i(0, 0, 3)])
+
+[sub_resource type="Resource" id="r_gallery"]
+script = ExtResource("room")
+id = "gallery"
+display_name = "Galleria infranta"
+kind = 1
+scene = ExtResource("gallery")
+footprint = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
+connectors = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(1, 0, 1), Vector3i(0, 0, 2), Vector3i(1, 0, 3)])
+
+[sub_resource type="Resource" id="r_atrium"]
+script = ExtResource("room")
+id = "atrium"
+display_name = "Atrio delle memorie"
+kind = 1
+scene = ExtResource("atrium")
+footprint = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+connectors = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(1, 0, 2), Vector3i(1, 1, 1), Vector3i(0, 1, 3)])
+
+[sub_resource type="Resource" id="r_broken_vault"]
+script = ExtResource("room")
+id = "broken_vault"
+display_name = "Cripta spezzata"
+kind = 1
+scene = ExtResource("broken_vault")
+footprint = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1)])
+connectors = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(0, 0, 2), Vector3i(1, 1, 1), Vector3i(1, 1, 3)])
+
+[sub_resource type="Resource" id="r_charge_hall"]
+script = ExtResource("room")
+id = "charge_hall"
+display_name = "Sala dell'assalto"
+kind = 1
+scene = ExtResource("charge_hall")
+footprint = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+connectors = Array[Vector3i]([Vector3i(0, 0, 2), Vector3i(0, 0, 0), Vector3i(0, 1, 1), Vector3i(0, 1, 3)])
+
+[sub_resource type="Resource" id="r_arcade"]
+script = ExtResource("room")
+id = "arcade"
+display_name = "Passaggio delle arcate"
+kind = 2
+scene = ExtResource("arcade")
+footprint = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
+connectors = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(1, 0, 1), Vector3i(0, 0, 3), Vector3i(1, 0, 2)])
+
+[sub_resource type="Resource" id="r_well"]
+script = ExtResource("room")
+id = "well"
+display_name = "Pozzo delle ombre"
+kind = 2
+scene = ExtResource("well")
+footprint = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+connectors = Array[Vector3i]([Vector3i(0, 0, 2), Vector3i(0, 1, 3), Vector3i(0, 1, 0), Vector3i(0, 0, 1)])
+
+[sub_resource type="Resource" id="r_tower"]
+script = ExtResource("room")
+id = "tower"
+display_name = "Torre dei frammenti"
+kind = 2
+scene = ExtResource("tower")
+footprint = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)])
+connectors = Array[Vector3i]([Vector3i(0, 0, 2), Vector3i(0, 0, 0), Vector3i(0, 2, 1), Vector3i(0, 2, 3)])
+
+[sub_resource type="Resource" id="r_crossroads"]
+script = ExtResource("room")
+id = "crossroads"
+display_name = "Incrocio dimenticato"
+kind = 2
+scene = ExtResource("crossroads")
+footprint = Array[Vector2i]([Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)])
+connectors = Array[Vector3i]([Vector3i(1, 0, 2), Vector3i(0, 1, 0), Vector3i(2, 1, 1), Vector3i(1, 1, 3)])
+
+[sub_resource type="Resource" id="r_narrow"]
+script = ExtResource("room")
+id = "narrow"
+display_name = "Cunicolo degli archivi"
+kind = 2
+scene = ExtResource("narrow")
+footprint = Array[Vector2i]([Vector2i(0, 0)])
+connectors = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, 2), Vector3i(0, 0, 3)])
+
+[sub_resource type="Resource" id="r_reliquary"]
+script = ExtResource("room")
+id = "reliquary"
+display_name = "Reliquiario perduto"
+kind = 5
+scene = ExtResource("reliquary")
+footprint = Array[Vector2i]([Vector2i(0, 0)])
+connectors = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, 2), Vector3i(0, 0, 3)])
+
+[sub_resource type="Resource" id="r_memory_cache"]
+script = ExtResource("room")
+id = "memory_cache"
+display_name = "Deposito delle tracce"
+kind = 5
+scene = ExtResource("memory_cache")
+footprint = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
+connectors = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(1, 0, 1), Vector3i(0, 0, 2), Vector3i(1, 0, 3)])
+
+[sub_resource type="Resource" id="r_refuge"]
+script = ExtResource("room")
+id = "refuge"
+display_name = "Riparo delle urne"
+kind = 3
+scene = ExtResource("refuge")
+footprint = Array[Vector2i]([Vector2i(0, 0)])
+connectors = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, 2), Vector3i(0, 0, 3)])
+
+[sub_resource type="Resource" id="r_custodian"]
+script = ExtResource("room")
+id = "custodian"
+display_name = "Cripta del Lutto"
+kind = 4
+scene = ExtResource("custodian")
+footprint = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
+connectors = Array[Vector3i]([Vector3i(0, 0, 0)])
+
+[resource]
+script = ExtResource("catalog")
+spatial = true
+entry = SubResource("r_vestibule")
+refuge = SubResource("r_refuge")
+boss = SubResource("r_custodian")
+encounter_rooms = Array[ExtResource("room")]([SubResource("r_urn_hall"), SubResource("r_gallery"), SubResource("r_atrium"), SubResource("r_broken_vault"), SubResource("r_charge_hall")])
+traversal_rooms = Array[ExtResource("room")]([SubResource("r_arcade"), SubResource("r_well"), SubResource("r_tower"), SubResource("r_crossroads"), SubResource("r_narrow")])
+treasure_rooms = Array[ExtResource("room")]([SubResource("r_reliquary"), SubResource("r_memory_cache")])

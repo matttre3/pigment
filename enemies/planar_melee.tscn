@@ -1,0 +1,60 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://enemies/enemy.gd" id="1"]
+[ext_resource type="Script" path="res://combat/health.gd" id="2"]
+[ext_resource type="Script" path="res://combat/hurtbox.gd" id="3"]
+[ext_resource type="Script" path="res://combat/attack_runner.gd" id="4"]
+[ext_resource type="Resource" path="res://data/enemy_strike.tres" id="5"]
+[ext_resource type="PackedScene" path="res://enemies/projectile.tscn" id="6"]
+[ext_resource type="Script" path="res://assets/planar_enemy_visual.gd" id="7"]
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(36, 31)
+[sub_resource type="RectangleShape2D" id="hurt"]
+size = Vector2(44, 37)
+[sub_resource type="RectangleShape2D" id="attack"]
+size = Vector2(84, 66)
+[node name="MeleeEcho" type="CharacterBody2D" groups=["enemies"]]
+collision_layer = 16
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1")
+planar = true
+kind = 0
+notice_range = 580.0
+melee_range = 83.0
+melee_definition = ExtResource("5")
+projectile_scene = ExtResource("6")
+
+[node name="BodyShape" type="CollisionShape2D" parent="."]
+position = Vector2(0, 0)
+shape = SubResource("body")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2")
+maximum = 3
+invulnerability_duration = 0.08
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("3")
+health = NodePath("../Health")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, 0)
+shape = SubResource("hurt")
+
+[node name="AttackRunner" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("4")
+planar = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackRunner"]
+shape = SubResource("attack")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("7")
+z_index = 0

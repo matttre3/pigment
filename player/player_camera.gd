@@ -24,6 +24,14 @@ func track(delta: float, facing: int, velocity: Vector2, run_speed: float) -> vo
 	var vertical_look: float = clampf(velocity.y / 690.0, -0.5, 1.0) * fall_look_ahead
 	var target := Vector2(facing * ahead, vertical_offset + vertical_look)
 	position = position.lerp(target, 1.0 - exp(-look_response * delta))
+	_step_shake(delta)
+
+func track_planar(delta: float, velocity: Vector2, run_speed: float) -> void:
+	var target: Vector2 = velocity.limit_length(run_speed) / maxf(run_speed, 1.0) * 55.0 + Vector2(0, -30)
+	position = position.lerp(target, 1.0 - exp(-look_response * delta))
+	_step_shake(delta)
+
+func _step_shake(delta: float) -> void:
 	_phase += delta * 86.0
 	_shake = move_toward(_shake, 0.0, shake_decay * delta)
 	offset = Vector2(sin(_phase), cos(_phase * 1.39)) * _shake

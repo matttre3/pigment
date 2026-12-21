@@ -3,13 +3,16 @@ extends CharacterBody2D
 
 signal collected(drop: LootDropData)
 var drop: LootDropData
+var planar: bool = false
 var _claimed: bool = false
 
 func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 1
-	floor_snap_length = 4.0
-	z_index = 3
+	floor_snap_length = 0.0 if planar else 4.0
+	if planar:
+		motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	z_index = 0 if planar else 3
 	var body_shape := CollisionShape2D.new()
 	var rectangle := RectangleShape2D.new()
 	rectangle.size = Vector2(16, 16)
@@ -29,6 +32,8 @@ func _ready() -> void:
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
+	if planar:
+		return
 	velocity.y = minf(720.0, velocity.y + 1450.0 * delta)
 	move_and_slide()
 	if position.y > 1050.0:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/gear_inventory.tscn" id="2"]
@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://ui/pigment_lab.tscn" id="3"]
 
 [ext_resource type="PackedScene" path="res://ui/narrative_choice.tscn" id="4"]
+
+[ext_resource type="Script" path="res://ui/expedition_map.gd" id="5"]
 
 [sub_resource type="StyleBoxFlat" id="Dialogue"]
 bg_color = Color(0.15,0.145,0.13,0.96)
@@ -172,6 +174,15 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 text = ""
+
+[node name="ExpeditionMap" type="Control" parent="Interface"]
+visible = false
+offset_left = 942.0
+offset_top = 94.0
+offset_right = 1136.0
+offset_bottom = 230.0
+mouse_filter = 2
+script = ExtResource("5")
 
 [node name="Dialogue" type="Panel" parent="Interface"]
 offset_left = 80.0

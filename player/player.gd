@@ -33,14 +33,17 @@ func _physics_process(delta: float) -> void:
 		return
 	movement_multiplier = attack_runner.attack.movement_multiplier if attack_runner.busy() else 1.0
 	super._physics_process(delta)
+	_step_combat(delta, is_on_floor())
+
+func _step_combat(delta: float, grounded: bool, aim: Vector2 = Vector2.ZERO, extra_attack: bool = false) -> void:
 	health.evasive = dashing
 	_attack_buffer = maxf(0.0, _attack_buffer - delta)
-	if input_enabled and Input.is_action_just_pressed("attack"):
+	if input_enabled and (Input.is_action_just_pressed("attack") or extra_attack):
 		_attack_buffer = attack_buffer_time
 	if input_enabled and not dashing and _knockback_remaining <= 0.0 and _attack_buffer > 0.0:
-		blade.request(is_on_floor(), facing)
+		blade.request(grounded, facing, aim)
 		_attack_buffer = 0.0
-	blade.step(delta, is_on_floor(), facing)
+	blade.step(delta, grounded, facing, aim)
 	pigment.step(delta, dashing)
 
 func _process(delta: float) -> void:

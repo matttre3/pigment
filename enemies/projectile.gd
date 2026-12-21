@@ -4,6 +4,7 @@ extends Area2D
 @export var speed: float = 365.0
 @export var lifetime: float = 2.7
 var direction: Vector2 = Vector2.RIGHT
+var planar: bool = false
 var source: Node2D
 var _remaining: float
 var _spent: bool = false
@@ -28,7 +29,8 @@ func _on_area_entered(area: Area2D) -> void:
 	if hurtbox == null:
 		return
 	_spent = true
-	hurtbox.receive(HitData.new(1, Vector2(direction.x * 295.0, -180), 0.055, source if is_instance_valid(source) else null))
+	var impulse: Vector2 = direction * 295.0 if planar else Vector2(direction.x * 295.0, -180)
+	hurtbox.receive(HitData.new(1, impulse, 0.055, source if is_instance_valid(source) else null))
 	queue_free()
 
 func _on_body_entered(_body: Node2D) -> void:

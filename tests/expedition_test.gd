@@ -138,6 +138,12 @@ func _play_expedition(seed: int, defeat_boss: bool) -> void:
 	_check(result != null and result.extracted and result.run_id == run_id and result.seed == seed, "Extraction summary records identity and seed")
 	_check(result != null and result.boss_defeated == defeat_boss, "Partial extraction and boss victory remain distinct")
 	_check(run.finish(true) == null, "Finished run cannot be extracted twice")
+	var ritual: InteractionPoint = game.level.get_node("InteractionRitual") as InteractionPoint
+	await _go_to(ritual)
+	_check(game.hud.decision.visible, "Successful extraction opens ritual choice")
+	game.hud.decision.buttons[0].pressed.emit()
+	await create_timer(1.1, true, false, true).timeout
+	_check(game.progress.pending_ritual_run_id.is_empty() and game.level.level_id == "village", "Ritual prepares next expedition")
 
 func _traverse_room(id: String) -> void:
 	if id == "span":

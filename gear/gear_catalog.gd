@@ -4,6 +4,7 @@ extends Resource
 const MAX_UPGRADE: int = 3
 
 @export var pigments: PigmentCatalog
+@export var memories: MemoryCatalog
 @export var definitions: Array[GearDefinition] = []
 @export var affix_definitions: Array[GearAffixDefinition] = []
 

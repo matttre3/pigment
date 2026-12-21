@@ -15,7 +15,15 @@ extends Node2D
 @onready var level_holder: Node2D = $Level
 @onready var hud: PigmentHUD = $HUD
 
-var progress: HubProgress = HubProgress.new()
+enum NarrativeDecision { NONE, ARTISAN, RITUAL }
+
+const FLOWER_REBIRTH: DialogueDefinition = preload("res://data/flower_rebirth.tres")
+
+var progress: HubProgress:
+	get:
+		return gear_profile.story
+	set(value):
+		gear_profile.story = value
 var level: PrototypeLevel
 var player: PigmentPlayer
 var feedback: CombatFeedback
@@ -27,6 +35,7 @@ var _transitioning: bool = false
 var _dialogue_point: InteractionPoint
 var _hitstop_deadline: int = 0
 var _last_enemies: int = -1
+var _decision_context: NarrativeDecision = NarrativeDecision.NONE
 
 func _ready() -> void:
 	profile_store = GearProfileStore.new(profile_path)
@@ -37,7 +46,11 @@ func _ready() -> void:
 	hud.inventory.closed.connect(_close_inventory)
 	hud.lab.infusion_requested.connect(_infuse_gear)
 	hud.lab.closed.connect(_close_lab)
-	load_level(initial_level)
+	hud.decision.chosen.connect(_on_narrative_choice)
+	if initial_level == "archive" and (progress.flower_met or progress.last_expedition != null):
+		load_level("village", "ReturnSpawn" if not progress.pending_ritual_run_id.is_empty() else "RebirthSpawn")
+	else:
+		load_level(initial_level)
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
@@ -59,6 +72,14 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo() or _transitioning:
+		return
+	if expedition != null and not player.health.is_alive():
+		if event.is_action_pressed("restart") or event.is_action_pressed("interact"):
+			_end_expedition(false)
+		return
+	if hud.decision.visible:
+		if event.is_action_pressed("ui_cancel"):
+			_close_decision()
 		return
 	if hud.lab.visible:
 		if event.is_action_pressed("ui_cancel"):
@@ -82,7 +103,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		load_level("arena")
 	elif event.is_action_pressed("prologue"):
 		expedition = null
-		progress = HubProgress.new()
 		load_level("archive")
 	elif event.is_action_pressed("restart"):
 		if expedition != null:
@@ -109,7 +129,7 @@ func load_level(id: String, arrival: String = "") -> void:
 	# Developer shortcuts abandon an unfinished run without recording a success.
 	if expedition != null:
 		expedition.record_health(player.health.current)
-		_store_expedition_result(expedition.finish(false))
+		expedition.finish(false)
 		expedition = null
 	_sandbox_arrival = arrival if id == "sandbox" else ""
 	_load_scene(scene, arrival)
@@ -122,6 +142,8 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 	hud.abort_dialogue()
 	hud.inventory.hide()
 	hud.lab.hide()
+	hud.decision.hide()
+	_decision_context = NarrativeDecision.NONE
 	hud.show_prompt("")
 	if is_instance_valid(level):
 		level_holder.remove_child(level)
@@ -166,12 +188,12 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 			enemy_slot += 1
 	if expedition != null and level.level_id == "expedition":
 		_configure_expedition_portals()
-	_refresh_altar()
+	_refresh_village_visuals()
 	hud.update_health(player.health.current, player.health.maximum)
 	hud.update_weapon(player.blade.definition, _can_change_weapon())
 	hud.update_dash(player.dash_available(), player.dash_recharge_fraction())
 	_update_loot_hud()
-	hud.show_level(level.title)
+	hud.show_level(level.title + (" · I%d" % progress.incarnation_number if level.level_id in ["village","expedition"] else ""))
 	_last_enemies = level.remaining_enemies()
 	_update_objective(_last_enemies)
 	_transitioning = false
@@ -283,16 +305,32 @@ func _commit_profile(candidate: GearProfile) -> bool:
 		hud.show_notice("Salvataggio non riuscito. Riprova prima di proseguire.")
 		return false
 	gear_profile = candidate
-	_refresh_altar()
+	_refresh_village_visuals()
 	_update_loot_hud()
 	return true
 
-func _refresh_altar() -> void:
+func _refresh_village_visuals() -> void:
 	if not is_instance_valid(level):
 		return
 	var altar: InteractionPoint = level.get_node_or_null("InteractionBlue") as InteractionPoint
 	if altar != null:
 		altar.visual.resonant = gear_profile.unlocked_cores.has(PigmentCatalog.CRIMSON)
+	var restored: bool = progress.memories.state(MemoryCatalog.CARILLON) == MemoryLedger.State.RESTORED
+	var workshop: MemoryWorkshop = level.get_node_or_null("Workshop") as MemoryWorkshop
+	if workshop != null:
+		workshop.restored = restored
+	var artisan: InteractionPoint = level.get_node_or_null("InteractionArtisan") as InteractionPoint
+	if artisan != null:
+		artisan.visual.resonant = restored
+	var shrine: InteractionPoint = level.get_node_or_null("InteractionRitual") as InteractionPoint
+	if shrine != null:
+		shrine.visual.resonant = not progress.pending_ritual_run_id.is_empty()
+	var child: InteractionPoint = level.get_node_or_null("Interaction0") as InteractionPoint
+	if child != null and child.kind == InteractionPoint.Kind.CHILD:
+		child.visual.flower_traces = progress.flower_traces
+		child.visual.flower_red = gear_profile.unlocked_cores.has(PigmentCatalog.CRIMSON)
+		child.visual.flower_blue = gear_profile.unlocked_cores.has(PigmentCatalog.AZURE)
+		child.visual.flower_violet = gear_profile.learned_recipes.has(PigmentCatalog.VIOLET)
 
 func _update_loot_hud() -> void:
 	if expedition != null:
@@ -306,9 +344,12 @@ func _queue_loot_drop(enemy: MemoryEnemy, enemy_slot: int) -> void:
 	if expedition == null:
 		return
 	var is_boss: bool = enemy is CustodianEnemy
+	if is_boss and progress.memories.state(MemoryCatalog.CARILLON) == MemoryLedger.State.UNKNOWN:
+		expedition.loot.discover_memory(MemoryCatalog.CARILLON)
+		hud.show_notice("Ritrovato un carillon. Riportalo alla Soglia.", 4.0)
 	if is_boss and not gear_profile.unlocked_cores.has(PigmentCatalog.CRIMSON):
 		expedition.loot.discover_core(PigmentCatalog.CRIMSON)
-		hud.show_notice("Nucleo rosso recuperato. Estrai per stabilizzarlo.", 4.0)
+		hud.show_notice("Nucleo rosso recuperato · Carillon in custodia.", 4.0)
 	var data: LootDropData = LootRoller.roll(gear_catalog, expedition.graph.seed, expedition.run_id, expedition.current_id, enemy_slot, expedition.visited_ids.size(), is_boss, gear_profile.unlocked_cores.has(PigmentCatalog.AZURE))
 	_spawn_loot.call_deferred(level, data, enemy.position + Vector2(0,-20))
 
@@ -349,6 +390,12 @@ func _interact(point: InteractionPoint) -> void:
 	if point.needs_clear and level.remaining_enemies() > 0:
 		hud.show_notice("Dissolvi gli echi rimasti.")
 		return
+	if point.kind == InteractionPoint.Kind.ARTISAN:
+		_open_artisan(point)
+		return
+	if point.kind == InteractionPoint.Kind.RITUAL:
+		_open_ritual()
+		return
 	if point.kind == InteractionPoint.Kind.LAB:
 		_open_lab()
 		return
@@ -373,26 +420,120 @@ func _interact(point: InteractionPoint) -> void:
 	if point.dialogue != null:
 		_dialogue_point = point
 		var definition: DialogueDefinition = point.dialogue
-		if point.kind == InteractionPoint.Kind.CHILD and progress.flower_met and point.repeat_dialogue != null:
-			definition = point.repeat_dialogue
+		if point.kind == InteractionPoint.Kind.CHILD and progress.flower_met:
+			if progress.incarnation_number > 1 and progress.greeted_incarnation_id != progress.incarnation_id:
+				definition = FLOWER_REBIRTH
+			elif point.repeat_dialogue != null:
+				definition = point.repeat_dialogue
 		player.lock_input(true)
 		hud.start_dialogue(definition)
 
 func _on_dialogue_closed() -> void:
 	if is_instance_valid(_dialogue_point) and _dialogue_point.kind == InteractionPoint.Kind.CHILD:
-		if not progress.flower_met:
-			progress.flower_met = true
-			hud.show_notice("Una risonanza. Il varco è ora accessibile.", 4.0)
+		var first: bool = not progress.flower_met
+		if first or progress.greeted_incarnation_id != progress.incarnation_id:
+			var candidate: GearProfile = gear_profile.copy(gear_catalog)
+			if candidate != null:
+				candidate.story.flower_met = true
+				candidate.story.greeted_incarnation_id = candidate.story.incarnation_id
+				if _commit_profile(candidate) and first:
+					hud.show_notice("Una risonanza. Il varco è ora accessibile.", 4.0)
 	_dialogue_point = null
 	player.lock_input(false)
 	_update_objective(level.remaining_enemies())
+
+func _open_artisan(point: InteractionPoint) -> void:
+	var state: MemoryLedger.State = progress.memories.state(MemoryCatalog.CARILLON)
+	if state == MemoryLedger.State.UNKNOWN or state == MemoryLedger.State.RESTORED:
+		_dialogue_point = point
+		player.lock_input(true)
+		hud.start_dialogue(point.repeat_dialogue if state == MemoryLedger.State.RESTORED else point.dialogue)
+		return
+	var memory: MemoryDefinition = gear_catalog.memories.find(MemoryCatalog.CARILLON)
+	_decision_context = NarrativeDecision.ARTISAN
+	player.lock_input(true)
+	hud.show_prompt("")
+	var words: String = memory.archive_text if state == MemoryLedger.State.ARCHIVED else memory.offer_text
+	var disabled := PackedInt32Array([1]) if state == MemoryLedger.State.ARCHIVED else PackedInt32Array()
+	hud.decision.present(memory.artifact_name + " · " + memory.display_name, words, PackedStringArray(["Restituisci", "Affida all’Archivio", "Rimanda"]), disabled)
+
+func _open_ritual() -> void:
+	if progress.pending_ritual_run_id.is_empty():
+		hud.show_notice("Il santuario è quieto. Il rito si apre dopo il ritorno da una spedizione.")
+		return
+	_decision_context = NarrativeDecision.RITUAL
+	player.lock_input(true)
+	hud.show_prompt("")
+	hud.decision.present(
+		"Rito di restituzione",
+		"Puoi ancora esplorare il villaggio, affidare o restituire i ricordi e prepararti. Al termine del rito, le memorie che tengono insieme questo corpo si scioglieranno. Il fiore custodirà le tue esperienze; al santuario nascerà un'altra figura.",
+		PackedStringArray(["Concludi il rito", "Rimanda"])
+	)
+
+func _close_decision() -> void:
+	hud.decision.hide()
+	_decision_context = NarrativeDecision.NONE
+	player.lock_input(false)
+
+func _on_narrative_choice(index: int) -> void:
+	match _decision_context:
+		NarrativeDecision.ARTISAN:
+			if index == 2:
+				_close_decision()
+				return
+			var candidate: GearProfile = gear_profile.copy(gear_catalog)
+			var choice: MemoryLedger.Decision = MemoryLedger.Decision.RETURN if index == 0 else MemoryLedger.Decision.ARCHIVE
+			if candidate == null or not candidate.story.memories.resolve(MemoryCatalog.CARILLON, MemoryCatalog.ARTISAN, choice, gear_catalog.memories):
+				return
+			if not _commit_profile(candidate):
+				return
+			_close_decision()
+			_update_objective(level.remaining_enemies())
+			if choice == MemoryLedger.Decision.RETURN:
+				hud.show_notice("Memoria restituita con consenso. La bottega ritrova una tonalità.", 4.0)
+				var artisan: InteractionPoint = level.get_node("InteractionArtisan") as InteractionPoint
+				_dialogue_point = artisan
+				player.lock_input(true)
+				hud.start_dialogue(artisan.repeat_dialogue)
+			else:
+				hud.show_notice("Il carillon è custodito nell'Archivio. Potrà essere restituito in seguito.", 4.0)
+		NarrativeDecision.RITUAL:
+			if index == 0:
+				_complete_ritual()
+			else:
+				_close_decision()
+
+func _complete_ritual() -> void:
+	var candidate: GearProfile = gear_profile.copy(gear_catalog)
+	if candidate == null or not candidate.story.complete_ritual(progress.pending_ritual_run_id):
+		return
+	if not _commit_profile(candidate):
+		return
+	hud.decision.hide()
+	_decision_context = NarrativeDecision.NONE
+	_transitioning = true
+	player.lock_input(true)
+	player.visual.play_ritual()
+	feedback.play_dissolve(player)
+	hud.show_notice("Il corpo d'inchiostro si scioglie. Il fiore custodisce il viaggio.", 2.0)
+	await get_tree().create_timer(0.9, true, false, true).timeout
+	if is_inside_tree():
+		load_level("village", "RebirthSpawn")
+		hud.show_notice("Nuova incarnazione %d · Il fiore ricorda." % progress.incarnation_number, 4.0)
 
 func _update_objective(count: int) -> void:
 	match level.level_id:
 		"archive":
 			hud.update_objective("Trova l'uscita dall'Archivio" if count > 0 else "Raggiungi il varco verso la superficie")
 		"village":
-			if progress.last_expedition != null and progress.flower_met:
+			if not progress.pending_ritual_run_id.is_empty():
+				if progress.memories.state(MemoryCatalog.CARILLON) == MemoryLedger.State.HELD:
+					hud.update_objective("Carillon · Artigiano o Archivio, poi rito al santuario")
+				else:
+					hud.update_objective("Ritorno riuscito · Concludi il rito al santuario")
+			elif progress.flower_met and progress.incarnation_number > 1 and progress.greeted_incarnation_id != progress.incarnation_id:
+				hud.update_objective("Nuova incarnazione · La bambina ti attende")
+			elif progress.last_expedition != null and progress.flower_met:
 				hud.update_objective("Ultima spedizione conclusa · Raggiungi il varco")
 			elif progress.trial_completed:
 				hud.update_objective("La prova è compiuta. Esplora la piazza o ripeti la spedizione.")
@@ -436,13 +577,16 @@ func start_expedition(requested_seed: int = -1) -> void:
 	if expedition != null:
 		hud.show_notice("Una spedizione è già in corso.", 2.0)
 		return
+	if not progress.pending_ritual_run_id.is_empty():
+		hud.show_notice("Concludi il rito al santuario prima di un nuovo viaggio.", 3.2)
+		return
 	var seed_value: int = requested_seed if requested_seed >= 0 else int(randi() & 0x7fffffff)
 	var graph: ExpeditionGraph = ExpeditionGenerator.generate(expedition_catalog, seed_value)
 	if graph == null:
 		push_error("Expedition catalog or graph failed validation.")
 		hud.show_notice("Impossibile aprire il varco. Catalogo da verificare.")
 		return
-	expedition = ExpeditionState.new(graph, player.health.maximum)
+	expedition = ExpeditionState.new(graph, player.health.maximum, progress.incarnation_id)
 	_sandbox_arrival = ""
 	_enter_expedition_room()
 
@@ -488,37 +632,36 @@ func _advance_expedition(route_index: int) -> void:
 	else:
 		hud.show_notice("Il passaggio non è ancora accessibile.")
 
-func _store_expedition_result(result: ExpeditionResult) -> void:
-	if result == null:
-		return
-	progress.last_expedition = result
-	if result.extracted:
-		progress.completed_expeditions += 1
-		if result.boss_defeated:
-			progress.trial_completed = true
-
 func _end_expedition(extracted: bool) -> void:
 	if expedition == null:
 		return
 	_record_room_clear()
 	expedition.record_health(player.health.current)
-	if extracted and expedition.can_extract() and not gear_profile.claimed_run_ids.has(expedition.run_id):
-		var candidate: GearProfile = gear_profile.copy(gear_catalog)
-		if candidate == null or not candidate.claim(expedition.run_id, expedition.loot, gear_catalog):
-			hud.show_notice("Il bottino non è valido. Estrazione sospesa.")
-			return
-		if not _commit_profile(candidate):
-			return
-	var result: ExpeditionResult = expedition.finish(extracted)
+	var result: ExpeditionResult = expedition.preview_result(extracted)
 	if result == null:
 		hud.show_notice("L'estrazione non è ancora disponibile.")
 		return
-	_store_expedition_result(result)
+	var candidate: GearProfile = gear_profile.copy(gear_catalog)
+	var valid: bool = false
+	if candidate != null:
+		if extracted:
+			valid = candidate.claim(expedition.run_id, expedition.loot, gear_catalog) and candidate.story.record_return(result)
+		else:
+			valid = candidate.story.record_failure(result)
+	if not valid or not _commit_profile(candidate):
+		_transitioning = false
+		hud.show_notice("Salvataggio non riuscito. Riprova il varco; dopo una sconfitta premi R.", 5.0)
+		return
+	expedition.finish(extracted)
 	expedition = null
-	load_level("village", "ReturnSpawn")
+	load_level("village", "ReturnSpawn" if extracted else "RebirthSpawn")
 	var notice: String = result.summary() + "  ·  Seed " + str(result.seed)
-	if result.extracted and result.pending_cores.has(PigmentCatalog.CRIMSON):
+	if result.extracted and result.pending_memories.has(MemoryCatalog.CARILLON):
+		notice = "Carillon custodito. Visita l'artigiano. " + notice
+	elif result.extracted and result.pending_cores.has(PigmentCatalog.CRIMSON):
 		notice = "Nucleo rosso stabilizzato. " + notice
+	elif not result.extracted:
+		notice = "Nuova incarnazione %d. " % progress.incarnation_number + notice
 	hud.show_notice(notice, 5.0)
 
 func _update_expedition_objective(count: int) -> void:

@@ -19,12 +19,19 @@ var _dead: bool
 var _clock: float
 var _stride_phase: float
 var _landing: float = 0.0
+var _ritual_age: float = -1.0
+
+func play_ritual() -> void:
+	_ritual_age = 0.0
+	queue_redraw()
 
 func play_landing() -> void:
 	_landing = 0.21
 
 func present(delta: float, facing: int, velocity: Vector2, grounded: bool, dash: bool, slide: bool, attack: AttackRunner, weapon: WeaponDefinition, invincible: float, dead: bool) -> void:
 	_clock += delta
+	if _ritual_age >= 0.0:
+		_ritual_age += delta
 	_stride_phase += delta * absf(velocity.x) * 0.064
 	_landing = maxf(0.0, _landing - delta)
 	_facing = facing
@@ -39,6 +46,18 @@ func present(delta: float, facing: int, velocity: Vector2, grounded: bool, dash:
 	queue_redraw()
 
 func _draw() -> void:
+	if _ritual_age >= 0.0:
+		var progress: float = clampf(_ritual_age / 0.8, 0.0, 1.0)
+		if progress < 0.5:
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(_facing, 1.0))
+			_draw_silhouette(Color(INK,1.0-progress*2.0), Color(RIM,1.0-progress*2.0), 0.0,0.0,false)
+			draw_set_transform(Vector2.ZERO)
+		for i: int in range(24):
+			var angle: float = i * 2.4
+			var start := Vector2(sin(angle)*16, -i*2.3)
+			var spread := Vector2(cos(angle)*65, -35 - sin(angle)*22)
+			draw_rect(Rect2(start + spread*progress, Vector2(4,4)), Color(INK,1.0-progress))
+		return
 	if _dead:
 		for i: int in range(10):
 			draw_rect(Rect2(Vector2(sin(i * 3.1) * 25, -12 - i * 4), Vector2(5, 5)), INK)

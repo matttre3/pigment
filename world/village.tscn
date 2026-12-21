@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://world/prototype_level.gd" id="1"]
 [ext_resource type="Script" path="res://assets/world_backdrop.gd" id="2"]
@@ -9,6 +9,10 @@
 [ext_resource type="Resource" path="res://data/flower_first.tres" id="7"]
 [ext_resource type="Resource" path="res://data/flower_again.tres" id="8"]
 [ext_resource type="Resource" path="res://data/archivist.tres" id="9"]
+[ext_resource type="Script" path="res://assets/memory_workshop.gd" id="10"]
+[ext_resource type="Resource" path="res://data/memories/artisan_idle.tres" id="11"]
+[ext_resource type="Resource" path="res://data/memories/artisan_restored.tres" id="12"]
+
 [sub_resource type="RectangleShape2D" id="p0"]
 size = Vector2(2290, 180)
 [sub_resource type="RectangleShape2D" id="p1"]
@@ -42,6 +46,14 @@ position = Vector2(105, 560)
 
 [node name="ReturnSpawn" type="Marker2D" parent="."]
 position = Vector2(1940, 560)
+
+[node name="RebirthSpawn" type="Marker2D" parent="."]
+position = Vector2(480, 500)
+
+[node name="Workshop" type="Node2D" parent="."]
+position = Vector2(835, 560)
+z_index = -1
+script = ExtResource("10")
 
 [node name="Terrain" type="Node2D" parent="."]
 
@@ -241,4 +253,19 @@ position = Vector2(1750, 560)
 kind = 5
 radius = 90.0
 action_name = "Altare sperimentale blu"
+needs_flower = true
+
+[node name="InteractionArtisan" parent="." instance=ExtResource("6")]
+position = Vector2(860, 560)
+kind = 6
+radius = 88.0
+action_name = "Parla con l'artigiano"
+dialogue = ExtResource("11")
+repeat_dialogue = ExtResource("12")
+
+[node name="InteractionRitual" parent="." instance=ExtResource("6")]
+position = Vector2(410, 500)
+kind = 7
+radius = 76.0
+action_name = "Rito del santuario"
 needs_flower = true

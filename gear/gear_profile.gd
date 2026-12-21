@@ -1,7 +1,7 @@
 class_name GearProfile
 extends RefCounted
 
-const SAVE_VERSION: int = 2
+const SAVE_VERSION: int = 3
 
 var items: Array[GearItem] = []
 var equipped_uid: String
@@ -10,6 +10,7 @@ var claimed_run_ids := PackedStringArray()
 var unlocked_cores := PackedStringArray()
 var learned_recipes := PackedStringArray()
 var fragments: PigmentStock = PigmentStock.new()
+var story: HubProgress = HubProgress.new()
 
 static func starting(catalog: GearCatalog) -> GearProfile:
 	var profile := GearProfile.new()
@@ -54,6 +55,9 @@ func claim(run_id: String, loot: RunLoot, catalog: GearCatalog) -> bool:
 	for id: String in loot.pending_cores:
 		if catalog.pigments == null or not catalog.pigments.is_core(id):
 			return false
+	for id: String in loot.pending_memories:
+		if catalog.memories.find(id) == null:
+			return false
 	var pending := PackedStringArray()
 	for item: GearItem in loot.items:
 		if not catalog.validates(item) or find_item(item.uid) != null or pending.has(item.uid):
@@ -65,7 +69,10 @@ func claim(run_id: String, loot: RunLoot, catalog: GearCatalog) -> bool:
 	for id: String in loot.pending_cores:
 		if not unlocked_cores.has(id):
 			unlocked_cores.append(id)
+	for id: String in loot.pending_memories:
+		story.memories.receive(id, catalog.memories)
 	claimed_run_ids.append(run_id)
+	story.completed_expeditions = claimed_run_ids.size()
 	return true
 
 func has_cores(definition: PigmentDefinition) -> bool:
@@ -124,7 +131,8 @@ func to_data() -> Dictionary:
 		"claimed_run_ids": Array(claimed_run_ids),
 		"unlocked_cores": Array(unlocked_cores),
 		"learned_recipes": Array(learned_recipes),
-		"fragments": fragments.to_data()
+		"fragments": fragments.to_data(),
+		"story": story.to_data()
 	}
 
 static func from_data(catalog: GearCatalog, data: Variant) -> GearProfile:
@@ -167,6 +175,12 @@ static func from_data(catalog: GearCatalog, data: Variant) -> GearProfile:
 			if not id is String or catalog.pigments.recipe_for(id) == null or profile.learned_recipes.has(id) or not profile.has_cores(catalog.pigments.find(id)):
 				return null
 			profile.learned_recipes.append(id)
+	if version >= 3:
+		profile.story = HubProgress.from_data(catalog, data.get("story"), profile.claimed_run_ids)
+		if profile.story == null:
+			return null
+	else:
+		profile.story.completed_expeditions = profile.claimed_run_ids.size()
 	for item: GearItem in profile.items:
 		if not item.infusion_id.is_empty():
 			if not profile.has_cores(catalog.pigments.find(item.infusion_id)):

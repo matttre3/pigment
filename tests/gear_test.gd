@@ -101,6 +101,14 @@ func _live_loot() -> void:
 	_check(restored.equipped_uid == acquired_uid and restored.equipped().upgrade_level == 1, "Live transaction survives reload")
 	var stable_count: int = restored.items.size()
 	var stable_dust: int = restored.dust
+	game.progress.flower_met = true
+	var ritual: InteractionPoint = game.level.get_node("InteractionRitual") as InteractionPoint
+	game.player.position = ritual.position
+	game.player.velocity = Vector2.ZERO
+	await _frames(3)
+	await _action("interact")
+	game.hud.decision.buttons[0].pressed.emit()
+	await create_timer(1.1, true, false, true).timeout
 	game.start_expedition(11)
 	await _frames(4)
 	await _portal(game, 0)

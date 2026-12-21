@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="GearCatalog" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="GearCatalog" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://gear/gear_catalog.gd" id="1"]
 [ext_resource type="Script" path="res://gear/item_definition.gd" id="2"]
@@ -7,6 +7,8 @@
 [ext_resource type="Resource" path="res://data/scythe.tres" id="5"]
 
 [ext_resource type="Resource" path="res://data/pigments/catalog.tres" id="6"]
+
+[ext_resource type="Resource" path="res://data/memories/catalog.tres" id="7"]
 
 [sub_resource type="Resource" id="Blade"]
 script = ExtResource("2")
@@ -50,5 +52,6 @@ weight = 24
 [resource]
 script = ExtResource("1")
 pigments = ExtResource("6")
+memories = ExtResource("7")
 definitions = Array[ExtResource("2")]([SubResource("Blade"), SubResource("Scythe")])
 affix_definitions = Array[ExtResource("3")]([SubResource("Force"), SubResource("Swiftness"), SubResource("Impact")])

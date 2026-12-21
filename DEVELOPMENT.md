@@ -1,5 +1,23 @@
 # Project Pigment — sviluppo
 
+## Iterazione 0.6 — Memorie e incarnazioni
+
+- Memoria nominata unica, il carillon e la melodia dell'artigiano. Il Custode la libera durante il viaggio; la sconfitta prima dell'estrazione non la stabilizza. Dopo il ritorno si può restituire con il consenso esplicito del proprietario, affidare all'Archivio o rimandare. Una memoria archiviata può essere restituita successivamente.
+- L'artigiano cambia dialogo e la sua bottega recupera selettivamente colore. Il fiore mostra le tracce delle incarnazioni, i nuclei acquisiti e la fusione scoperta; ogni nuova figura ha un saluto dedicato.
+- Ritorno riuscito e dissoluzione prematura sono esiti distinti. Nel primo caso il corpo resta disponibile per inventario, laboratorio e ricordi. Il rito deliberato conclude quel viaggio, scioglie il corpo e genera la nuova incarnazione nel santuario. Nel secondo caso la nascita avviene al ritorno dopo la perdita volatile.
+- Profilo JSON v3 con memoria unica, consenso/archivio, incarnazione, tracce, flag narrativi, risultato, estrazioni e sconfitte, ledger dei riti conclusi, stato di rito in attesa. Migrazione v1/v2 conserva il deposito, i pigmenti e i claim esistenti.
+- Il risultato terminale è calcolato prima della scrittura: bottino e ritorno narrativo condividono una transazione atomica. Il rito salva la nuova incarnazione prima della breve dissoluzione visiva; riavviando il gioco il rito non viene ripetuto. Una sconfitta non conferma automaticamente memorie o bottino. Il salvataggio fallito lascia il viaggio riprovabile.
+
+### Verifiche v0.6
+
+- Regressione v0.1–0.5: 81 controlli di controller/prologo, 58 controlli di spedizione e rito, 33 di loot, 41 pigmenti.
+- Suite `tests/narrative_test.gd`: **34 controlli superati**, migrazione, unicità, consenso, affidamento reversibile, sconfitta, ritorno, caricamento di rito pendente, restituzione, rito deliberato, rinascita e continuità del fiore.
+- Scene narrative, scelta, bottega restaurata e dissoluzione verificate nel renderer Compatibility su Apple M1.
+
+### Ripresa esatta · v0.7 Vertical slice
+
+La successione narrativa e i sistemi richiesti sono ora integrati. Consolidare la prima esperienza completa con una direzione visiva pixel/ink originale, varietà ambientale leggibile nei moduli, HUD, anticipazioni e audio più riconoscibili, e verificarla con un percorso reale dal risveglio attraverso villaggio, spedizione, Custode, bottino, nucleo, memoria, ritorno e incarnazione. Mantenere i parametri modificabili, la migrazione dei profili e le suite di regressione. Il timing del primo vertical slice è un obiettivo di playtest, non una durata rigida. Documentare ciò che resta da rifinire prima della produzione.
+
 ## Iterazione 0.5 — Sistema dei pigmenti
 
 - Nucleo rosso acquisibile dal Custode al termine riuscito della spedizione. Frammenti fisici raccolti come bottino volatile e stabilizzati nella stessa transazione idempotente dell'estrazione.
@@ -41,7 +59,7 @@ Integrare una memoria nominata unica (carillon dell'artigiano) recuperata dal Cu
 
 Implementare il primo nucleo rosso in relazione alla vittoria sul Custode e all'estrazione, distinguendo sblocco di nucleo, frammenti volatili e infusione sull'istanza. Usare il profilo locale già introdotto e migrarne esplicitamente la versione, accettando i salvataggi v1. Aggiungere una tecnica di prova che cambia con il rosso e un secondo nucleo blu ottenibile in un contesto sperimentale, con fusione viola commutativa, costo e anteprima. Le quattro famiglie e l'economia definitiva rimangono proposte. Validare il trasferimento idempotente di frammenti, la sconfitta e il mantenimento dei percorsi con abilità base. Aggiornare le suite e il profilo transazionale; poi v0.6 restituzione e incarnazioni.
 
-Il promemoria di ripresa orario è attivo nella chat. Il checkpoint corrente è la v0.5 completata sulla branch main; continuare dal commit più recente.
+Il promemoria di ripresa orario è attivo nella chat. Il checkpoint corrente è la v0.6 completata sulla branch main; continuare dal commit più recente.
 
 ## Iterazione 0.3 — Prima spedizione
 
@@ -169,13 +187,13 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 - Suite di integrazione `tests/prototype_test.gd` su controller, componenti, combattimento, percorso, dialogo, varchi e morte: **54 controlli superati, 0 fallimenti**.
 - Verifica del renderer Compatibility su Apple M1, cattura e ispezione di Archivio, sandbox, villaggio, dialogo e arena.
 
-## Limiti attuali (v0.5)
+## Limiti attuali (v0.6)
 
 - Feeling e bilanciamento richiedono ulteriori sessioni di playtest umano; l'input gamepad è configurato ma resta da provare con hardware fisico.
 - Placeholder grafici e animazioni semplificate. Gli effetti sonori sintetici restano da rifinire insieme all’identità audio.
-- La storia resta in memoria durante la sessione. Equipaggiamento e polvere sono persistenti nel profilo locale.
+- Il progresso è persistente nel profilo locale; il viaggio attivo viene abbandonato al riavvio. La durata e l’equilibrio delle spedizioni richiedono playtest.
 - La camera e le collisioni sono tarate sulle dimensioni iniziali di questa mappa e del personaggio.
-- L’estrazione distingue successo e sconfitta. La restituzione dei ricordi, la dissoluzione rituale e il profilo persistente saranno consolidati nelle milestone successive.
+- È disponibile una memoria nominata con due esiti e un rito. Ulteriori storie, pigmenti e sviluppi del villaggio appartengono alla produzione.
 
 ## Prossime milestone
 
@@ -183,5 +201,5 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 2. **v0.3 Spedizione a stanze modulari — implementata.** Grafo, seed riproducibili, connessioni e spawn validati, ciclo di estrazione e morte.
 3. **v0.4 Loot ed equipaggiamenti — implementata.** Definizioni, istanze rollate, drop, inventario, deposito e potenziamento.
 4. **v0.5 Pigmenti — implementata.** Nuclei stabili, frammenti, infusioni e fusione di prova, con bilanciamento da validare.
-5. **v0.6 Villaggio e narrazione persistente.** Memoria nominata, consenso, rito conclusivo, dissoluzione, rinascita e profilo locale versionato.
+5. **v0.6 Villaggio e narrazione persistente — implementata.** Memoria nominata, consenso, rito conclusivo, dissoluzione, rinascita e profilo locale versionato.
 6. **v0.7 Vertical slice e polish.** Animazioni, sprite originali, effetti, suono e UX accessibile a partire da meccaniche validate.

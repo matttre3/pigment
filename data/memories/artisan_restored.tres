@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="DialogueDefinition" load_steps=2 format=3]
+[ext_resource type="Script" path="res://narrative/dialogue_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "L'artigiano"
+lines = Array[String](["Ricordo le mani di mia figlia attorno al carillon. Quando la musica finiva, mi chiedeva di ricaricarlo.", "Mi manca. Fa male ricordarlo. Voglio comunque tenere accesa la luce della bottega.", "Oggi proverò a costruirne un altro."])

@@ -7,6 +7,7 @@ const REFUGE_HEAL: int = 2
 
 var graph: ExpeditionGraph
 var run_id: String
+var incarnation_id: String
 var status: Status = Status.ACTIVE
 var current_id: int = 0
 var maximum_health: int
@@ -15,11 +16,12 @@ var visited_ids: PackedInt32Array = PackedInt32Array([0])
 var cleared_ids: PackedInt32Array = []
 var loot: RunLoot = RunLoot.new()
 
-func _init(layout: ExpeditionGraph, max_health: int) -> void:
+func _init(layout: ExpeditionGraph, max_health: int, body_id: String = "") -> void:
 	graph = layout
 	maximum_health = max_health
 	health = max_health
 	run_id = Crypto.new().generate_random_bytes(16).hex_encode()
+	incarnation_id = body_id if not body_id.is_empty() else Crypto.new().generate_random_bytes(16).hex_encode()
 
 func current_room() -> ExpeditionGraph.Room:
 	return graph.rooms[current_id]
@@ -53,12 +55,12 @@ func advance(route_index: int) -> bool:
 		health = mini(maximum_health, health + REFUGE_HEAL)
 	return true
 
-func finish(extracted: bool) -> ExpeditionResult:
+func preview_result(extracted: bool) -> ExpeditionResult:
 	if status != Status.ACTIVE or (extracted and not can_extract()):
 		return null
-	status = Status.EXTRACTED if extracted else Status.FAILED
 	var result := ExpeditionResult.new()
 	result.run_id = run_id
+	result.incarnation_id = incarnation_id
 	result.seed = graph.seed
 	result.extracted = extracted
 	result.boss_defeated = cleared_ids.has(graph.boss_id)
@@ -70,4 +72,11 @@ func finish(extracted: bool) -> ExpeditionResult:
 	result.crimson_fragments = loot.fragments.crimson
 	result.azure_fragments = loot.fragments.azure
 	result.pending_cores = loot.pending_cores.duplicate()
+	result.pending_memories = loot.pending_memories.duplicate()
+	return result
+
+func finish(extracted: bool) -> ExpeditionResult:
+	var result: ExpeditionResult = preview_result(extracted)
+	if result != null:
+		status = Status.EXTRACTED if extracted else Status.FAILED
 	return result

@@ -20,6 +20,7 @@ signal dialogue_closed
 @onready var fade: ColorRect = $Interface/Fade
 @onready var inventory: GearInventoryPanel = $Interface/Inventory
 @onready var lab: PigmentLabPanel = $Interface/PigmentLab
+@onready var decision: NarrativeChoicePanel = $Interface/NarrativeChoice
 
 var _dialogue: DialogueDefinition
 var _index: int
@@ -65,7 +66,7 @@ func update_objective(text: String) -> void:
 
 func show_prompt(text: String) -> void:
 	prompt.text = text
-	prompt.visible = not text.is_empty() and not is_dialogue_open() and not inventory.visible and not lab.visible
+	prompt.visible = not text.is_empty() and not is_dialogue_open() and not inventory.visible and not lab.visible and not decision.visible
 
 func show_notice(text: String, duration: float = 2.7) -> void:
 	notice.text = text

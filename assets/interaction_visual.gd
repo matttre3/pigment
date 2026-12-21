@@ -3,6 +3,10 @@ extends Node2D
 
 var kind: int = 0
 var resonant: bool = false
+var flower_traces: int = 0
+var flower_blue: bool = false
+var flower_violet: bool = false
+var flower_red: bool = false
 var _time: float
 
 func _process(delta: float) -> void:
@@ -28,6 +32,14 @@ func _draw() -> void:
 				var angle: float = i * TAU / 5.0
 				draw_circle(Vector2(23,-43)+Vector2.from_angle(angle)*5,4.6,Color("#d52336"))
 			draw_circle(Vector2(23,-43),3.0,Color("#8d1323"))
+			if flower_traces > 0:
+				draw_circle(Vector2(17,-51),4.0,Color("#b94438"))
+			if flower_red:
+				draw_circle(Vector2(27,-52),4.0,Color("#d52336"))
+			if flower_blue:
+				draw_circle(Vector2(34,-47),4.0,PigmentCatalog.AZURE_COLOR)
+			if flower_violet:
+				draw_circle(Vector2(32,-37),4.0,Color("#8542bf"))
 		1:
 			draw_rect(Rect2(-44,-104,88,104),grey)
 			draw_circle(Vector2(0,-104),44,grey)
@@ -60,3 +72,16 @@ func _draw() -> void:
 			draw_rect(Rect2(-28,-20,56,20),ink)
 			draw_colored_polygon(PackedVector2Array([Vector2(0,-72),Vector2(15,-49),Vector2(0,-26),Vector2(-15,-49)]),PigmentCatalog.AZURE_COLOR if resonant else grey)
 			draw_circle(Vector2(0,-49),4,ivory)
+
+		6:
+			draw_circle(Vector2(0,-54),11,grey)
+			draw_arc(Vector2(0,-57),12,PI,TAU,20,ivory,3,true)
+			draw_colored_polygon(PackedVector2Array([Vector2(-10,-44),Vector2(-19,-24),Vector2(-20,0),Vector2(19,0),Vector2(16,-25),Vector2(10,-44)]),ink)
+			draw_rect(Rect2(-15,-33,30,9),Color("#b94438") if resonant else grey)
+			draw_line(Vector2(11,-22),Vector2(21,-10),grey,5)
+		7:
+			draw_rect(Rect2(-25,-15,50,15),ink)
+			draw_arc(Vector2(0,-15),23,PI,TAU,25,grey,5,true)
+			draw_arc(Vector2(0,-15),15,PI,TAU,25,ivory,2,true)
+			if resonant:
+				draw_circle(Vector2(0,-34),5,Color("#d52336"))

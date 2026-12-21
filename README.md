@@ -1,6 +1,6 @@
 # Project Pigment
 
-**Prototipo giocabile 0.5 — Pigmenti.** Action roguelite platformer 2D single player, offline, sviluppato in Godot 4 e GDScript tipizzato.
+**Prototipo giocabile 0.6 — Memorie e incarnazioni.** Action roguelite platformer 2D single player, offline, sviluppato in Godot 4 e GDScript tipizzato.
 
 Una figura d'inchiostro si risveglia fra le urne dell'Archivio. Attraversa le rovine, incontra la bambina del fiore rosso e intraprende una spedizione negli Archivi. Le stanze costruite a mano vengono collegate da un grafo riproducibile, con un bivio, un riparo e il Custode del Lutto.
 
@@ -64,7 +64,7 @@ Le due armi hanno anche attacchi aerei dedicati. Cambiale con Q / LB nel villagg
 - **Camera degli echi (F6)**. Arena sperimentale indipendente con i tre archetipi della v0.2.
 - **Sandbox**. F2 apre il percorso di salto, coyote time, dash e pareti; F3 ti porta direttamente alle tre postazioni di combattimento. R ripristina la zona di partenza selezionata e gli echi.
 
-Le stanze della spedizione condividono la salute. Il riparo recupera fino a due punti salute e offre un'estrazione anticipata. La vittoria sul Custode apre l'estrazione finale. La morte negli Archivi interrompe la spedizione e ti riporta al villaggio con un nuovo corpo. Il contatore delle estrazioni e il risultato dell'ultimo viaggio sono conservati durante la sessione. Nei livelli di prova R ripristina la stanza.
+Le stanze della spedizione condividono la salute. Il riparo recupera fino a due punti salute e offre un'estrazione anticipata. La vittoria sul Custode apre l'estrazione finale. La morte negli Archivi interrompe la spedizione e ti riporta al villaggio con un nuovo corpo. Il risultato dell'ultimo viaggio, il corpo attuale e il contatore delle estrazioni sono salvati. Nei livelli di prova R ripristina la stanza.
 
 ### Bottino e deposito
 
@@ -86,6 +86,14 @@ Interagisci con il **laboratorio** nella zona delle botteghe per scegliere un'is
 
 La fusione rosso-blu è commutativa. Il profilo versione 2 conserva nuclei, frammenti, conoscenza della fusione e infusioni delle singole armi. I salvataggi versione 1 vengono caricati e migrati al primo salvataggio successivo. P, R e B nell'HUD indicano polvere e frammenti rossi e blu.
 
+### Memorie, consenso e incarnazioni
+
+La prima vittoria sul Custode recupera il carillon dell'artigiano, una memoria nominata unica. La memoria si stabilizza all'estrazione. Nel villaggio puoi restituirla all'artigiano con il suo consenso, affidarla all'Archivio oppure rimandare. La restituzione trasforma la bottega e il suo dialogo.
+
+Dopo il ritorno puoi sistemare l'equipaggiamento e le memorie. Per partire ancora visita il rito presso il santuario e conferma la dissoluzione intenzionale. La nuova figura emerge accanto alla bambina, il cui fiore conserva le tracce delle incarnazioni. Una sconfitta durante la spedizione genera invece una nuova incarnazione prematura e perde il bottino volatile.
+
+Il profilo locale versione 3 conserva lo stato narrativo, il carillon, la storia delle incarnazioni e il rito in attesa. Se chiudi dopo l'estrazione, la riapertura riprende dallo stesso viaggio concluso. F1 riapre il prologo di prova e conserva il profilo. Le versioni 1 e 2 dei salvataggi sono migrate esplicitamente.
+
 ### Seed riproducibili
 
 L'HUD mostra il seed e il numero di stanze visitate. Il generatore sceglie i moduli da nove scene manuali e costruisce un percorso diretto con una diramazione e una convergenza al riparo. Percorsi diversi possono richiedere più combattimenti o salti.
@@ -105,7 +113,7 @@ Per riprodurre un seed, nell'Inspector di Game (scene game.tscn e sandbox_game.t
 | `gear/` | Archetipi e istanze, affissi, RNG drop, deposito e transazioni di salvataggio locale. |
 | `pigments/` | Nuclei, frammenti, ricette e combattimento infuso. |
 | `narrative/` | Resource per i dialoghi. |
-| `hub/` | Stato narrativo del villaggio durante la sessione. |
+| `hub/` | Stato narrativo persistente, reincarnazioni, risultato e chiusura del viaggio. |
 | `ui/` | HUD, salute, obiettivi, prompt e dialoghi. |
 | `data/` | Resource editabili per moveset, attacchi e dialoghi. |
 | `assets/` | Rappresentazioni visive, effetti d’impatto e feedback audio originali e provvisori. |
@@ -123,6 +131,7 @@ godot --headless --path . --script res://tests/prototype_test.gd
 godot --headless --path . --script res://tests/expedition_test.gd
 godot --headless --path . --script res://tests/gear_test.gd
 godot --headless --path . --script res://tests/pigment_test.gd
+godot --headless --path . --script res://tests/narrative_test.gd
 ```
 
 Le suite eseguono scenari sulle scene effettive e terminano con codice diverso da zero se almeno un controllo fallisce. Includono InputMap, movimento, collisioni, combattimento, dialogo, determinismo del grafo, traversabilità dei moduli, salute fra stanze, boss, estrazione, morte, drop, potenziamenti e salvataggi.

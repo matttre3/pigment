@@ -5,6 +5,7 @@ var items: Array[GearItem] = []
 var dust: int = 0
 var fragments: PigmentStock = PigmentStock.new()
 var pending_cores := PackedStringArray()
+var pending_memories := PackedStringArray()
 var _collected_ids := PackedStringArray()
 
 func collect(drop: LootDropData) -> bool:
@@ -23,3 +24,7 @@ func summary() -> String:
 func discover_core(id: String) -> void:
 	if not pending_cores.has(id):
 		pending_cores.append(id)
+
+func discover_memory(id: String) -> void:
+	if not pending_memories.has(id):
+		pending_memories.append(id)

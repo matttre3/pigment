@@ -1,9 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/gear_inventory.tscn" id="2"]
 
 [ext_resource type="PackedScene" path="res://ui/pigment_lab.tscn" id="3"]
+
+[ext_resource type="PackedScene" path="res://ui/narrative_choice.tscn" id="4"]
 
 [sub_resource type="StyleBoxFlat" id="Dialogue"]
 bg_color = Color(0.15,0.145,0.13,0.96)
@@ -219,6 +221,8 @@ text = ""
 [node name="Inventory" parent="Interface" instance=ExtResource("2")]
 
 [node name="PigmentLab" parent="Interface" instance=ExtResource("3")]
+
+[node name="NarrativeChoice" parent="Interface" instance=ExtResource("4")]
 
 [node name="Fade" type="ColorRect" parent="Interface"]
 layout_mode = 1

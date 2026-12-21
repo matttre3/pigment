@@ -3,6 +3,7 @@ extends Node2D
 
 var kind: int = 0
 var resonant: bool = false
+var locked: bool = false
 var flower_traces: int = 0
 var flower_blue: bool = false
 var flower_violet: bool = false

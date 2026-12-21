@@ -6,13 +6,17 @@ extends Node2D
 	set(value):
 		footprint = value
 		queue_redraw()
+@export var compact_size: Vector2i = Vector2i.ZERO:
+	set(value):
+		compact_size = value
+		queue_redraw()
 @export_enum("Archive","Village","Refuge","Custodian","Sandbox") var style: int = 0:
 	set(value):
 		style = value
 		queue_redraw()
 
 func _draw() -> void:
-	var cell_size := Vector2(ExpeditionRoomDefinition.CELL_SIZE)
+	var cell_size := Vector2(compact_size if compact_size != Vector2i.ZERO else ExpeditionRoomDefinition.CELL_SIZE)
 	var base: Color = Color("#d0cbbd")
 	if style == 1 or style == 2:
 		base = Color("#e0d9c9")

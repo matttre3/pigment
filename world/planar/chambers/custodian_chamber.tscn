@@ -1,0 +1,135 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://world/prototype_level.gd" id="level"]
+[ext_resource type="Script" path="res://assets/planar_floor.gd" id="floor"]
+[ext_resource type="Script" path="res://assets/planar_wall.gd" id="wall"]
+[ext_resource type="PackedScene" path="res://world/planar_interaction.tscn" id="point"]
+[ext_resource type="PackedScene" path="res://enemies/planar_custodian.tscn" id="custodian"]
+
+[sub_resource type="RectangleShape2D" id="wall0"]
+size = Vector2(32, 540)
+
+[sub_resource type="RectangleShape2D" id="wall1"]
+size = Vector2(32, 540)
+
+[sub_resource type="RectangleShape2D" id="wall2"]
+size = Vector2(960, 32)
+
+[sub_resource type="RectangleShape2D" id="wall3"]
+size = Vector2(960, 32)
+
+[sub_resource type="RectangleShape2D" id="wall4"]
+size = Vector2(108, 96)
+
+[sub_resource type="RectangleShape2D" id="wall5"]
+size = Vector2(108, 96)
+
+[node name="Chamber" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("level")
+planar = true
+chamber = true
+title = "Cripta del Lutto"
+level_id = "expedition"
+bounds = Rect2i(0, 0, 960, 540)
+
+[node name="Floor" type="Node2D" parent="."]
+z_index = -20
+script = ExtResource("floor")
+footprint = Array[Vector2i]([Vector2i(0, 0)])
+compact_size = Vector2i(960, 540)
+style = 3
+
+[node name="Spawn" type="Marker2D" parent="."]
+position = Vector2(480, 444)
+
+[node name="Terrain" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Wall0" type="StaticBody2D" parent="Terrain"]
+position = Vector2(16, 270)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Wall0"]
+shape = SubResource("wall0")
+
+[node name="Surface" type="Node2D" parent="Terrain/Wall0"]
+script = ExtResource("wall")
+size = Vector2(32, 540)
+height = 42.0
+
+[node name="Wall1" type="StaticBody2D" parent="Terrain"]
+position = Vector2(944, 270)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Wall1"]
+shape = SubResource("wall1")
+
+[node name="Surface" type="Node2D" parent="Terrain/Wall1"]
+script = ExtResource("wall")
+size = Vector2(32, 540)
+height = 42.0
+
+[node name="Wall2" type="StaticBody2D" parent="Terrain"]
+position = Vector2(480, 16)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Wall2"]
+shape = SubResource("wall2")
+
+[node name="Surface" type="Node2D" parent="Terrain/Wall2"]
+script = ExtResource("wall")
+size = Vector2(960, 32)
+height = 55.0
+
+[node name="Wall3" type="StaticBody2D" parent="Terrain"]
+position = Vector2(480, 524)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Wall3"]
+shape = SubResource("wall3")
+
+[node name="Surface" type="Node2D" parent="Terrain/Wall3"]
+script = ExtResource("wall")
+size = Vector2(960, 32)
+height = 34.0
+
+[node name="Wall4" type="StaticBody2D" parent="Terrain"]
+position = Vector2(140, 270)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Wall4"]
+shape = SubResource("wall4")
+
+[node name="Surface" type="Node2D" parent="Terrain/Wall4"]
+script = ExtResource("wall")
+size = Vector2(108, 96)
+height = 60.0
+
+[node name="Wall5" type="StaticBody2D" parent="Terrain"]
+position = Vector2(820, 270)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Wall5"]
+shape = SubResource("wall5")
+
+[node name="Surface" type="Node2D" parent="Terrain/Wall5"]
+script = ExtResource("wall")
+size = Vector2(108, 96)
+height = 60.0
+
+[node name="Echo0" parent="." instance=ExtResource("custodian")]
+position = Vector2(480, 245)
+
+[node name="Extract" parent="." instance=ExtResource("point")]
+position = Vector2(480, 140)
+expedition_action = 3
+action_name = "Estrazione"
+radius = 74
+needs_clear = true

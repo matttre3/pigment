@@ -8,8 +8,10 @@ const CLEARANCE: float = 27.0
 var _grid := AStarGrid2D.new()
 var _obstacles: Array[Rect2] = []
 var _cells: Array[Vector2i] = []
+var _bounds: Rect2i
 
 func _init(bounds: Rect2i, footprint: Array[Vector2i], obstacles: Array[Rect2]) -> void:
+	_bounds = bounds
 	_cells.assign(footprint)
 	for obstacle: Rect2 in obstacles:
 		_obstacles.append(obstacle.grow(CLEARANCE))
@@ -23,6 +25,8 @@ func _init(bounds: Rect2i, footprint: Array[Vector2i], obstacles: Array[Rect2]) 
 			_grid.set_point_solid(point, not walkable(Vector2(point * STEP)))
 
 func walkable(point: Vector2) -> bool:
+	if not _bounds.has_point(Vector2i(point)):
+		return false
 	var cell := Vector2i(floori(point.x / ExpeditionRoomDefinition.CELL_SIZE.x), floori(point.y / ExpeditionRoomDefinition.CELL_SIZE.y))
 	if not _cells.has(cell):
 		return false

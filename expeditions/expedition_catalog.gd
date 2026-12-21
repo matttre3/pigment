@@ -2,6 +2,7 @@ class_name ExpeditionCatalog
 extends Resource
 
 @export var spatial: bool = false
+@export var chambers: bool = false
 @export var treasure_rooms: Array[ExpeditionRoomDefinition] = []
 @export var entry: ExpeditionRoomDefinition
 @export var opening_rooms: Array[ExpeditionRoomDefinition] = []
@@ -11,6 +12,23 @@ extends Resource
 @export var boss: ExpeditionRoomDefinition
 
 func is_valid() -> bool:
+	if chambers:
+		if spatial or entry == null or entry.kind != ExpeditionRoomDefinition.Kind.COMBAT or refuge == null or refuge.kind != ExpeditionRoomDefinition.Kind.REFUGE or boss == null or boss.kind != ExpeditionRoomDefinition.Kind.BOSS:
+			return false
+		if not _valid_pool(encounter_rooms, ExpeditionRoomDefinition.Kind.COMBAT) or not _valid_pool(opening_rooms, ExpeditionRoomDefinition.Kind.COMBAT) or not _valid_pool(treasure_rooms, ExpeditionRoomDefinition.Kind.TREASURE):
+			return false
+		var ids := PackedStringArray()
+		for definition: ExpeditionRoomDefinition in definitions():
+			if definition == null or ids.has(definition.id) or not definition.chamber_valid():
+				return false
+			ids.append(definition.id)
+		for definition: ExpeditionRoomDefinition in opening_rooms:
+			if definition.chamber_exits != 2:
+				return false
+		for definition: ExpeditionRoomDefinition in encounter_rooms:
+			if definition.chamber_exits != 1:
+				return false
+		return encounter_rooms.size() >= 2
 	if spatial:
 		if entry == null or entry.kind != ExpeditionRoomDefinition.Kind.ENTRY or refuge == null or refuge.kind != ExpeditionRoomDefinition.Kind.REFUGE or boss == null or boss.kind != ExpeditionRoomDefinition.Kind.BOSS:
 			return false
@@ -42,6 +60,8 @@ func _valid_pool(rooms: Array[ExpeditionRoomDefinition], kind: ExpeditionRoomDef
 func definitions() -> Array[ExpeditionRoomDefinition]:
 	var rooms: Array[ExpeditionRoomDefinition] = [entry, refuge, boss]
 	rooms.append_array(encounter_rooms)
+	if chambers:
+		rooms.append_array(opening_rooms)
 	rooms.append_array(traversal_rooms)
 	rooms.append_array(treasure_rooms)
 	return rooms

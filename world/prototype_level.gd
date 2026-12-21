@@ -2,6 +2,7 @@ class_name PrototypeLevel
 extends Node2D
 
 @export var planar: bool = false
+@export var chamber: bool = false
 @export var title: String
 @export var level_id: String
 @export var bounds: Rect2i = Rect2i(0, -180, 2500, 900)
@@ -121,6 +122,10 @@ func validate_planar_contract(definition: ExpeditionRoomDefinition, extraction: 
 		return false
 	var solids: Array[Rect2] = terrain_rectangles()
 	var targets: Array[Vector2] = [marker.position]
+	var chamber_template: bool = definition.chamber_exits >= 0
+	if chamber != chamber_template:
+		return false
+	var route_count: int = definition.chamber_exits if chamber_template else definition.connectors.size()
 	var routes := PackedInt32Array()
 	var caches := PackedInt32Array()
 	var exits: int = 0
@@ -135,9 +140,9 @@ func validate_planar_contract(definition: ExpeditionRoomDefinition, extraction: 
 					return false
 				caches.append(point.route_index)
 			elif point.expedition_action == InteractionPoint.ExpeditionAction.NEXT:
-				if point.needs_clear != combat or point.route_index < 0 or point.route_index >= definition.connectors.size() or routes.has(point.route_index):
+				if point.needs_clear != combat or point.route_index < 0 or point.route_index >= route_count or routes.has(point.route_index):
 					return false
-				if point.position.distance_to(definition.door_position(point.route_index)) > 1.0:
+				if not chamber_template and point.position.distance_to(definition.door_position(point.route_index)) > 1.0:
 					return false
 				routes.append(point.route_index)
 			elif point.expedition_action == InteractionPoint.ExpeditionAction.EXTRACT:
@@ -171,7 +176,7 @@ func validate_planar_contract(definition: ExpeditionRoomDefinition, extraction: 
 			var door: InteractionPoint = child as InteractionPoint
 			if door != null and door.expedition_action != InteractionPoint.ExpeditionAction.NONE and hazard.position.distance_to(door.position) < hazard.radius + 78.0:
 				return false
-	if routes.size() != definition.connectors.size() or exits != int(extraction) or (actors > 0) != combat:
+	if routes.size() != route_count or exits != int(extraction) or (actors > 0) != combat:
 		return false
 	for point: Vector2 in targets:
 		if not _planar_walkable(point, definition, solids):

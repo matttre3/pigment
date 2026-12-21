@@ -1,6 +1,6 @@
 extends SceneTree
 
-const GAME: PackedScene = preload("res://world/planar_game.tscn")
+const GAME: PackedScene = preload("res://world/planar_spatial_game.tscn")
 var game: PigmentGame
 var profile_path: String
 var checks: int = 0

@@ -45,9 +45,9 @@ func show_level(title: String) -> void:
 	region.text = title.to_upper()
 	_fade_in(Color("#25241f"), 0.42)
 
-func update_controls(level_id: String, planar: bool = false) -> void:
+func update_controls(level_id: String, planar: bool = false, map_available: bool = false) -> void:
 	keys.text = "WASD/Stick · Muovi    Spazio/B · Scatto    J/X o clic · Attacca    E/Y · Interagisci" if planar else "A/D · Muovi    Spazio/A · Salta    Shift/B · Scatto    J/X · Attacco    E/Y · Interagisci"
-	if planar and level_id == "expedition":
+	if map_available and level_id == "expedition":
 		keys.text += "    M · Mappa"
 	if level_id == "village":
 		keys.text += "    I/View · Deposito"
@@ -89,7 +89,8 @@ func show_prompt(text: String) -> void:
 	prompt.text = text
 	prompt.visible = not text.is_empty() and not is_dialogue_open() and not inventory.visible and not lab.visible and not decision.visible
 
-func show_notice(text: String, duration: float = 2.7) -> void:
+func show_notice(text: String, duration: float = 2.7, lower: bool = false) -> void:
+	notice_panel.position.y = 480.0 if lower else 90.0
 	notice.text = text
 	_notice_remaining = duration
 	notice_panel.show()

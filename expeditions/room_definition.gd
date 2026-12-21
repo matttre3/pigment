@@ -16,9 +16,20 @@ const ARROWS: PackedStringArray = ["←", "→", "↑", "↓"]
 @export var footprint: Array[Vector2i] = []
 ## x/y identify the occupied cell; z is Side. Index corresponds to RouteN.
 @export var connectors: Array[Vector3i] = []
+## Forward exits in a compact chamber; -1 selects the earlier room contract.
+@export_range(-1, 2) var chamber_exits: int = -1
 
 func is_combat() -> bool:
 	return kind == Kind.COMBAT or kind == Kind.BOSS
+
+func chamber_valid() -> bool:
+	if id.is_empty() or display_name.is_empty() or scene == null or footprint != [Vector2i.ZERO] or not connectors.is_empty():
+		return false
+	if kind == Kind.BOSS:
+		return chamber_exits == 0
+	if kind == Kind.COMBAT:
+		return chamber_exits == 1 or chamber_exits == 2
+	return chamber_exits == 1
 
 func grid_valid() -> bool:
 	if footprint.is_empty() or connectors.is_empty():
@@ -62,7 +73,9 @@ func validates(route_count: int) -> bool:
 	var requires_extraction: bool = kind == Kind.REFUGE or kind == Kind.BOSS
 	var valid: bool = false
 	if room != null:
-		if footprint.is_empty():
+		if chamber_exits >= 0:
+			valid = chamber_valid() and route_count == chamber_exits and room.validate_planar_contract(self, requires_extraction, is_combat())
+		elif footprint.is_empty():
 			valid = room.validate_room_contract(route_count, requires_extraction, is_combat())
 		elif grid_valid() and route_count == connectors.size():
 			valid = room.validate_planar_contract(self, requires_extraction, is_combat())

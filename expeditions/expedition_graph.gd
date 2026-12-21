@@ -23,6 +23,7 @@ var seed: int
 var rooms: Array[Room] = []
 var boss_id: int = -1
 var spatial: bool = false
+var chambers: bool = false
 var layout_version: int = 0
 var main_path: PackedInt32Array = []
 var occupied: Dictionary[Vector2i, int] = {}
@@ -76,9 +77,11 @@ func signature() -> String:
 			entries.append("%d:%s:%s:%s:%s" % [i, rooms[i].definition.id, str(rooms[i].origin), str(rooms[i].next_ids), str(rooms[i].return_sockets)])
 		else:
 			entries.append("%d:%s:%s" % [i, rooms[i].definition.id, str(rooms[i].next_ids)])
-	return ("v%d|" % layout_version if spatial else "") + "|".join(entries)
+	return ("c%d|" % layout_version if chambers else ("v%d|" % layout_version if spatial else "")) + "|".join(entries)
 
 func is_valid() -> bool:
+	if chambers:
+		return _valid_chambers()
 	if spatial:
 		return _valid_spatial()
 	if rooms.size() < 5 or boss_id != rooms.size() - 1:
@@ -174,3 +177,32 @@ func _valid_spatial() -> bool:
 				reachable.append(neighbor)
 		cursor += 1
 	return reachable.size() == rooms.size()
+
+func _valid_chambers() -> bool:
+	if spatial or rooms.size() != 8 or boss_id != rooms.size() - 1:
+		return false
+	if rooms[0].definition.kind != ExpeditionRoomDefinition.Kind.COMBAT or rooms[boss_id].definition.kind != ExpeditionRoomDefinition.Kind.BOSS or rooms[boss_id].depth != 6:
+		return false
+	var reachable := PackedInt32Array([0])
+	var forks: int = 0
+	var refuges: int = 0
+	for i: int in range(rooms.size()):
+		var room: Room = rooms[i]
+		if not reachable.has(i) or not room.definition.chamber_valid() or room.next_ids.size() != room.definition.chamber_exits:
+			return false
+		if room.definition.kind == ExpeditionRoomDefinition.Kind.REFUGE:
+			refuges += 1
+			if room.depth != 5:
+				return false
+		if room.next_ids.size() == 2:
+			forks += 1
+			if room.depth != 2:
+				return false
+		var seen := PackedInt32Array()
+		for destination: int in room.next_ids:
+			if destination <= i or destination >= rooms.size() or seen.has(destination) or rooms[destination].depth != room.depth + 1:
+				return false
+			seen.append(destination)
+			if not reachable.has(destination):
+				reachable.append(destination)
+	return reachable.size() == rooms.size() and forks == 1 and refuges == 1

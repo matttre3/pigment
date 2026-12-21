@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="7"]
 [ext_resource type="Resource" path="res://data/gear/catalog.tres" id="8"]
 
-[ext_resource type="Resource" path="res://data/expedition/planar_catalog.tres" id="10"]
+[ext_resource type="Resource" path="res://data/expedition/chamber_catalog.tres" id="10"]
 
 [ext_resource type="PackedScene" path="res://ui/pause_panel.tscn" id="11"]
 

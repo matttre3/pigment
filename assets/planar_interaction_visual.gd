@@ -14,6 +14,11 @@ func _draw() -> void:
 		draw_circle(Vector2(0,-83),28,ink)
 		draw_rect(Rect2(-20,-82,40,59),Color("#888477"))
 		draw_circle(Vector2(0,-83),20,Color("#888477"))
+		if locked:
+			draw_rect(Rect2(-20,-83,40,60),ink)
+			draw_line(Vector2(-17,-78),Vector2(17,-32),Color("#aaa393"),4)
+			draw_line(Vector2(17,-78),Vector2(-17,-32),Color("#aaa393"),4)
+			return
 		for i: int in range(5):
 			var x: float = sin(_time*2+i*1.6)*11
 			draw_line(Vector2(x,-95+i*15),Vector2(x+4,-82+i*15),ivory,1.3,true)

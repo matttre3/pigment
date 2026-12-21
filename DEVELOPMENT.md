@@ -1,5 +1,21 @@
 # Project Pigment — sviluppo
 
+## Iterazione 0.9.1 — Refactor delle spedizioni in camere
+
+La struttura delle spedizioni segue la direzione scelta il 21 dicembre: camere di combattimento autonome, percorso breve e comprensibile, scelta di ricompensa e avanzamento.
+
+- Il catalogo predefinito contiene 11 scene 2.5D originali, ciascuna con dimensioni e ostacoli progettati a mano. Il viewport fisso inquadra l'intera arena con margine per l'HUD. Il primo ingresso è già un combattimento.
+- Il seed compone sette camere visitate. Il percorso procede da un combattimento al successivo, propone una sola biforcazione tra equipaggiamento e frammenti, passa al riparo e raggiunge il Custode. Le alternative hanno la stessa profondità e convergono nella camera seguente. I varchi sono raggruppati sulla stessa parete visibile, mostrano il blocco durante gli incontri e indicano la ricompensa nei due soli casi di scelta. L'estrazione anticipata resta al riparo.
+- Il bottino degli echi viene registrato per slot e raccolto in un unico premio alla liberazione della camera. Il reliquiario della scelta conferisce quattro polvere, due frammenti rossi e, a nucleo blu acquisito, un frammento blu. La raccolta rimane volatile fino all'estrazione. L'HUD mostra l'avanzamento Camera N/7 e le ricompense in una notifica inferiore per mantenere visibili i varchi.
+- Il generatore a camere è deterministico, riutilizza le risorse e i sistemi di combattimento, nemici, trappole, boss, loot, pigmenti e narrazione. La topologia spaziale con backtracking resta accessibile dalla scena di regressione `world/planar_spatial_game.tscn`. Il nuovo ingresso di gioco utilizza esclusivamente il catalogo a camere.
+- Grafica e suono restano provvisori. La durata del ciclo e la distribuzione delle ricompense sono da valutare nel playtest umano.
+
+### Verifiche v0.9.1
+
+- `tests/chamber_route_test.gd`: **102 controlli superati**, 11 scene e 500 seed con percorsi forward-only, camera fissa, apertura dei varchi, premi automatici, entrambe le alternative di ricompensa, Custode, estrazione e rito.
+- Nove suite precedenti: **381 controlli superati**. Totale complessivo **483 controlli superati, 0 fallimenti**.
+- Registrazione effettiva nel renderer Compatibility su Apple M1 con input simulati. Seed 8, sette camere, scelta frammenti, Custode sconfitto dopo la fase radiale, 6 oggetti, 15 polvere e 10 frammenti rossi stabilizzati all'estrazione. Il file MP4 dura 63 secondi a 60 FPS con audio stereo e mostra il prologo, il villaggio, la spedizione e il ritorno. Il playtest umano resta da effettuare.
+
 ## Iterazione 0.9 — Game feel e combattimento 2.5D
 
 - Il controller planare espone accelerazione, frenata e inversione più rapide, scatto con ricarica e tempi di buffer affinati, possibilità di accodare un attacco durante lo scatto e feedback della schivata riuscita una sola volta per scatto. La camera anticipa movimento e mira e usa uno zoom contestuale fra sale compatte e ampie. I colpi presentano una traiettoria provvisoria animata durante startup, fase attiva e recupero.
@@ -257,8 +273,9 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 6. **v0.7 Vertical slice e polish — implementata.** Percorso completo, reliquiari facoltativi, direzione provvisoria, audio, pausa e accessibilità di base.
 7. **v0.8 Visuale 2.5D e spedizioni spaziali — implementata.** Nuovo controller e combattimento planare, 15 stanze con forme variabili, topologia dal seed, ritorni e minimappa.
 8. **v0.9 Game feel e combattimento — implementata.** Navigazione, gruppo, ventaglio di proiettili, imboscate e sigilli instabili, fase radiale del Custode e feedback della schivata.
+9. **v0.9.1 Refactor a camere — implementata.** Progressione predefinita di sette camere compatte con scelta di ricompensa e raccolta automatica.
 
-## Roadmap · dopo v0.9
+## Roadmap · dopo v0.9.1
 
 ### v0.10 — Loot, equipaggiamento e build
 

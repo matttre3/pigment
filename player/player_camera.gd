@@ -23,6 +23,8 @@ var shake_multiplier: float = 1.0:
 
 var _shake: float = 0.0
 var _phase: float = 0.0
+var _chamber_fixed: bool = false
+var _chamber_center: Vector2
 
 func track(delta: float, facing: int, velocity: Vector2, run_speed: float) -> void:
 	var ahead: float = lerpf(idle_look_ahead, horizontal_look_ahead, clampf(absf(velocity.x) / maxf(run_speed, 1.0), 0.0, 1.0))
@@ -32,6 +34,10 @@ func track(delta: float, facing: int, velocity: Vector2, run_speed: float) -> vo
 	_step_shake(delta)
 
 func track_planar(delta: float, velocity: Vector2, run_speed: float, aim: Vector2 = Vector2.ZERO) -> void:
+	if _chamber_fixed:
+		global_position = _chamber_center
+		_step_shake(delta)
+		return
 	var target: Vector2 = velocity.limit_length(run_speed) / maxf(run_speed, 1.0) * planar_look_ahead + aim * planar_aim_look + Vector2(0, -30)
 	position = position.lerp(target, 1.0 - exp(-look_response * delta))
 	_step_shake(delta)
@@ -52,6 +58,20 @@ func configure_bounds(bounds: Rect2i) -> void:
 	reset_smoothing()
 
 func configure_planar_bounds(bounds: Rect2i) -> void:
+	_chamber_fixed = false
 	var compact: bool = bounds.size.x <= 1100 and bounds.size.y <= 750
 	zoom = Vector2.ONE * (compact_zoom if compact else wide_zoom)
 	configure_bounds(Rect2i(bounds.position - Vector2i(130, 150), bounds.size + Vector2i(260, 260)))
+
+func configure_chamber_bounds(bounds: Rect2i) -> void:
+	# The entire arena stays on screen, with space for the top and bottom HUD.
+	var viewport_size: Vector2 = get_viewport_rect().size
+	var usable := viewport_size - Vector2(40, 148)
+	var scale_factor: float = minf(1.09, minf(usable.x / bounds.size.x, usable.y / bounds.size.y))
+	zoom = Vector2.ONE * scale_factor
+	_chamber_fixed = true
+	_chamber_center = Vector2(bounds.get_center()) - Vector2(0, 22.0 / scale_factor)
+	position_smoothing_enabled = false
+	configure_bounds(bounds.grow(900))
+	global_position = _chamber_center
+	reset_smoothing()

@@ -188,7 +188,7 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 		level_holder.remove_child(level)
 		level.queue_free()
 	level = scene.instantiate() as PrototypeLevel
-	if expedition != null and expedition.graph.spatial:
+	if expedition != null and (expedition.graph.spatial or expedition.graph.chambers):
 		if expedition.cleared_ids.has(expedition.current_id):
 			for child: Node in level.get_children():
 				if child is MemoryEnemy:
@@ -205,7 +205,10 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 		player.health.changed.connect(_on_expedition_health)
 	var weapon: WeaponDefinition = gear_catalog.get_definition("archive_blade").weapon if level.level_id == "archive" else gear_catalog.resolve_weapon(gear_profile.equipped())
 	player.equip_weapon(weapon)
-	player.configure_camera(level.bounds)
+	if level.chamber and player is PlanarPlayer:
+		player.camera.configure_chamber_bounds(level.bounds)
+	else:
+		player.configure_camera(level.bounds)
 	_apply_settings()
 	var kind: int = expedition.current_room().definition.kind if expedition != null else -1
 	ambient.enter(level.level_id, kind == ExpeditionRoomDefinition.Kind.BOSS, kind == ExpeditionRoomDefinition.Kind.REFUGE)
@@ -258,9 +261,9 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 	hud.update_weapon(player.blade.definition, _can_change_weapon())
 	hud.update_dash(player.dash_available(), player.dash_recharge_fraction())
 	_update_loot_hud()
-	hud.update_controls(level.level_id, level.planar)
+	hud.update_controls(level.level_id, level.planar, expedition != null and expedition.graph.spatial)
 	hud.update_map(expedition)
-	pause_panel.set_planar_controls(level.planar)
+	pause_panel.set_planar_controls(level.planar, expedition != null and expedition.graph.spatial)
 	hud.show_level(level.title + (" · I%d" % progress.incarnation_number if level.level_id in ["village","expedition"] else ""))
 	_last_enemies = level.remaining_enemies()
 	_update_objective(_last_enemies)
@@ -453,12 +456,13 @@ func _queue_loot_drop(enemy: MemoryEnemy, enemy_slot: int) -> void:
 	if is_boss and not gear_profile.unlocked_cores.has(PigmentCatalog.CRIMSON):
 		expedition.loot.discover_core(PigmentCatalog.CRIMSON)
 		hud.show_notice("Nucleo rosso recuperato · Carillon in custodia.", 4.0)
-	var depth: int = expedition.current_room().depth + 1 if expedition.graph.spatial else expedition.visited_ids.size()
+	var depth: int = expedition.current_room().depth + 1 if expedition.graph.spatial or expedition.graph.chambers else expedition.visited_ids.size()
 	var data: LootDropData = LootRoller.roll(gear_catalog, expedition.graph.seed, expedition.run_id, expedition.current_id, enemy_slot, depth, is_boss, gear_profile.unlocked_cores.has(PigmentCatalog.AZURE))
 	var point: Vector2 = enemy.position if level.planar else enemy.position + Vector2(0,-20)
-	if expedition.graph.spatial:
+	if expedition.graph.spatial or expedition.graph.chambers:
 		expedition.remember_drop(data,point)
-	_spawn_loot.call_deferred(level, data, point)
+	if not expedition.graph.chambers:
+		_spawn_loot.call_deferred(level, data, point)
 
 func _spawn_loot(room: PrototypeLevel, data: LootDropData, point: Vector2) -> void:
 	if not is_instance_valid(room) or room != level or expedition == null:
@@ -485,14 +489,15 @@ func _claim_cache(point: InteractionPoint) -> void:
 	if expedition == null or point.visual.resonant or level.level_id != "expedition":
 		return
 	var uid: String = _cache_uid(point.route_index)
-	var drop := LootDropData.new(uid, null, 2)
-	drop.fragments = PigmentStock.new(1, int(gear_profile.unlocked_cores.has(PigmentCatalog.AZURE)))
+	var chamber_treasure: bool = expedition.graph.chambers and expedition.current_room().definition.kind == ExpeditionRoomDefinition.Kind.TREASURE
+	var drop := LootDropData.new(uid, null, 4 if chamber_treasure else 2)
+	drop.fragments = PigmentStock.new(2 if chamber_treasure else 1, int(gear_profile.unlocked_cores.has(PigmentCatalog.AZURE)))
 	if not expedition.loot.collect(drop):
 		return
 	point.visual.resonant = true
 	feedback.play_equip()
 	_update_loot_hud()
-	hud.show_notice("Reliquiario · 2 polvere e frammenti volatili.", 3.0)
+	hud.show_notice("Reliquiario · %d polvere e %d frammenti rossi volatili." % [drop.dust,drop.fragments.crimson], 3.0, chamber_treasure)
 
 
 func _cache_uid(index: int) -> String:
@@ -725,6 +730,10 @@ func _enter_expedition_room() -> void:
 	var definition: ExpeditionRoomDefinition = expedition.current_room().definition
 	var arrival: String = "Route%d" % expedition.arrival_socket if expedition.arrival_socket >= 0 else ""
 	_load_scene(definition.scene, arrival)
+	if expedition.graph.chambers and definition.kind == ExpeditionRoomDefinition.Kind.TREASURE:
+		var chest: InteractionPoint = level.get_node_or_null("Cache0") as InteractionPoint
+		if chest != null:
+			_claim_cache(chest)
 	if definition.kind == ExpeditionRoomDefinition.Kind.REFUGE:
 		hud.show_notice("Riparo · Cura al primo ingresso. Puoi estrarre oppure continuare.", 4.0)
 
@@ -747,7 +756,21 @@ func _configure_expedition_portals() -> void:
 				var side: int = expedition.current_room().definition.connectors[point.route_index].z
 				prefix = ExpeditionRoomDefinition.ARROWS[side] + " "
 			point.action_name = "Verso " + prefix + destination.display_name
-			point.show_route(prefix + destination.display_name)
+			if expedition.graph.chambers:
+				var label: String = "Avanti"
+				match destination.kind:
+					ExpeditionRoomDefinition.Kind.TREASURE: label = "Frammenti"
+					ExpeditionRoomDefinition.Kind.REFUGE: label = "Riparo"
+					ExpeditionRoomDefinition.Kind.BOSS: label = "Custode"
+					ExpeditionRoomDefinition.Kind.COMBAT:
+						if routes.size() == 2:
+							label = "Equipaggiamento"
+				point.show_route(label)
+				point.action_name = label
+				if routes.size() == 2:
+					point.action_name = ("Reliquiario · " if destination.kind == ExpeditionRoomDefinition.Kind.TREASURE else "Scontro · ") + label
+			else:
+				point.show_route(prefix + destination.display_name)
 		elif point.expedition_action == InteractionPoint.ExpeditionAction.EXTRACT:
 			point.action_name = "Rientra alla Soglia"
 			point.show_route("Estrazione")
@@ -761,8 +784,33 @@ func _on_custodian_health(_current: int, _maximum: int) -> void:
 		_update_expedition_objective(level.remaining_enemies())
 
 func _record_room_clear() -> void:
-	if expedition != null and level.remaining_enemies() == 0:
-		expedition.mark_cleared()
+	if expedition == null or level.remaining_enemies() != 0:
+		return
+	if expedition.mark_cleared() and expedition.graph.chambers:
+		_collect_chamber_rewards()
+
+func _collect_chamber_rewards() -> void:
+	var dust_before: int = expedition.loot.dust
+	var items_before: int = expedition.loot.items.size()
+	var red_before: int = expedition.loot.fragments.crimson
+	var blue_before: int = expedition.loot.fragments.azure
+	for record: Dictionary in expedition.current_drops():
+		var drop: LootDropData = record["data"] as LootDropData
+		if expedition.loot.collect(drop):
+			expedition.forget_drop(drop.uid)
+	feedback.play_equip()
+	_update_loot_hud()
+	var items: int = expedition.loot.items.size() - items_before
+	var dust: int = expedition.loot.dust - dust_before
+	var red: int = expedition.loot.fragments.crimson - red_before
+	var blue: int = expedition.loot.fragments.azure - blue_before
+	hud.show_notice("Camera liberata · +%d ogg. · P+%d R+%d B+%d" % [items,dust,red,blue],2.0,true)
+
+func _refresh_chamber_gates(count: int) -> void:
+	for child: Node in level.get_children():
+		var point: InteractionPoint = child as InteractionPoint
+		if point != null and point.kind == InteractionPoint.Kind.PORTAL:
+			point.visual.locked = point.needs_clear and count > 0
 
 func _advance_expedition(route_index: int) -> void:
 	if expedition == null:
@@ -826,4 +874,10 @@ func _update_expedition_objective(count: int) -> void:
 			ExpeditionRoomDefinition.Kind.BOSS: objective = "Custode sconfitto · Raggiungi l'estrazione"
 			ExpeditionRoomDefinition.Kind.COMBAT: objective = "Scontro concluso · Scegli un varco"
 			_: objective = "Raggiungi il prossimo varco"
-	hud.update_objective("Seed %d · Stanza %d\n%s" % [expedition.graph.seed, expedition.visited_ids.size(), objective])
+	if expedition.graph.chambers:
+		_refresh_chamber_gates(count)
+		if count == 0 and definition.kind == ExpeditionRoomDefinition.Kind.COMBAT:
+			objective = "Camera liberata · " + ("Scegli una ricompensa" if expedition.current_room().next_ids.size() == 2 else "Prosegui")
+		hud.update_objective("Camera %d/%d · Seed %d\n%s" % [expedition.current_room().depth+1, expedition.graph.rooms[expedition.graph.boss_id].depth+1, expedition.graph.seed, objective])
+	else:
+		hud.update_objective("Seed %d · Stanza %d\n%s" % [expedition.graph.seed, expedition.visited_ids.size(), objective])

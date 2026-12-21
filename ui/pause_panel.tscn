@@ -1,0 +1,106 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/pause_panel.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="Card"]
+bg_color = Color(0.13,0.125,0.11,1)
+border_width_top = 2
+border_color = Color(0.85,0.82,0.73,1)
+
+[node name="Pause" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05,0.045,0.035,0.68)
+
+[node name="Card" type="Panel" parent="Shade"]
+offset_left = 286.0
+offset_top = 86.0
+offset_right = 866.0
+offset_bottom = 562.0
+theme_override_styles/panel = SubResource("Card")
+
+[node name="Title" type="Label" parent="Shade/Card"]
+offset_left = 30.0
+offset_top = 18.0
+offset_right = 550.0
+offset_bottom = 62.0
+theme_override_font_sizes/font_size = 30
+text = "In pausa"
+
+[node name="EffectsLabel" type="Label" parent="Shade/Card"]
+offset_left = 34.0
+offset_top = 81.0
+offset_right = 260.0
+offset_bottom = 109.0
+text = "Effetti sonori"
+
+[node name="Effects" type="HSlider" parent="Shade/Card"]
+offset_left = 300.0
+offset_top = 82.0
+offset_right = 540.0
+offset_bottom = 108.0
+max_value = 1.0
+step = 0.05
+value = 1.0
+focus_neighbor_top = NodePath("../Resume")
+focus_neighbor_bottom = NodePath("../Ambience")
+
+[node name="AmbienceLabel" type="Label" parent="Shade/Card"]
+offset_left = 34.0
+offset_top = 126.0
+offset_right = 260.0
+offset_bottom = 154.0
+text = "Ambiente musicale"
+
+[node name="Ambience" type="HSlider" parent="Shade/Card"]
+offset_left = 300.0
+offset_top = 127.0
+offset_right = 540.0
+offset_bottom = 153.0
+max_value = 1.0
+step = 0.05
+value = 0.75
+focus_neighbor_top = NodePath("../Effects")
+focus_neighbor_bottom = NodePath("../Shake")
+
+[node name="ShakeLabel" type="Label" parent="Shade/Card"]
+offset_left = 34.0
+offset_top = 171.0
+offset_right = 260.0
+offset_bottom = 199.0
+text = "Vibrazione camera"
+
+[node name="Shake" type="HSlider" parent="Shade/Card"]
+offset_left = 300.0
+offset_top = 172.0
+offset_right = 540.0
+offset_bottom = 198.0
+max_value = 1.0
+step = 0.05
+value = 1.0
+focus_neighbor_top = NodePath("../Ambience")
+focus_neighbor_bottom = NodePath("../Resume")
+
+[node name="Controls" type="Label" parent="Shade/Card"]
+offset_left = 34.0
+offset_top = 226.0
+offset_right = 546.0
+offset_bottom = 343.0
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 2
+text = "A/D o levetta — muovi · Spazio/A — salta\nShift/B — scatto · J/X — attacca · E/Y — interagisci\nQ/LB — cambia arma · I/View — deposito\nF1 prologo · F2 movimento · F3 combattimento\nF4 spedizione · F6 arena · R ripristina area di prova"
+
+[node name="Resume" type="Button" parent="Shade/Card"]
+offset_left = 32.0
+offset_top = 394.0
+offset_right = 548.0
+offset_bottom = 446.0
+focus_neighbor_top = NodePath("../Shake")
+focus_neighbor_bottom = NodePath("../Effects")
+text = "Riprendi  ·  Esc / Start"

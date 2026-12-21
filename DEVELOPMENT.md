@@ -1,5 +1,20 @@
 # Project Pigment — sviluppo
 
+## Iterazione 0.7 — Vertical slice
+
+- Percorso completo dal risveglio nella prima incarnazione, attraverso il prologo e la Soglia, fino al Custode, al ritorno con bottino e memoria, alla restituzione e al rito. Le conseguenze rimangono nel profilo e sono disponibili nella seconda incarnazione.
+- Direzione provvisoria a inchiostro e avorio con architetture, scaffali, urne, villaggio, cripta e riparo disegnati a geometrie originali. Contorni delle superfici solide evidenziati e testi tutorial leggibili. La cripta introduce un piccolo accento rosso nel Custode. Le rappresentazioni restano separate dai collider e dalle regole di danno.
+- Reliquiari facoltativi nei tre moduli di traversata. Danno uno o due tipi di frammenti e due polvere per spedizione; l'identificativo comprende viaggio, stanza e indice del reliquiario. La validazione delle stanze controlla supporto fisico e unicità. Le ricompense passano per il medesimo flusso volatile di raccolta, estrazione e perdita.
+- Tre ambienti musicali originali con loop e dissolvenze fra zone, bus separati Effects e Ambience e livello indipendente dalla scena. La pausa congela giocatore, nemici, timer di combattimento e HUD. Effetti, ambiente musicale e scossoni della camera sono regolabili e persistono in un ConfigFile dedicato. La sandbox autonoma riusa la scena principale.
+- HUD con comandi essenziali contestuali, istruzioni ulteriori disponibili nella pausa. Le scorciatoie di sviluppo e i parametri esportati restano disponibili.
+
+### Verifiche v0.7
+
+- Import finale Godot 4.4.1 su macOS arm64 senza errori di script o risorsa.
+- Sei suite sulle scene effettive, **271 controlli superati, 0 fallimenti** (81 controller/prologo, 58 spedizione, 33 loot, 41 pigmenti, 34 narrazione, 24 vertical slice). La suite nuova verifica pausa, persistenza delle impostazioni, assenza di movimento mentre in pausa, attraversamento tramite salti delle piattaforme del Vestibolo, unicità e volatilità del reliquiario, estrazione, sconfitta e sandbox autonoma.
+- Renderer Compatibility su Apple M1 verificato con una sessione filmata di input simulati. Seed 11, cinque stanze, Custode sconfitto, raccolta fisica e reliquiario, due armi recuperate, 8 polvere e 6 frammenti rossi stabilizzati, potenziamento della falce a +1, attivazione del nucleo blu, fusione viola, carillon restituito con consenso e secondo corpo nato. Il profilo di test è stato ricaricato per verificare incarnazione, memoria, potenziamento e infusione. La registrazione finale si è chiusa senza errori o avvisi. Verificate visivamente anche le scene di Archivio, Soglia e pausa.
+- Il video è una riproduzione automatizzata della sequenza. Non è stato svolto un playtest umano con misurazione di durata, difficoltà e divertimento; questi restano da validare.
+
 ## Iterazione 0.6 — Memorie e incarnazioni
 
 - Memoria nominata unica, il carillon e la melodia dell'artigiano. Il Custode la libera durante il viaggio; la sconfitta prima dell'estrazione non la stabilizza. Dopo il ritorno si può restituire con il consenso esplicito del proprietario, affidare all'Archivio o rimandare. Una memoria archiviata può essere restituita successivamente.
@@ -13,10 +28,6 @@
 - Regressione v0.1–0.5: 81 controlli di controller/prologo, 58 controlli di spedizione e rito, 33 di loot, 41 pigmenti.
 - Suite `tests/narrative_test.gd`: **34 controlli superati**, migrazione, unicità, consenso, affidamento reversibile, sconfitta, ritorno, caricamento di rito pendente, restituzione, rito deliberato, rinascita e continuità del fiore.
 - Scene narrative, scelta, bottega restaurata e dissoluzione verificate nel renderer Compatibility su Apple M1.
-
-### Ripresa esatta · v0.7 Vertical slice
-
-La successione narrativa e i sistemi richiesti sono ora integrati. Consolidare la prima esperienza completa con una direzione visiva pixel/ink originale, varietà ambientale leggibile nei moduli, HUD, anticipazioni e audio più riconoscibili, e verificarla con un percorso reale dal risveglio attraverso villaggio, spedizione, Custode, bottino, nucleo, memoria, ritorno e incarnazione. Mantenere i parametri modificabili, la migrazione dei profili e le suite di regressione. Il timing del primo vertical slice è un obiettivo di playtest, non una durata rigida. Documentare ciò che resta da rifinire prima della produzione.
 
 ## Iterazione 0.5 — Sistema dei pigmenti
 
@@ -176,22 +187,22 @@ Sono impostazioni di partenza modificabili nelle scene o nelle Resource. I livel
 | Nemici come ricordi instabili, attacchi leggibili (pp. 9, 17–19) | Echi provvisori senza colore, silhouette e anticipazioni differenti. |
 | Villaggio fisico, desaturato e persistente (pp. 23–24) | Hub visitabile, santuario, piazza, Archivista e varco. |
 | Direzione laterale e colore usato con significato narrativo (pp. 26–29) | Geometrie placeholder, sfondo a basso contrasto e fiore saturo. |
-| Restituzione conclusiva e dissoluzione come legge narrativa (pp. 5–6, 20–21, 33) | Evento di sconfitta e ritorno di prova; il rito completo appartiene alla milestone del ciclo narrativo. |
+| Restituzione conclusiva e dissoluzione come legge narrativa (pp. 5–6, 20–21, 33) | Sconfitta e dissoluzione prematura, ritorno riuscito e rito di restituzione deliberato, rinascita e continuità del fiore. |
 
-Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battute, durata, statistiche e penalità sono provvisori. Quattro pigmenti, ricette di fusione, slot, economie, modalità di estrazione, Custodi e finali rimangono proposte della Bible da consolidare con playtest.
+Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battute, durata, statistiche e penalità sono provvisori. Le famiglie di pigmenti oltre rosso e blu, le ulteriori ricette, gli slot, l’economia completa, le varianti di estrazione, gli altri Custodi e i finali rimangono proposte della Bible da consolidare con playtest. Le implementazioni di prova andranno bilanciate.
 
-## Verifiche
+## Verifiche iniziali v0.1
 
 - Editor headless Godot 4.4.1 su macOS arm64, import e caricamento scene.
 - Avvio del prologo nel motore in modalità headless.
 - Suite di integrazione `tests/prototype_test.gd` su controller, componenti, combattimento, percorso, dialogo, varchi e morte: **54 controlli superati, 0 fallimenti**.
 - Verifica del renderer Compatibility su Apple M1, cattura e ispezione di Archivio, sandbox, villaggio, dialogo e arena.
 
-## Limiti attuali (v0.6)
+## Limiti attuali (v0.7)
 
 - Feeling e bilanciamento richiedono ulteriori sessioni di playtest umano; l'input gamepad è configurato ma resta da provare con hardware fisico.
-- Placeholder grafici e animazioni semplificate. Gli effetti sonori sintetici restano da rifinire insieme all’identità audio.
-- Il progresso è persistente nel profilo locale; il viaggio attivo viene abbandonato al riavvio. La durata e l’equilibrio delle spedizioni richiedono playtest.
+- Illustrazioni geometriche, animazioni provvisorie e audio di sintesi. La definizione della direzione artistica e degli asset di produzione richiede un passaggio dedicato.
+- Il progresso è persistente nel profilo locale; il viaggio attivo viene abbandonato al riavvio. La durata e l’equilibrio delle spedizioni richiedono playtest. L’obiettivo indicativo di 15–20 minuti per il primo ciclo resta da misurare con giocatori.
 - La camera e le collisioni sono tarate sulle dimensioni iniziali di questa mappa e del personaggio.
 - È disponibile una memoria nominata con due esiti e un rito. Ulteriori storie, pigmenti e sviluppi del villaggio appartengono alla produzione.
 
@@ -202,4 +213,11 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 3. **v0.4 Loot ed equipaggiamenti — implementata.** Definizioni, istanze rollate, drop, inventario, deposito e potenziamento.
 4. **v0.5 Pigmenti — implementata.** Nuclei stabili, frammenti, infusioni e fusione di prova, con bilanciamento da validare.
 5. **v0.6 Villaggio e narrazione persistente — implementata.** Memoria nominata, consenso, rito conclusivo, dissoluzione, rinascita e profilo locale versionato.
-6. **v0.7 Vertical slice e polish.** Animazioni, sprite originali, effetti, suono e UX accessibile a partire da meccaniche validate.
+6. **v0.7 Vertical slice e polish — implementata.** Percorso completo, reliquiari facoltativi, direzione provvisoria, audio, pausa e accessibilità di base.
+
+## Passaggi successivi alla vertical slice
+
+1. Playtest umano su tastiera e controller, tempi del primo ciclo e bilanciamento di salto, dash, finestre di attacco, salute ed economia.
+2. Aumentare diversità e qualità delle stanze e dei pattern dopo la validazione della base.
+3. Consolidare la direzione artistica e audio, quindi realizzare gli asset definitivi compatibili con le scene esistenti.
+4. Estendere gradualmente storie, pigmenti e build usando i cataloghi esistenti, con ulteriori decisioni di design e test di integrazione.

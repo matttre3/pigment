@@ -189,6 +189,8 @@ position = Vector2(88, 360)
 [node name="Heading" type="Label" parent="Note0"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Senza nome"
 
@@ -196,6 +198,8 @@ text = "Senza nome"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "A / D oppure stick sinistro · Muoviti"
 
@@ -205,6 +209,8 @@ position = Vector2(335, 420)
 [node name="Heading" type="Label" parent="Note1"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Il primo passo"
 
@@ -212,6 +218,8 @@ text = "Il primo passo"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "SPAZIO / A · Tieni premuto per saltare più in alto"
 
@@ -221,6 +229,8 @@ position = Vector2(840, 270)
 [node name="Heading" type="Label" parent="Note2"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Tracce"
 
@@ -228,6 +238,8 @@ text = "Tracce"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "Salta sulle sporgenze per esplorare."
 
@@ -237,6 +249,8 @@ position = Vector2(1365, 335)
 [node name="Heading" type="Label" parent="Note3"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Un ricordo ostile"
 
@@ -244,6 +258,8 @@ text = "Un ricordo ostile"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "J / X · Attacca. Premi ancora per la combo."
 
@@ -253,6 +269,8 @@ position = Vector2(1565, 215)
 [node name="Heading" type="Label" parent="Note4"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Schivare"
 
@@ -260,6 +278,8 @@ text = "Schivare"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "SHIFT / B · Scatto anche in aria."
 
@@ -269,6 +289,8 @@ position = Vector2(2130, 260)
 [node name="Heading" type="Label" parent="Note5"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Verso la luce"
 
@@ -276,6 +298,8 @@ text = "Verso la luce"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "E / Y · Attraversa il varco"
 

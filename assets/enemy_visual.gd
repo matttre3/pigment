@@ -112,6 +112,9 @@ func _draw_custodian(ink: Color, pale: Color, stride: float) -> void:
 	# Empty vessel held within the guardian's enclosing arms.
 	draw_colored_polygon(PackedVector2Array([Vector2(-15,-46),Vector2(-19,-24),Vector2(-10,-11),Vector2(12,-11),Vector2(18,-24),Vector2(14,-46)]),Color("#8d877a"))
 	draw_line(Vector2(-18,-45),Vector2(17,-45),pale,3)
+	draw_circle(Vector2(0,-31), 5.5, PigmentCatalog.CRIMSON_COLOR)
+	if _winding_up:
+		draw_arc(Vector2(0,-31), 10.0, 0, TAU, 22, PigmentCatalog.CRIMSON_COLOR, 2.0, true)
 	draw_line(Vector2(-34,-46),Vector2(-15,-23),ink,8)
 	draw_line(Vector2(31,-49),Vector2(16,-23),ink,8)
 

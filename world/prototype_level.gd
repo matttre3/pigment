@@ -58,6 +58,7 @@ func validate_room_contract(route_count: int, extraction: bool, combat: bool) ->
 	if not _safe_ground_point(marker.position, solids, Vector2(32, 53)):
 		return false
 	var routes := PackedInt32Array()
+	var caches := PackedInt32Array()
 	var exit_count: int = 0
 	var enemy_count: int = 0
 	for child: Node in get_children():
@@ -65,6 +66,11 @@ func validate_room_contract(route_count: int, extraction: bool, combat: bool) ->
 		if point != null:
 			if not _safe_ground_point(point.position, solids, Vector2(32, 53)):
 				return false
+			if point.kind == InteractionPoint.Kind.CACHE:
+				if point.expedition_action != InteractionPoint.ExpeditionAction.NONE or point.route_index < 0 or caches.has(point.route_index) or point.needs_clear:
+					return false
+				caches.append(point.route_index)
+				continue
 			if point.needs_clear != combat:
 				return false
 			match point.expedition_action:

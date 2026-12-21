@@ -85,3 +85,11 @@ func _draw() -> void:
 			draw_arc(Vector2(0,-15),15,PI,TAU,25,ivory,2,true)
 			if resonant:
 				draw_circle(Vector2(0,-34),5,Color("#d52336"))
+		8:
+			draw_rect(Rect2(-22,-17,44,17),ink)
+			draw_rect(Rect2(-22,-27 if not resonant else -21,44,8),grey)
+			draw_rect(Rect2(-18,-15,36,11),grey,false,1)
+			if not resonant:
+				draw_colored_polygon(PackedVector2Array([Vector2(0,-22),Vector2(4,-17),Vector2(0,-12),Vector2(-4,-17)]),ivory)
+			else:
+				draw_line(Vector2(-18,-22),Vector2(18,-22),ivory,1)

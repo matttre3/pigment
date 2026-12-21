@@ -9,11 +9,13 @@ extends Node2D
 @export var arena_scene: PackedScene
 @export var gear_catalog: GearCatalog
 @export var profile_path: String = "user://pigment_gear_v1.json"
+@export var settings_path: String = "user://pigment_settings.cfg"
 @export var expedition_catalog: ExpeditionCatalog
 @export var expedition_seed_override: int = -1
 
 @onready var level_holder: Node2D = $Level
 @onready var hud: PigmentHUD = $HUD
+@onready var pause_panel: PausePanel = $Pause
 
 enum NarrativeDecision { NONE, ARTISAN, RITUAL }
 
@@ -35,9 +37,16 @@ var _transitioning: bool = false
 var _dialogue_point: InteractionPoint
 var _hitstop_deadline: int = 0
 var _last_enemies: int = -1
+var settings := PlaySettings.new()
+var ambient := AmbientDirector.new()
 var _decision_context: NarrativeDecision = NarrativeDecision.NONE
 
 func _ready() -> void:
+	settings.load_from(settings_path)
+	settings.apply_audio()
+	add_child(ambient)
+	pause_panel.resume_requested.connect(_resume)
+	pause_panel.settings_changed.connect(_apply_settings)
 	profile_store = GearProfileStore.new(profile_path)
 	gear_profile = profile_store.load_or_new(gear_catalog)
 	hud.dialogue_closed.connect(_on_dialogue_closed)
@@ -54,12 +63,14 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
+	if get_tree().paused and pause_panel.visible:
+		get_tree().paused = false
 
 func _process(_delta: float) -> void:
 	if _hitstop_deadline > 0 and Time.get_ticks_msec() >= _hitstop_deadline:
 		Engine.time_scale = 1.0
 		_hitstop_deadline = 0
-	if _transitioning or not is_instance_valid(player) or not is_instance_valid(level):
+	if get_tree().paused or _transitioning or not is_instance_valid(player) or not is_instance_valid(level):
 		return
 	var count: int = level.remaining_enemies()
 	if count != _last_enemies:
@@ -70,8 +81,34 @@ func _process(_delta: float) -> void:
 		var point: InteractionPoint = level.closest_interaction(player.global_position)
 		hud.show_prompt(_prompt_for(point))
 
+func _input(event: InputEvent) -> void:
+	if event.is_echo() or not event.is_action_pressed("pause") or _transitioning:
+		return
+	if pause_panel.visible:
+		_resume()
+	elif not hud.inventory.visible and not hud.lab.visible and not hud.decision.visible:
+		Engine.time_scale = 1.0
+		_hitstop_deadline = 0
+		get_tree().paused = true
+		pause_panel.open(settings)
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+func _apply_settings() -> void:
+	settings.apply_audio()
+	if is_instance_valid(player):
+		player.camera.shake_multiplier = settings.shake
+
+func _resume() -> void:
+	var saved: bool = settings.save_to(settings_path)
+	pause_panel.hide()
+	get_tree().paused = false
+	if not saved:
+		hud.show_notice("Impostazioni applicate. Salvataggio locale non riuscito.")
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_echo() or _transitioning:
+	if get_tree().paused or event.is_echo() or _transitioning:
 		return
 	if expedition != null and not player.health.is_alive():
 		if event.is_action_pressed("restart") or event.is_action_pressed("interact"):
@@ -160,6 +197,9 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 	var weapon: WeaponDefinition = gear_catalog.get_definition("archive_blade").weapon if level.level_id == "archive" else gear_catalog.resolve_weapon(gear_profile.equipped())
 	player.equip_weapon(weapon)
 	player.configure_camera(level.bounds)
+	_apply_settings()
+	var kind: int = expedition.current_room().definition.kind if expedition != null else -1
+	ambient.enter(level.level_id, kind == ExpeditionRoomDefinition.Kind.BOSS, kind == ExpeditionRoomDefinition.Kind.REFUGE)
 	feedback = CombatFeedback.new()
 	level.add_child(feedback)
 	player.jumped.connect(feedback.play_jump)
@@ -193,6 +233,7 @@ func _load_scene(scene: PackedScene, arrival: String = "") -> void:
 	hud.update_weapon(player.blade.definition, _can_change_weapon())
 	hud.update_dash(player.dash_available(), player.dash_recharge_fraction())
 	_update_loot_hud()
+	hud.update_controls(level.level_id)
 	hud.show_level(level.title + (" · I%d" % progress.incarnation_number if level.level_id in ["village","expedition"] else ""))
 	_last_enemies = level.remaining_enemies()
 	_update_objective(_last_enemies)
@@ -372,8 +413,24 @@ func _collect_loot(data: LootDropData) -> void:
 		hud.show_notice("Raccolto: " + name + " · " + gear_catalog.rarity_name(data.item.rarity), 2.2)
 
 
+func _claim_cache(point: InteractionPoint) -> void:
+	if expedition == null or point.visual.resonant or level.level_id != "expedition":
+		return
+	var uid: String = "%s:cache:%d:%d" % [expedition.run_id, expedition.current_id, point.route_index]
+	var drop := LootDropData.new(uid, null, 2)
+	drop.fragments = PigmentStock.new(1, int(gear_profile.unlocked_cores.has(PigmentCatalog.AZURE)))
+	if not expedition.loot.collect(drop):
+		return
+	point.visual.resonant = true
+	feedback.play_equip()
+	_update_loot_hud()
+	hud.show_notice("Reliquiario · 2 polvere e frammenti volatili.", 3.0)
+
+
 func _prompt_for(point: InteractionPoint) -> String:
 	if point == null:
+		return ""
+	if point.kind == InteractionPoint.Kind.CACHE and point.visual.resonant:
 		return ""
 	if point.needs_flower and not progress.flower_met:
 		return "Parla prima con la bambina del fiore."
@@ -389,6 +446,9 @@ func _interact(point: InteractionPoint) -> void:
 		return
 	if point.needs_clear and level.remaining_enemies() > 0:
 		hud.show_notice("Dissolvi gli echi rimasti.")
+		return
+	if point.kind == InteractionPoint.Kind.CACHE:
+		_claim_cache(point)
 		return
 	if point.kind == InteractionPoint.Kind.ARTISAN:
 		_open_artisan(point)

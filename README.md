@@ -1,6 +1,6 @@
 # Project Pigment
 
-**Prototipo giocabile 0.6 — Memorie e incarnazioni.** Action roguelite platformer 2D single player, offline, sviluppato in Godot 4 e GDScript tipizzato.
+**Vertical slice 0.7 — La Soglia.** Action roguelite platformer 2D single player, offline, sviluppato in Godot 4 e GDScript tipizzato.
 
 Una figura d'inchiostro si risveglia fra le urne dell'Archivio. Attraversa le rovine, incontra la bambina del fiore rosso e intraprende una spedizione negli Archivi. Le stanze costruite a mano vengono collegate da un grafo riproducibile, con un bivio, un riparo e il Custode del Lutto.
 
@@ -38,6 +38,7 @@ Su macOS, se Godot è installato nella cartella Applicazioni, puoi sostituire `g
 | Deposito del villaggio | I | Back / View |
 | Potenzia selezione nel deposito | U | RB |
 | Dialogo, portale | E o Invio | Y |
+| Pausa e impostazioni | Esc | Start / Menu |
 | Ripristina la stanza di prova | R | — |
 | Ricomincia il prologo | F1 | — |
 | Sandbox movimento | F2 | — |
@@ -46,6 +47,8 @@ Su macOS, se Godot è installato nella cartella Applicazioni, puoi sostituire `g
 | Arena sperimentale v0.2 | F6 | — |
 
 Tieni premuto salto per raggiungere altezze maggiori. Tieni premuta la direzione verso una parete in aria per scivolare lungo di essa, quindi salta per spingerti via. Lo scatto schiva i colpi, può concatenarsi al salto da terra e si recupera all'atterraggio. L'HUD ne mostra la disponibilità. Puoi anticipare leggermente lo scatto e l'attacco. Premi di nuovo attacco durante la parte finale del colpo per concatenare la combo.
+
+Premi **Esc / Start** per mettere in pausa il mondo e regolare separatamente effetti sonori, ambiente musicale e vibrazione visiva della camera. Impostando a zero la vibrazione vengono disattivati gli scossoni da impatto. Le impostazioni sono salvate in `user://pigment_settings.cfg` quando riprendi.
 
 ### Armi
 
@@ -68,7 +71,7 @@ Le stanze della spedizione condividono la salute. Il riparo recupera fino a due 
 
 ### Bottino e deposito
 
-Cammina sui sigilli lasciati dagli echi per raccogliere polvere d'inchiostro ed equipaggiamento. Le armi possono essere comuni, non comuni o rare, con zero, uno o due attributi casuali. I bonus influenzano danno, ritmo dei colpi e knockback. Il Custode offre un drop garantito con maggiore probabilità di rarità elevata.
+Cammina sui sigilli lasciati dagli echi per raccogliere polvere d'inchiostro ed equipaggiamento. Nei moduli di traversata puoi raggiungere reliquiari facoltativi sulle piattaforme superiori e interagire per ricavare polvere e frammenti volatili. Ogni reliquiario può essere aperto una volta per spedizione. Le armi possono essere comuni, non comuni o rare, con zero, uno o due attributi casuali. I bonus influenzano danno, ritmo dei colpi e knockback. Il Custode offre un drop garantito con maggiore probabilità di rarità elevata.
 
 Il bottino del viaggio diventa stabile quando estrai. Alla sconfitta perdi il bottino volatile e conservi gli oggetti già depositati. Nel villaggio premi **I** per aprire il deposito, confrontare ed equipaggiare gli oggetti e potenziarli fino a +3 spendendo polvere. Il salvataggio locale versionato conserva equipaggiamento, polvere e registro di estrazioni in user://pigment_gear_v1.json.
 
@@ -114,9 +117,9 @@ Per riprodurre un seed, nell'Inspector di Game (scene game.tscn e sandbox_game.t
 | `pigments/` | Nuclei, frammenti, ricette e combattimento infuso. |
 | `narrative/` | Resource per i dialoghi. |
 | `hub/` | Stato narrativo persistente, reincarnazioni, risultato e chiusura del viaggio. |
-| `ui/` | HUD, salute, obiettivi, prompt e dialoghi. |
+| `ui/` | HUD, interazioni, dialoghi, inventario, laboratorio e pausa con impostazioni locali. |
 | `data/` | Resource editabili per moveset, attacchi e dialoghi. |
-| `assets/` | Rappresentazioni visive, effetti d’impatto e feedback audio originali e provvisori. |
+| `assets/` | Rappresentazioni visive a inchiostro, feedback e tre ambienti musicali originali. |
 | `tests/` | Test di integrazione headless. |
 
 Il nodo `PigmentGame` in `world/game.tscn` coordina il ciclo della scena. Ogni livello è una `PrototypeLevel` con terreno, marker di spawn, punti d'interazione e oggetti istanziati nell'editor. Il giocatore è una scena riutilizzabile. I nemici comunicano con i bersagli attraverso componenti di combattimento e segnali.
@@ -132,8 +135,9 @@ godot --headless --path . --script res://tests/expedition_test.gd
 godot --headless --path . --script res://tests/gear_test.gd
 godot --headless --path . --script res://tests/pigment_test.gd
 godot --headless --path . --script res://tests/narrative_test.gd
+godot --headless --path . --script res://tests/vertical_slice_test.gd
 ```
 
-Le suite eseguono scenari sulle scene effettive e terminano con codice diverso da zero se almeno un controllo fallisce. Includono InputMap, movimento, collisioni, combattimento, dialogo, determinismo del grafo, traversabilità dei moduli, salute fra stanze, boss, estrazione, morte, drop, potenziamenti e salvataggi.
+Le suite eseguono scenari sulle scene effettive e terminano con codice diverso da zero se almeno un controllo fallisce. Includono InputMap, movimento, collisioni, combattimento, dialogo, determinismo del grafo, traversabilità dei moduli, salute fra stanze, boss, estrazione, morte, drop, potenziamenti, salvataggi, reliquiari d’esplorazione e pausa con impostazioni persistenti.
 
 Per le verifiche di feeling usa la sandbox con i comandi indicati sopra. Vedi [DEVELOPMENT.md](DEVELOPMENT.md) per decisioni, esito delle verifiche e milestone successive.

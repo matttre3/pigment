@@ -1,7 +1,7 @@
 class_name InteractionPoint
 extends Node2D
 
-enum Kind { CHILD, PORTAL, ARCHIVIST, SIGN, LAB, BLUE_ALTAR, ARTISAN, RITUAL }
+enum Kind { CHILD, PORTAL, ARCHIVIST, SIGN, LAB, BLUE_ALTAR, ARTISAN, RITUAL, CACHE }
 enum ExpeditionAction { NONE, START, NEXT, EXTRACT }
 
 @export var kind: Kind = Kind.PORTAL

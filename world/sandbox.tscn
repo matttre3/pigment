@@ -208,6 +208,8 @@ position = Vector2(70, 380)
 [node name="Heading" type="Label" parent="Note0"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Rincorsa"
 
@@ -215,6 +217,8 @@ text = "Rincorsa"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "A / D · Test accelerazione e arresto"
 
@@ -224,6 +228,8 @@ position = Vector2(275, 230)
 [node name="Heading" type="Label" parent="Note1"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Bordo e salto"
 
@@ -231,6 +237,8 @@ text = "Bordo e salto"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "SPAZIO / A · Coyote time, buffer, salto variabile"
 
@@ -240,6 +248,8 @@ position = Vector2(745, 200)
 [node name="Heading" type="Label" parent="Note2"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Dislivelli"
 
@@ -247,6 +257,8 @@ text = "Dislivelli"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "Salto controllato · SHIFT / B per il dash"
 
@@ -256,6 +268,8 @@ position = Vector2(1140, -40)
 [node name="Heading" type="Label" parent="Note3"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Pareti"
 
@@ -263,6 +277,8 @@ text = "Pareti"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "Premi verso la parete · Salta per staccarti"
 
@@ -272,6 +288,8 @@ position = Vector2(1700, 170)
 [node name="Heading" type="Label" parent="Note4"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Combattimento"
 
@@ -279,6 +297,8 @@ text = "Combattimento"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "J / X · Combo, Q / LB · Cambia arma"
 
@@ -288,6 +308,8 @@ position = Vector2(2450, 300)
 [node name="Heading" type="Label" parent="Note5"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Eco a distanza"
 
@@ -295,6 +317,8 @@ text = "Eco a distanza"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "Salta o scatta attraverso il colpo."
 
@@ -304,6 +328,8 @@ position = Vector2(3065, 245)
 [node name="Heading" type="Label" parent="Note6"]
 offset_right = 410.0
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Eco d'assalto"
 
@@ -311,6 +337,8 @@ text = "Eco d'assalto"
 offset_top = 34.0
 offset_right = 445.0
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "Leggi la carica, schiva e contrattacca."
 

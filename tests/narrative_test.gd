@@ -15,6 +15,7 @@ func _run() -> void:
 	path = "user://narrative-test-%s.json" % Crypto.new().generate_random_bytes(8).hex_encode()
 	game = GAME.instantiate() as PigmentGame
 	game.profile_path = path
+	game.settings_path = ""
 	root.add_child(game)
 	await _frames(5)
 	await _meet_flower()
@@ -97,6 +98,7 @@ func _reload_and_resolve() -> void:
 	await _frames(3)
 	game = GAME.instantiate() as PigmentGame
 	game.profile_path = path
+	game.settings_path = ""
 	root.add_child(game)
 	await _frames(6)
 	_check(game.level.level_id == "village" and game.progress.pending_ritual_run_id == pending and game.progress.incarnation_id == old_body, "Reload resumes returned body and pending rite")

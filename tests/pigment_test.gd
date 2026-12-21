@@ -12,6 +12,7 @@ func _run() -> void:
 	_migration_and_rules()
 	game = load("res://world/game.tscn").instantiate() as PigmentGame
 	game.profile_path = ""
+	game.settings_path = ""
 	root.add_child(game)
 	await _frames(5)
 	await _live_unlocks()

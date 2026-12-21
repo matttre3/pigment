@@ -61,6 +61,7 @@ func _live_loot() -> void:
 	var game: PigmentGame = load("res://world/game.tscn").instantiate()
 	var path: String = "user://gear-live-%s.json" % Crypto.new().generate_random_bytes(8).hex_encode()
 	game.profile_path = path
+	game.settings_path = ""
 	root.add_child(game)
 	await _frames(5)
 	game.start_expedition(11)

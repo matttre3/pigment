@@ -148,6 +148,8 @@ position = Vector2(85, 345)
 [node name="Heading" type="Label" parent="Note0"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "La superficie"
 
@@ -155,6 +157,8 @@ text = "La superficie"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "Il vento attraversa il villaggio silenzioso."
 
@@ -164,6 +168,8 @@ position = Vector2(375, 315)
 [node name="Heading" type="Label" parent="Note1"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Santuario"
 
@@ -171,6 +177,8 @@ text = "Santuario"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "Una nota di colore."
 
@@ -180,6 +188,8 @@ position = Vector2(1000, 340)
 [node name="Heading" type="Label" parent="Note2"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Piazza"
 
@@ -187,6 +197,8 @@ text = "Piazza"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "L’Archivista attende."
 
@@ -196,6 +208,8 @@ position = Vector2(1640, 288)
 [node name="Heading" type="Label" parent="Note3"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Botteghe"
 
@@ -203,6 +217,8 @@ text = "Botteghe"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "Deposito · Laboratorio · Altare"
 
@@ -212,6 +228,8 @@ position = Vector2(1940, 320)
 [node name="Heading" type="Label" parent="Note4"]
 offset_right = 410
 theme_override_colors/font_color = Color(0.16,0.15,0.13,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 27
 text = "Varco"
 
@@ -219,6 +237,8 @@ text = "Varco"
 offset_top = 34
 offset_right = 445
 theme_override_colors/font_color = Color(0.25,0.24,0.21,1)
+theme_override_colors/font_outline_color = Color(0.89,0.86,0.79,1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 17
 text = "Discesa negli Archivi"
 

@@ -64,6 +64,7 @@ func _play(stream: AudioStream, volume: float, pitch: float = 1.0) -> void:
 		return
 	var audio := AudioStreamPlayer.new()
 	audio.stream = stream
+	audio.bus = &"Effects"
 	audio.volume_db = volume
 	audio.pitch_scale = pitch
 	add_child(audio)
@@ -75,6 +76,7 @@ func _play_at(stream: AudioStream, point: Vector2, volume: float) -> void:
 		return
 	var audio := AudioStreamPlayer2D.new()
 	audio.stream = stream
+	audio.bus = &"Effects"
 	audio.volume_db = volume
 	audio.max_distance = 700.0
 	audio.attenuation = 1.3

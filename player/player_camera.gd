@@ -9,6 +9,13 @@ extends Camera2D
 @export_range(0.0, 12.0) var impact_shake: float = 5.0
 @export var shake_decay: float = 28.0
 
+var shake_multiplier: float = 1.0:
+	set(value):
+		shake_multiplier = clampf(value, 0.0, 1.0)
+		if is_zero_approx(shake_multiplier):
+			_shake = 0.0
+			offset = Vector2.ZERO
+
 var _shake: float = 0.0
 var _phase: float = 0.0
 
@@ -22,7 +29,7 @@ func track(delta: float, facing: int, velocity: Vector2, run_speed: float) -> vo
 	offset = Vector2(sin(_phase), cos(_phase * 1.39)) * _shake
 
 func kick(strength: float) -> void:
-	_shake = maxf(_shake, impact_shake * clampf(strength, 0.0, 1.0))
+	_shake = maxf(_shake, impact_shake * shake_multiplier * clampf(strength, 0.0, 1.0))
 
 func configure_bounds(bounds: Rect2i) -> void:
 	limit_left = bounds.position.x

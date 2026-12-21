@@ -1,5 +1,28 @@
 # Project Pigment — sviluppo
 
+## Allineamento alla Game Design Bible v0.4
+
+21 dicembre 2026. La [Game Design Bible v0.4 Consolidated](docs/Project-Pigment-Game-Design-Bible-v0.4-Consolidated.pdf) è stata letta integralmente (44 pagine e tavole concettuali) e adottata come riferimento principale. I documenti correnti sono [GAME_DESIGN](docs/GAME_DESIGN.md), [LORE](docs/LORE.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [AUDIT](docs/AUDIT.md) e [ROADMAP](docs/ROADMAP.md). La roadmap proposta sostituisce le priorità della precedente pianificazione, conservata nel tag v0.9.2. Le sezioni successive di questo file raccontano il comportamento e le scelte delle rispettive versioni storiche.
+
+- Baseline ispezionata `22a612f` (`v0.9.2`). Preservate scene planari, laterali e spaziali, codice, Resource e progressi persistenti. Questa iterazione riguarda audit e documentazione, senza modifiche funzionali. I nuovi requisiti del segreto narrativo, prelievo, rivelazione, prima vittoria regionale e isometria sono pianificati nell'audit e nella roadmap.
+- Import finale della baseline eseguito con **Godot 4.4.1 su macOS arm64**. Nessun errore di script, risorsa o avviso rilevato nei log di import e delle suite. Tutte le dieci suite sono state rieseguite, con profili di prova isolati.
+
+| Suite (`tests/…_test.gd`) | Controlli superati | Fallimenti |
+| --- | ---: | ---: |
+| prototype | 81 | 0 |
+| expedition | 58 | 0 |
+| gear | 33 | 0 |
+| pigment | 41 | 0 |
+| narrative | 34 | 0 |
+| vertical_slice | 24 | 0 |
+| spatial_layout | 23 | 0 |
+| planar_slice | 58 | 0 |
+| combat_feel | 29 | 0 |
+| chamber_route | 160 | 0 |
+| **Totale** | **541** | **0** |
+
+Il controllo spaziale ha generato 500 layout e il controllo a camere 500 seed, con riproducibilità e validità del grafo. L'esecuzione riguarda il comportamento della v0.9.2. I nuovi criteri della v0.4 non sono ancora implementati. Il playtest umano e controller fisico restano aperti. Prossima proposta: sandbox isometrica separata M1, poi ciclo del ricordo e della Soglia.
+
 ## Iterazione 0.9.2 — Varchi di ricompensa multipli
 
 - La spedizione resta a sette camere, con avanzamento a senso unico e camera fissa. Il seed crea due scelte, dopo la seconda camera fra due varchi e dopo la quarta fra tre. Tutte le alternative convergono alla tappa successiva e al riparo, quindi al Custode.
@@ -249,7 +272,7 @@ I corpi dei personaggi collidono con il terreno per consentire traversata e dash
 
 Sono impostazioni di partenza modificabili nelle scene o nelle Resource. I livelli sono costruiti per le capacità fondamentali: il percorso obbligatorio del prologo è attraversabile con movimento, salto e combattimento base.
 
-## Design consolidato e proposte
+## Design v0.3 storico e proposte dell’epoca
 
 | Design Bible v0.3 | Applicazione nel prototipo |
 | --- | --- |
@@ -290,24 +313,4 @@ Nomi `Project Pigment`, `La Soglia`, `Lama d'archivio`, echi, topografia, battut
 9. **v0.9.1 Refactor a camere — implementata.** Progressione predefinita di sette camere compatte con scelta di ricompensa e raccolta automatica.
 10. **v0.9.2 Varchi multipli — implementata.** Scelta a due e a tre varchi, categorie di premio, 13 scene compatte e regressioni.
 
-## Roadmap · dopo v0.9.2
-
-### v0.10 — Loot, equipaggiamento e build
-
-Espandere i moveset, gli archetipi di arma, gli affissi e le ricette di pigmenti approvate. Dare un'identità alle ricompense dei percorsi facoltativi, bilanciare rarità, costi e potenziamenti attraverso più run.
-
-**Criterio di completamento:** alcune build meccanicamente distinte rendono sensate scelte differenti a parità di seed.
-
-### v0.11 — Villaggio e progressione tra run
-
-Ampliare memorie nominate, NPC e trasformazioni del villaggio. Integrare le conseguenze della restituzione e delle nuove incarnazioni con la progressione. Definire gli eventuali nuovi sistemi persistenti prima di implementarli.
-
-### v0.12 — Direzione artistica e sonora
-
-Consolidare il linguaggio visivo originale, poi sostituire le rappresentazioni provvisorie con asset di produzione. Sviluppare animazioni, effetti e suono coerenti con il significato narrativo dei pigmenti e con la leggibilità del gameplay.
-
-### v0.13 — Primo bioma e Alpha
-
-Completare un primo bioma con progressione, identità, varietà di spedizioni e un ciclo narrativo coerente. Validare il ritmo in sessioni umane, correggere problemi di usabilità e stabilità, preparare una build desktop distribuibile.
-
-Le quantità di stanze, la frequenza delle deviazioni e degli anelli, le combinazioni di nemici, gli ulteriori pigmenti, le ricette e i sistemi di progressione sono obiettivi e proposte da validare con playtest. La prossima milestone prioritaria è la v0.10.
+La roadmap corrente è mantenuta in [docs/ROADMAP.md](docs/ROADMAP.md). La roadmap precedente è recuperabile in [DEVELOPMENT del tag v0.9.2](https://github.com/matttre3/pigment/blob/v0.9.2/DEVELOPMENT.md).

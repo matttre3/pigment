@@ -1,5 +1,12 @@
 # Project Pigment — sviluppo
 
+## Iterazione 0.9.4 — Avventura isometrica
+
+- M1b implementato: `world/isometric_game.tscn` è l’ingresso predefinito con prologo dell’Archivio e villaggio a camera isometrica di viaggio, camere compatte con camera fissa isometrica. Il coordinatore e le scene fisiche restano condivisi. Il renderer mostra il fiore, portali con etichette effettive, NPC, reliquiari, bottega, pericoli e Custode con telegraph sul piano. Le scene planari storiche e le sandbox di prova F2/F3/F6 restano accessibili.
+- Godot 4.4.1 macOS arm64: import e 12 suite, 639 controlli superati, zero fallimenti (584 regressioni e 55 controlli isometrici di integrazione). Il nuovo test percorre il risveglio, colpisce realmente l’eco, parla con la bambina, avvia seed 8 e verifica le camere con clear, premi, porte, estrazione e rito. I profili di prova sono isolati.
+- [Gameplay v0.9.4](docs/gameplay-v0.9.4.mp4): sessione motore con input simulati, seed 8, scelta Frammenti e Polvere, sette camere, entrambe le fasi del Custode e ritorno al villaggio con 5 oggetti, 20 polvere e 10 frammenti rossi stabilizzati. MP4 63 secondi a 1152 × 648, 60 FPS e audio stereo. La rappresentazione rimane provvisoria, il playtest umano e il controller fisico restano aperti.
+- Prossimo passo M2 (carillon nascosto e custodia) secondo la Bible v0.4.
+
 ## Decisione di camera · 21 dicembre 2026
 
 L’autore ha scelto la visuale isometrica 2.5D come direzione di sviluppo, dopo la consegna della sandbox v0.9.3. Il prossimo incremento pianificato è M1b/v0.9.4, integrazione isometrica del primo percorso dell’avventura attraverso il prologo e una camera di spedizione. Riferimento tecnico iniziale: proiezione 2D separata dal piano fisico; playtest umano e affinamento dei parametri restano aperti. La [roadmap](docs/ROADMAP.md) e l’[architettura](docs/ARCHITECTURE.md) recepiscono questa decisione.

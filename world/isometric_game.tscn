@@ -1,0 +1,41 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://world/isometric_game.gd" id="1"]
+[ext_resource type="PackedScene" path="res://player/planar_player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://world/planar/archive.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://world/planar/sandbox.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://world/planar/village.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://world/planar/arena.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="7"]
+[ext_resource type="Resource" path="res://data/gear/catalog.tres" id="8"]
+
+[ext_resource type="Resource" path="res://data/expedition/chamber_catalog.tres" id="10"]
+
+[ext_resource type="PackedScene" path="res://ui/pause_panel.tscn" id="11"]
+
+[ext_resource type="Script" path="res://world/adventure_projection_view.gd" id="12"]
+
+[node name="Game" type="Node2D"]
+process_mode = 3
+script = ExtResource("1")
+initial_level = "archive"
+player_scene = ExtResource("2")
+archive_scene = ExtResource("3")
+sandbox_scene = ExtResource("4")
+village_scene = ExtResource("5")
+arena_scene = ExtResource("6")
+gear_catalog = ExtResource("8")
+expedition_catalog = ExtResource("10")
+
+[node name="Level" type="Node2D" parent="."]
+process_mode = 1
+
+
+[node name="ProjectedView" type="Node2D" parent="."]
+process_mode = 1
+script = ExtResource("12")
+
+[node name="HUD" parent="." instance=ExtResource("7")]
+process_mode = 1
+
+[node name="Pause" parent="." instance=ExtResource("11")]

@@ -1,6 +1,6 @@
 # Roadmap di sviluppo · Bible v0.4
 
-Baseline dell’avventura `v0.9.2`. Sandbox isometrica implementata nella `v0.9.3`. Direzione isometrica 2.5D approvata dall’autore il 21 dicembre 2026. Questa roadmap sostituisce la precedente pianificazione v0.10 dedicata all'espansione delle build. Le milestone e i numeri di versione futuri sono una proposta di lavoro, ordinata per dipendenze. La priorità è un ciclo di riferimento realmente giocabile, con placeholder e test, secondo la [Bible v0.4](Project-Pigment-Game-Design-Bible-v0.4-Consolidated.pdf), pp. 39–44.
+Avventura isometrica `v0.9.4`, basata sul percorso v0.9.2 e sulla sandbox isometrica v0.9.3. Direzione isometrica 2.5D approvata dall’autore il 21 dicembre 2026. Questa roadmap sostituisce la precedente pianificazione v0.10 dedicata all'espansione delle build. Le milestone e i numeri di versione futuri sono una proposta di lavoro, ordinata per dipendenze. La priorità è un ciclo di riferimento realmente giocabile, con placeholder e test, secondo la [Bible v0.4](Project-Pigment-Game-Design-Bible-v0.4-Consolidated.pdf), pp. 39–44.
 
 ## Stato delle fondamenta
 
@@ -30,15 +30,15 @@ Criteri di consegna e confronto:
 
 **Gate chiuso:** la direzione visuale è approvata. Il playtest umano e le misure di leggibilità restano necessari per l’affinamento.
 
-### M1b · v0.9.4 proposta — Primo percorso di avventura isometrico
+### M1b · v0.9.4 — Primo percorso di avventura isometrico
 
-Trasferire gradualmente la proiezione della sandbox nella scena di avventura, a partire dal prologo dell’Archivio e da una camera di spedizione. Riutilizzare le scene Resource, il piano fisico 2D, il controller, il catalogo, il combat e i flussi di transizione. Estendere la rappresentazione solo ai tipi visuali richiesti dal percorso (terreno, NPC/interazioni, pericoli, varchi e HUD). Conservare una scena planare di regressione e il checkpoint v0.9.3. Includere il primo incontro e raggiungere il villaggio, anche se la migrazione della rappresentazione del villaggio è completata in un incremento successivo.
+**Implementato e verificato.** `world/isometric_game.tscn` è il nuovo ingresso predefinito: Archivio, villaggio e camere compatte sono proiettati in isometria con le scene, collisioni, ricompense e transizioni esistenti. F2/F3/F6 e le scene storiche restano disponibili come prove planari. La milestone ha come obiettivo trasferire gradualmente la proiezione della sandbox nella scena di avventura, a partire dal prologo dell’Archivio e da una camera di spedizione. Riutilizzare le scene Resource, il piano fisico 2D, il controller, il catalogo, il combat e i flussi di transizione. Estendere la rappresentazione solo ai tipi visuali richiesti dal percorso (terreno, NPC/interazioni, pericoli, varchi e HUD). Conservare una scena planare di regressione e il checkpoint v0.9.3. Includere il primo incontro e raggiungere il villaggio, anche se la migrazione della rappresentazione del villaggio è completata in un incremento successivo.
 
 **Accettazione:** avvio separato o progressivamente integrato, prologo percorribile in isometria, combattimento reale, varco e transizione al villaggio, una camera di spedizione isometrica con clear e ricompense, nessuna perdita del profilo o regressione dei percorsi storici. Import e suite verificate, clip reale e documentazione. Le altre camere e gli NPC si integrano per incrementi parallelamente ai milestone narrativi. Eventuali modifiche massive al coordinatore o alla fisica richiedono approvazione specifica.
 
 ### M2 · v0.10 proposta — Segreto del carillon e custodia
 
-**Successiva funzionalità narrativa dopo la prima integrazione isometrica.**
+**Prossima funzionalità di gioco.**
 
 Costruire il primo percorso introduttivo controllato a partire dai moduli manuali già esistenti. Aggiungere una piccola deviazione pre-boss presso un archivio crollato, con risonanza visiva e suono del carillon. L'accesso può sfruttare una camera comune o un'alcova opzionale che non aumenta inutilmente il numero di varchi obbligatori. Raccogliere con interazione, mostrare il ricordo nello slot/journal narrativo minimo e conservarlo al ritorno. Rimuovere l'assegnazione narrativa automatica del Custode nel percorso di produzione. Continuare a raccogliere automaticamente il loot ordinario delle camere.
 

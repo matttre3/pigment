@@ -37,6 +37,12 @@ func attach(level: PrototypeLevel, actor: PlanarPlayer) -> void:
 		_walls.append({"rect": Rect2(collider.global_position - size * 0.5, size), "height": height})
 	refresh_projection()
 
+func detach() -> void:
+	room = null
+	player = null
+	_walls.clear()
+	queue_redraw()
+
 func refresh_projection() -> void:
 	if not is_instance_valid(room) or not is_instance_valid(player):
 		return
@@ -76,6 +82,10 @@ func _draw() -> void:
 			entries.append({"depth": screen_point(node.global_position).y, "actor": node})
 		elif node is InteractionPoint and node.available:
 			entries.append({"depth": screen_point(node.global_position).y, "actor": node})
+		elif node is InkHazard:
+			_draw_hazard(node)
+		elif node is MemoryWorkshop:
+			entries.append({"depth": screen_point(node.global_position).y, "actor": node})
 		elif node is InkProjectile:
 			entries.append({"depth": screen_point(node.global_position).y, "actor": node})
 	_draw_runner(player.attack_runner, true)
@@ -94,6 +104,8 @@ func _draw() -> void:
 			_draw_gate(actor)
 		elif actor is InkProjectile:
 			_draw_projectile(actor)
+		elif actor is MemoryWorkshop:
+			_draw_workshop(actor)
 	for child: Node in room.get_children():
 		if child is CombatFeedback:
 			for effect: Node in child.get_children():
@@ -165,7 +177,9 @@ func _draw_wall(rect: Rect2, height: float, can_occlude: bool = true) -> void:
 func _draw_runner(runner: AttackRunner, friendly: bool) -> void:
 	if not runner.busy():
 		return
-	var color := Color(PAPER, 0.72 if runner.active() else 0.20) if friendly else Color(INK, 0.50 if runner.active() else 0.25)
+	var infusion: PigmentDefinition = player.blade.definition.infusion if friendly else null
+	var pigment_color: Color = infusion.color if infusion != null else PAPER
+	var color := Color(pigment_color, 0.72 if runner.active() else 0.20) if friendly else Color(INK, 0.50 if runner.active() else 0.25)
 	draw_set_transform_matrix(projection * runner.collider.global_transform)
 	if runner.collider.shape is RectangleShape2D:
 		var size: Vector2 = (runner.collider.shape as RectangleShape2D).size
@@ -182,19 +196,23 @@ func _draw_runner(runner: AttackRunner, friendly: bool) -> void:
 		var extent: float = attack.hitbox_offset.x + attack.hitbox_size.x * 0.5
 		var swing: float = lerpf(-0.65, 0.65, clampf((runner.elapsed - attack.startup) / attack.active, 0.0, 1.0))
 		draw_set_transform_matrix(projection * Transform2D(runner.direction_vector.angle(), origin))
-		draw_arc(Vector2.ZERO, extent * 0.83, swing - 0.31, swing + 0.31, 16, PAPER, 8.0, true)
+		draw_arc(Vector2.ZERO, extent * 0.83, swing - 0.31, swing + 0.31, 16, pigment_color, 8.0, true)
 		draw_arc(Vector2.ZERO, extent * 0.83, swing - 0.31, swing + 0.31, 16, INK, 1.5, true)
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _draw_enemy_warning(enemy: MemoryEnemy) -> void:
-	if enemy.state == MemoryEnemy.State.WINDUP:
+	if enemy.state == MemoryEnemy.State.DORMANT or enemy.state == MemoryEnemy.State.AWAKENING:
+		_draw_ground_ring(enemy.global_position, enemy.ambush_radius, Color(INK, 0.07), INK)
+	if enemy.state == MemoryEnemy.State.WINDUP and enemy.melee_definition != null and enemy.melee_definition.radial_radius > 0.0:
+		_draw_ground_ring(enemy.global_position, enemy.melee_definition.radial_radius, Color(INK, 0.30), PAPER)
+	elif enemy.state == MemoryEnemy.State.WINDUP:
 		var progress: float = 1.0 - clampf(enemy._remaining / maxf(enemy.windup_time, 0.01), 0.0, 1.0)
 		var directions: PackedFloat32Array = enemy.shot_angles if enemy.kind == MemoryEnemy.Kind.RANGED else PackedFloat32Array([0.0])
 		for angle: float in directions:
 			var aim: Vector2 = enemy._aim.rotated(angle)
-			var length: float = enemy.ranged_range + 145.0 if enemy.kind == MemoryEnemy.Kind.RANGED else enemy.melee_definition.hitbox_size.x + enemy.planar_lunge_speed * enemy.melee_definition.active
+			var length: float = enemy.ranged_range + 145.0 if enemy.kind == MemoryEnemy.Kind.RANGED else enemy.melee_definition.hitbox_size.x + (enemy.charge_speed if enemy.kind == MemoryEnemy.Kind.CHARGER else enemy.planar_lunge_speed) * enemy.melee_definition.active
 			var width: float = 20.0 if enemy.kind == MemoryEnemy.Kind.RANGED else enemy.melee_definition.hitbox_size.y
-			var center: float = length * 0.5 if enemy.kind == MemoryEnemy.Kind.RANGED else enemy.melee_definition.hitbox_offset.x + enemy.planar_lunge_speed * enemy.melee_definition.active * 0.5
+			var center: float = length * 0.5 if enemy.kind == MemoryEnemy.Kind.RANGED else enemy.melee_definition.hitbox_offset.x + (enemy.charge_speed if enemy.kind == MemoryEnemy.Kind.CHARGER else enemy.planar_lunge_speed) * enemy.melee_definition.active * 0.5
 			draw_set_transform_matrix(projection * Transform2D(aim.angle(), enemy.global_position + aim * center))
 			var area := Rect2(-length * 0.5, -width * 0.5, length, width)
 			draw_rect(area, Color(INK, 0.13 + progress * 0.27))
@@ -202,6 +220,25 @@ func _draw_enemy_warning(enemy: MemoryEnemy) -> void:
 			draw_line(Vector2(area.position.x, 0), Vector2(area.position.x + length * progress, 0), PAPER, 3.0, true)
 			draw_set_transform_matrix(Transform2D.IDENTITY)
 	_draw_runner(enemy.runner, false)
+
+func _draw_ground_ring(point: Vector2, radius: float, fill: Color, outline: Color) -> void:
+	draw_set_transform_matrix(projection * Transform2D(0.0, point))
+	draw_circle(Vector2.ZERO, radius, fill)
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, outline, 2.0, true)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func _draw_hazard(hazard: InkHazard) -> void:
+	var fill := Color(INK, 0.08)
+	if hazard.state == InkHazard.State.WARNING:
+		fill = Color(INK, 0.30)
+	elif hazard.state == InkHazard.State.ACTIVE:
+		fill = Color(PAPER, 0.8)
+	_draw_ground_ring(hazard.global_position, hazard.radius + 15.0, fill, INK)
+	if hazard.state == InkHazard.State.WARNING:
+		draw_set_transform_matrix(projection * Transform2D(0.0, hazard.global_position))
+		var progress: float = 1.0 - clampf(hazard._remaining / hazard.warning_time, 0.0, 1.0)
+		draw_arc(Vector2.ZERO, hazard.radius + 15.0, -PI / 2.0, -PI / 2.0 + TAU * progress, 48, PAPER, 5.0, true)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _shadow(point: Vector2, radius: float) -> void:
 	draw_set_transform_matrix(projection * Transform2D(0.0, point))
@@ -227,18 +264,23 @@ func _draw_player(actor: PlanarPlayer) -> void:
 		draw_line(Vector2(-5, -43), Vector2(9, -43), Color(PAPER, opacity), 2.5, true)
 	var hand := Vector2(direction.x * 12.0, -22.0 + direction.y * 5.0)
 	var heavy: bool = actor.blade.definition.form == WeaponDefinition.Form.SCYTHE
+	var infusion: PigmentDefinition = actor.blade.definition.infusion
+	var weapon_color: Color = infusion.color if infusion != null else PAPER
 	var tip: Vector2 = hand + direction * (40.0 if heavy else 30.0)
 	draw_line(hand, tip, INK, 6, true)
 	if heavy:
-		draw_arc(tip, 12, direction.angle() - 1.6, direction.angle() + 1.2, 20, PAPER, 4, true)
+		draw_arc(tip, 12, direction.angle() - 1.6, direction.angle() + 1.2, 20, weapon_color, 4, true)
 	else:
-		draw_line(hand, tip, PAPER, 3, true)
+		draw_line(hand, tip, weapon_color, 3, true)
 	draw_line(direction * 18.0, direction * 27.0, INK, 2.5, true)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _draw_enemy(enemy: MemoryEnemy) -> void:
+	if enemy.state == MemoryEnemy.State.DORMANT:
+		_draw_ground_ring(enemy.global_position, 23.0, SHADOW, INK)
+		return
 	_shadow(enemy.global_position, 25.0)
-	var scale: float = zoom_factor()
+	var scale: float = zoom_factor() * (1.55 if enemy is CustodianEnemy else 1.0)
 	var feet: Vector2 = screen_point(enemy.global_position)
 	var opacity: float = clampf(1.0 - enemy._death_time / 0.35, 0.1, 1.0)
 	var body: Color = Color(PAPER if enemy.health.invulnerability_remaining > 0.0 else Color("#524e43"), opacity)
@@ -276,12 +318,25 @@ func _draw_gate(gate: InteractionPoint) -> void:
 	if locked:
 		draw_line(Vector2(-12, -48), Vector2(12, -12), PAPER, 2, true)
 		draw_line(Vector2(12, -48), Vector2(-12, -12), PAPER, 2, true)
-	var label_text: String = "Ripeti" if gate.route_index == 0 else "Cambia arma"
+	var label_text: String = _gate_label(gate)
 	var font: Font = ThemeDB.fallback_font
 	var label_size: Vector2 = font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
 	draw_rect(Rect2(Vector2(-label_size.x / 2 - 7, -111), Vector2(label_size.x + 14, 24)), PAPER)
 	draw_string(font, Vector2(-label_size.x / 2, -93), label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, INK)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func _draw_workshop(workshop: MemoryWorkshop) -> void:
+	var warmth: Color = Color("#b94438") if workshop.restored else STONE
+	draw_set_transform(screen_point(workshop.global_position),0.0,Vector2.ONE * zoom_factor())
+	draw_rect(Rect2(-78,-132,156,132), STONE)
+	draw_colored_polygon(PackedVector2Array([Vector2(-91,-132),Vector2(-58,-172),Vector2(58,-172),Vector2(91,-132)]),INK)
+	draw_rect(Rect2(-34,-83,68,83),INK)
+	draw_rect(Rect2(-63,-117,20,24),warmth)
+	draw_rect(Rect2(43,-117,20,24),warmth)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func _gate_label(gate: InteractionPoint) -> String:
+	return "Ripeti" if gate.route_index == 0 else "Cambia arma"
 
 func _draw_projectile(projectile: InkProjectile) -> void:
 	draw_set_transform_matrix(projection * projectile.global_transform)

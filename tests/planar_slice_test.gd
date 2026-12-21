@@ -17,7 +17,7 @@ func _run() -> void:
 	game.expedition_seed_override = 11
 	root.add_child(game)
 	await _frames(8)
-	_check(ProjectSettings.get_setting("application/run/main_scene") == "res://world/planar_game.tscn", "The 2.5D adventure is the project's default")
+	_check(ProjectSettings.get_setting("application/run/main_scene") == "res://world/isometric_game.tscn", "The isometric adventure is the project's default")
 	_check(game.level.planar and game.player is PlanarPlayer and game.player.motion_mode == CharacterBody2D.MOTION_MODE_FLOATING, "Fresh hero and Archive use ground-plane movement")
 	await _movement()
 	await _directional_combat()

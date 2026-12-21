@@ -4,6 +4,15 @@
 
 Una figura d'inchiostro si risveglia fra le urne dell'Archivio. Attraversa le rovine, incontra la bambina del fiore rosso e intraprende una spedizione negli Archivi. Undici camere di dimensioni e configurazioni differenti vengono combinate dal seed in una spedizione di sette tappe con una scelta di ricompensa, un riparo e il Custode del Lutto.
 
+## Materiale di progetto
+
+- [Game Design Bible v0.3](docs/Project-Pigment-Game-Design-Bible-v0.3.pdf), documento originale. Le scelte di design successive sono registrate nel DEVELOPMENT.
+- [Roadmap, cronologia tecnica e verifiche](DEVELOPMENT.md).
+- [Passaggio di consegne per agent e sviluppatori](AGENTS.md).
+- [Gameplay dimostrativo v0.9.1](docs/gameplay-v0.9.1.mp4).
+
+Per ottenere il progetto in locale usa `git clone https://github.com/matttre3/pigment.git`.
+
 ## Avvio
 
 Richiede **Godot 4.4.1 o successivo** con renderer Compatibility.
